@@ -10,6 +10,15 @@ sudo chattr -i -a /etc/hosts 2>/dev/null || true
 echo "Downloading hosts file from StevenBlack repository..."
 sudo curl -o /etc/hosts https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews-gambling-porn-social/hosts
 
+# Comment out any private-site blocking entries from the downloaded file
+echo "Allowing private-site by commenting out any blocking entries..."
+sudo sed -i 's/^0\.0\.0\.0 private-site\.com/#0.0.0.0 private-site.com/' /etc/hosts
+sudo sed -i 's/^0\.0\.0\.0 www\.private-site\.com/#0.0.0.0 www.private-site.com/' /etc/hosts
+sudo sed -i 's/^0\.0\.0\.0 private-site\.org/#0.0.0.0 private-site.org/' /etc/hosts
+sudo sed -i 's/^0\.0\.0\.0 boards\.private-site\.org/#0.0.0.0 boards.private-site.org/' /etc/hosts
+sudo sed -i 's/^0\.0\.0\.0 sys\.private-site\.org/#0.0.0.0 sys.private-site.org/' /etc/hosts
+sudo sed -i 's/^0\.0\.0\.0 www\.private-site\.org/#0.0.0.0 www.private-site.org/' /etc/hosts
+
 # Add custom entries for YouTube and Discord
 echo "Adding custom entries for YouTube and Discord..."
 sudo cat >> /etc/hosts << 'EOF'
