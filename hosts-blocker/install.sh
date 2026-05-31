@@ -180,8 +180,12 @@ fi
 # boards.private-site.org
 # sys.private-site.org
 # www.private-site.org
+# facebook.com
 # www.facebook.com
+# m.facebook.com
 # messenger.com
+# fbcdn.net
+# facebook.net
 # delio.com.pl
 # private-site.com
 # private-site.com
@@ -408,8 +412,10 @@ sudo sed -i 's/^0\.0\.0\.0 private-site\.org/#0.0.0.0 private-site.org/' /etc/ho
 sudo sed -i 's/^0\.0\.0\.0 boards\.private-site\.org/#0.0.0.0 boards.private-site.org/' /etc/hosts
 sudo sed -i 's/^0\.0\.0\.0 sys\.private-site\.org/#0.0.0.0 sys.private-site.org/' /etc/hosts
 sudo sed -i 's/^0\.0\.0\.0 www\.private-site\.org/#0.0.0.0 www.private-site.org/' /etc/hosts
-sudo sed -i 's/^0\.0\.0\.0 www\.facebook\.com/#0.0.0.0 www.facebook.com/' /etc/hosts
-sudo sed -i 's/^0\.0\.0\.0 messenger\.com/#0.0.0.0 messenger.com/' /etc/hosts
+sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?facebook\.com)/#\1/' /etc/hosts
+sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?messenger\.com)/#\1/' /etc/hosts
+sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?fbcdn\.net)/#\1/' /etc/hosts
+sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?facebook\.net)/#\1/' /etc/hosts
 sudo sed -i 's/^0\.0\.0\.0 delio\.com.pl/#0.0.0.0 delio.com.pl/' /etc/hosts
 sudo sed -i 's/^0\.0\.0\.0 private-site\.com/#0.0.0.0 private-site.com/' /etc/hosts
 
