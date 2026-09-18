@@ -99,6 +99,7 @@ fi
 # messenger.com
 # fbcdn.net
 # facebook.net
+# fbsbx.com
 # delio.com.pl
 # private-site.com
 # private-site.com
