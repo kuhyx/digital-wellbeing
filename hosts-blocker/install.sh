@@ -100,8 +100,6 @@ fi
 # fbcdn.net
 # facebook.net
 # fbsbx.com
-# delio.com.pl
-# private-site.com
 # private-site.com
 # private-site.com
 # PROTECTED_UNBLOCK_LIST_END

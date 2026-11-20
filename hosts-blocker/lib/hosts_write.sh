@@ -66,12 +66,9 @@ write_hosts_file() {
 	# cdn.fbsbx.com Messenger's files. Blocked, Messenger login dies inside
 	# the 2FA frame with a plain network error (measured 2026-09-18).
 	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?fbsbx\.com)/#\1/' "$HOSTS_STAGING"
-	sudo sed -i 's/^0\.0\.0\.0 delio\.com.pl/#0.0.0.0 delio.com.pl/' "$HOSTS_STAGING"
-	sudo sed -i 's/^0\.0\.0\.0 private-site\.com/#0.0.0.0 private-site.com/' "$HOSTS_STAGING"
 
 	# Allow private-site and all subdomains (private-site.com + private-site.com CDN)
 	echo "Allowing private-site by commenting out any blocking entries..."
-	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?private-site\.com)/#\1/' "$HOSTS_STAGING"
 	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?private-site\.com)/#\1/' "$HOSTS_STAGING"
 	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?private-site\.com)/#\1/' "$HOSTS_STAGING"
 
