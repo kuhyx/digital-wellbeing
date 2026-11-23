@@ -103,6 +103,8 @@ fi
 # fbsbx.com
 # private-site.com
 # private-site.com
+# private-site.com
+# private-site.net
 # PROTECTED_UNBLOCK_LIST_END
 
 # Run the unblock protection check

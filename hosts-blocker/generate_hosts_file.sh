@@ -101,6 +101,10 @@ sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?facebook\.net)/#\1/' "$TM
 sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?fbsbx\.com)/#\1/' "$TMP"
 sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?private-site\.com)/#\1/' "$TMP"
 sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?private-site\.com)/#\1/' "$TMP"
+# private-site (private-site.com + private-site.net and their subdomains): unblocked
+# like Messenger, to reach people (kuhy, 2026-11-23). Anchored on both ends so
+# lookalike scam domains (downloads-private-site.com) stay blocked.
+sed -i -E 's/^(0\.0\.0\.0[[:space:]]+([a-zA-Z0-9_-]+\.)*private-site\.(com|net))$/#\1/' "$TMP"
 
 
 # Append the custom entries from their data file, the same file install.sh

@@ -26,9 +26,13 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 # shellcheck source=../hosts_protect_unblock.sh
 . "${REPO_ROOT}/lib/hosts_protect_unblock.sh"
 
-readonly BLOCKED=(private-site.com www.private-site.com cdn.private-site.com static.private-site.com delio.com.pl www.delio.com.pl)
+readonly BLOCKED=(private-site.com www.private-site.com cdn.private-site.com static.private-site.com delio.com.pl www.delio.com.pl
+	# Lookalikes of the private-site unblock: scam domains that must stay blocked.
+	www.downloads-private-site.com private-sitesupport.net private-site.com.evil.example)
 readonly V6_BLOCKED=(private-site.com www.private-site.com cdn.private-site.com static.private-site.com delio.com.pl)
-readonly STILL_UNBLOCKED=(facebook.com www.facebook.com private-site.com)
+readonly STILL_UNBLOCKED=(facebook.com www.facebook.com private-site.com
+	# kuhy unblocked private-site permanently (2026-11-23), like Messenger, to reach people.
+	private-site.com web.private-site.com dyn.web.private-site.com private-site.net mmg.private-site.net)
 
 printf '#!/usr/bin/env bash\nexit 22\n' >"${FAKE_BIN}/curl"
 chmod +x "${FAKE_BIN}/curl"
@@ -71,5 +75,11 @@ hits="$(printf '%s\n' "${UNBLOCK_VERIFY_DOMAINS[@]}" | grep -E 'private-site|del
 _t_eq "" "$hits" "UNBLOCK_VERIFY_DOMAINS"
 # The facebook unblock is still expected, so the list itself must survive.
 _t_has "${UNBLOCK_VERIFY_DOMAINS[*]}" "facebook.com" "UNBLOCK_VERIFY_DOMAINS keeps facebook.com"
+
+echo "private-site is on every unblock path"
+for d in private-site.com private-site.net; do
+	_t_has "${UNBLOCK_VERIFY_DOMAINS[*]}" "$d" "UNBLOCK_VERIFY_DOMAINS has $d"
+	_t_has "$(extract_unblock_entries_from_script "${REPO_ROOT}/install.sh")" "$d" "install.sh PROTECTED_UNBLOCK_LIST has $d"
+done
 
 _t_summary
