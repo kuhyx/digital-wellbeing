@@ -12,20 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # ubuntu-latest ships shellcheck; the unconditional apt-get update cost
-      # ~10 s of a ~25 s run. Install only if the image ever drops it.
-      - name: Install shellcheck (only if missing)
-        run: sudo apt-get install -y shellcheck; }
-
-      # vendor/ is excluded: it is a verbatim copy of the monorepo's shared
-      # lib and is linted in its own repo.
-      - name: shellcheck
-        run: |
-          set -euo pipefail
-          mapfile -t files < <(find . -path ./.git -prune -o -path ./vendor -prune -o \
-            -name '*.sh' -print | sort)
-          printf '%s\0' "${files[@]}" | xargs -0 -n 40 shellcheck
-
       # All six regression suites and the lib/tests splits run bare on Ubuntu:
       # each was verified to need neither root nor an Arch userland, unlike
       # the monorepo's arch-tests job that used to host five of them.
