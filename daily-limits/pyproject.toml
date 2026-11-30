@@ -13,7 +13,7 @@ dependencies = [
     "earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.24.0#subdirectory=earned_time",
     "sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.9#subdirectory=sickdays",
     "crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync",
-    "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.0#subdirectory=focus_project",
+    "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdirectory=focus_project",
 ]
 
 [project.scripts]
@@ -21,7 +21,7 @@ daily-limits = "daily_limits._cli:main"
 
 [project.optional-dependencies]
 # The test + lint toolchain the pre-commit gate runs from .venv.
-dev = ["mypy==2.4.1", "pylint==4.1.4", "pytest==9.2.0", "pytest-cov==7.1.0"]
+dev = ["mypy==2.4.1", "pylint==4.1.5", "pytest==9.2.0", "pytest-cov==7.1.0"]
 
 [build-system]
 requires = ["setuptools>=61"]
