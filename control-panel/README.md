@@ -1,167 +1,234 @@
-# control-panel
+# `control-panel` shows each guard on this PC
 
-A loopback-only dashboard for every enforcement subsystem, server, container
-and timer on this machine — with a link to each one's own web UI, its logs, and
-*why* each rule exists. It lives in the i3 bar as a tray icon.
+`control-panel` shows each guard subsystem, server, container, and timer on this PC.
+It links each one to its own web UI and its logs.
+It also shows *why* each rule holds.
+It takes calls on the loopback port and no place else.
+It puts an icon in the `i3` bar.
 
 ```
-./install.sh                            # build, run as a user service, add the tray
-python -m control_panel doctor          # the arming table, no server
-./run.sh --dashboards                   # probe every dashboard link; exit 1 on a dead one
-python -m control_panel serve           # http://127.0.0.1:8760
+./install.sh                            # it builds the app, runs it as a user unit, and adds the icon
+python -m control_panel doctor          # it prints the arm table and starts no server
+./run.sh --dashboards                   # it probes each dashboard link and exits 1 on a dead one
+python -m control_panel serve           # it serves the panel at http://127.0.0.1:8760
 ```
 
-## The tray icon
+## The icon in the bar shows the state of the fleet
 
-`scripts/control_panel_tray.py` (installed to `~/.config/i3/scripts`, started by
-an `exec` line in the i3 config) is a 2x2 grid in the bar. **Left-click** opens
-the panel. **Right-click** lists every subsystem with a coloured dot; each opens
-a submenu of that subsystem's dashboards. The icon is **red** when an
-`important` subsystem is BAD, NOT_INSTALLED or UNARMED, **amber** when anything
-else is unhealthy, neutral when all is well, and grey when the panel does not
-answer. The script decides none of that: it renders `GET /api/tray`, which is
-computed and tested server-side.
+`./install.sh` puts `scripts/control_panel_tray.py` in `~/.config/i3/scripts`.
+An `exec` line in the `i3` config starts it.
+The script draws a `2x2` grid in the bar.
 
-## Servers, containers and dashboards
+- Your **left** click shows the panel.
+- Your **right** click lists each subsystem.
+- Each subsystem gets a dot in its own shade.
+- Each line holds a sub list with the dashboards of that subsystem.
 
-A manifest entry may declare `dashboards` (`{label, url, on_demand?}`),
-`containers` (Docker, read with one `docker ps`), `probes` and `important`.
-Loopback and tailnet URLs are probed concurrently every collection; public
-`*.duckdns.org` URLs are links only, because probing them goes through the
-router's flaky DNS. On a `server` subsystem a dead probe is BAD; elsewhere the
-UI is a convenience and a dead one is DEGRADED. `GET /api/unknown` lists TCP
-listeners and user unit files that **no** entry declares, so a server started
-last week cannot hide.
+The icon takes one of four shades:
 
-## Why it exists
+- It shows **red** when an `important` subsystem is `BAD`, `NOT_INSTALLED`, or `UNARMED`.
+- It shows `amber` when some other part is not well.
+- It shows `neutral` when all is well.
+- It shows `grey` when the panel does not send back a word.
 
-The digital-wellbeing and self-hosting fleet spans ~10 repos and ~29 systemd
-timers, and its failure mode is silent: enforcement that has stopped firing
-looks exactly like enforcement that never needed to fire. Two examples, both
-found by this tool on its first run:
+The script makes none of those calls.
+It draws what `GET /api/tray` sends back.
+The server side works out that data, and tests check that code.
 
-- **`phone-auto-sync.timer` was never installed here.** An installer in
-  `~/src/phone-focus-mode` references it, but no unit file exists on this machine,
-  so the phone policy has never been pushed.
-- **`kuhytrack-budget.timer` is disabled** while its preset is `enabled` —
-  kuhytrack has been tracking without ever enforcing.
+## Each entry can list servers, containers, and dashboards
 
-Neither is discoverable by enumerating systemd, because the first one *is not in
-systemd*. That single fact drives the design.
+An entry in `manifest/` may set `dashboards` (`{label, url, on_demand?}`).
+It may also set `containers`, `probes`, and `important`.
+`Docker` runs the containers, and the panel reads them with one `docker ps`.
+On each read, the panel probes the loopback and tailnet links at once.
+The public `*.duckdns.org` links stay as links, and the panel does not probe them.
+Those probes would hit the router's DNS, which fails at times.
+On a `server` subsystem, a dead probe gives `BAD`.
+On each other subsystem, the UI just saves you time.
+So there a dead probe gives `DEGRADED`.
+`GET /api/unknown` lists the TCP ports in use that no entry names.
+It also lists the user unit files that no entry names.
+So the panel finds a server that you set up last week.
 
-## How it works
+## The fleet fails with no sound, so this tool had to come
 
-**The fleet is declared, not discovered.** `manifest/subsystems/*.json` states
-what should exist; systemd is compared against it. Three things live there
-because they cannot be computed:
+The guard and self-host fleet spans `~10` repos and `~29` timers in systemd.
+When a guard stops, the fleet gives no sign of it.
+You can't tell a stopped guard from a guard with no cause to fire.
+This tool found two such slips on its first run:
 
-| Field | Why it must be declared |
-|---|---|
-| `retired` | systemd has no concept of one unit superseding another |
-| `login_oneshot` | a `disabled` unit pulled in by a target is still armed |
-| `snapshot_dirs` | an orphaned `disabled-*` folder is just a folder to systemd |
+- **This PC never got `phone-auto-sync.timer`.**
+  An install script in `~/src/phone-focus-mode` names it.
+  But this PC has no unit file for it.
+  So this PC has never pushed the phone rules to the phone.
+- **Systemd lists `kuhytrack-budget.timer` as `disabled`, but its preset says `enabled`.**
+  So `kuhytrack` has tracked your time but never put a stop to it.
 
-Everything else is computed. `control_panel/_arming.py` is a pure function with
-no I/O, which is why its nine rules are exhaustively tested.
+A scan of systemd can't find these two slips.
+The first slip has no trace in systemd *at all*.
+That one fact drives the design.
 
-### Three findings that only showed up by running it
+## The panel reads a list of the fleet
 
-- **`TriggeredBy` is a runtime edge.** A *disabled* timer contributes nothing to
-  it, so trusting it reported `kuhytrack-budget.service` as ARMED (`static`)
-  while the timer that fires it was off. Delegation is built from declared
-  timers' `Unit=` instead, which systemd reports regardless of enablement.
-- **`list-unit-files` lists templates, not instances.** `guard-file@.path` is
-  listed; `guard-file@hosts.path` and its three siblings are not — so all four
-  live guard-lib guards read as NOT_INSTALLED until `systemctl show` is used as
-  the fallback.
-- **A timer can be enabled, tracked, and still never fire.**
-  `pc-startup-monitor.timer` has no next elapse because systemd will not re-arm
-  a timer whose `RemainAfterExit` oneshot is still active. It gets `DEGRADED`
-  with that explanation rather than a bare `UNARMED`.
+**You write down the fleet, and the panel does not guess it.**
+`manifest/subsystems/*.json` lists what should run on this PC.
+The panel checks the live state of systemd with that list.
+The list holds three fields, since no code can work them out:
 
-## Why a rule exists
+- `retired`: one unit can take the place of an old one.
+  Systemd has no field for that.
+- `login_oneshot`: a `.target` unit can pull a `disabled` unit in.
+  The panel must still count that unit as armed.
+- `snapshot_dirs`: systemd sees a lone `disabled-*` folder as just a folder.
 
-`GET /api/why/<subsystem>` answers it from **two** sources, and the first one
-carries the panel on its own:
+The panel works out all the rest.
+`control_panel/_arming.py` holds pure code with no reads or writes.
+That is why its nine rules have tests for each case.
 
-**(a) What is already written down**, quoted rather than summarised —
-unit-file comments, the security-hardening docs, incident write-ups, and the
-free-text `reason` columns of `/etc/shutdown-schedule-overrides.conf` and
-`exception_audit.log`. The comments are the surprise here: in this fleet the
-reasoning sits *beside the directive it justifies*, several lines into a
-section, so an extractor that stops at the first `[Unit]` header finds nothing.
-`leetcode-guard.timer` explains its `Persistent=true` flip that way, and that
-comment is now surfaced automatically.
+### The first runs found three facts
 
-**(b) `rationale/<subsystem>.json`**, hand-written, for the rules whose reason
-was never recorded anywhere. It carries `why`, `cost_of_bypass`, `ratchet` and
-`added`. Missing, malformed or partial sidecars degrade to a warning chip and
-the artifacts still render — never an exception, never a blank panel.
+- **`TriggeredBy` shows a link at run time.**
+  A timer that is *off* adds no link to it.
+  So a trust in it gave `kuhytrack-budget.service` the state ARMED (`static`).
+  But that job had no live timer, since its timer was off.
+  So the panel now reads the `Unit=` line of each timer in the list.
+  Systemd shows that line both for on and off timers.
+- **`list-unit-files` lists the base forms, not each copy.**
+  It lists `guard-file@.path`.
+  It does not list `guard-file@hosts.path` or the three like it.
+  So the panel gave all four live `guard-lib` guards the state `NOT_INSTALLED`.
+  Now the panel asks `systemctl show` when the list lacks them.
+- **Systemd can keep a timer on and tracked, but still never fire it.**
+  `pc-startup-monitor.timer` has no next fire time.
+  Systemd will not arm a timer once more while its `RemainAfterExit` job still runs.
+  The panel gives it `DEGRADED` with that note, not a bare `UNARMED`.
 
-The `ratchet` field earns its place immediately: `shutdown.morning-end-hour`
-records that it ratchets **the opposite way** from the two evening hours, because
-`day-specific-shutdown-check.sh:94` shuts down while the clock is *below* it, so
-a larger value is a longer window and therefore stricter. Writing `-gt` there,
-as the evening hours do, would ratchet it backwards — which is exactly the
-mistake Phase 2 would otherwise make.
+## The panel shows why a rule holds
 
-## Stricter only, and enforced as such
+`GET /api/why/<subsystem>` gives the cause from **two** stores.
+The first store can fill the panel on its own.
 
-Most subsystems have no writable surface at all. The two enforcement ones that
-do can only be tightened, and **this repo contains no comparator** — "is that
-stricter?" is answered by the scripts that already guard those files, so the
-dashboard is structurally incapable of permitting something they would refuse.
+**(1) The panel reads what the fleet has in text.**
+The panel quotes this text word for word and does not sum it up.
+It reads the notes in unit files.
+It reads the docs on how to lock down this PC.
+It reads the write-ups of past faults.
+It also reads the free text `reason` rows of `/etc/shutdown-schedule-overrides.conf` and `exception_audit.log`.
+The notes in unit files hold the big twist here.
+In this fleet, we put each note *next to the line it backs*.
+That note can sit a few lines deep in a part of the file.
+So a tool that stops at the first `[Unit]` head finds no note.
+`leetcode-guard.timer` notes why it set `Persistent=true` in that way.
+The panel now shows that note with no help.
 
-| Endpoint | Delegates to | Why it cannot loosen |
-|---|---|---|
-| `POST /api/mutate/shutdown-hours` | `screen-locker`'s `adjust_shutdown_schedule.sh`, **never with `--restore`** | the script rejects any value that is not stricter, and its stderr is relayed verbatim |
-| `POST /api/mutate/hosts-add` | append, then `hosts-blocker/install.sh` | the installer aborts if any entry disappeared, so appending is the only edit that survives |
-| `POST /api/mutate/restart` | `systemctl --user restart` / `docker restart` | allowlisted in the manifest, and the loader **refuses** `restartable` on anything but a user unit or container in a `server` subsystem. A restart leaves a unit exactly as armed as it was, so it cannot switch a guard off. |
-| `GET /api/mutate/steam-exceptions` | nothing — view only | the enforcer loads `config.json` once and re-`chattr +i`s it every 3s tick, so a write here would be silently reverted. The panel says so instead of offering a dead control. |
+**(2) You write `rationale/<subsystem>.json` by hand.**
+These files hold the cause for rules that no one wrote down.
+Each file holds `why`, `cost_of_bypass`, `ratchet`, and `added`.
+The panel can face a file that is gone, bad, or half done.
+Then the panel shows a small warn chip and still draws the rest.
+The panel never throws an error, and it never shows a blank page.
 
-Two pre-commit hooks state the boundary rather than leaving it to discipline.
-`no-writes-outside-mutations` keeps every other module a reader.
-`never-change-unit-state` applies **everywhere, mutations included**: nothing may
-start, stop, enable, disable or mask a unit. Restart is the one allowed unit
-operation, and `restart-only-in-restart-module` confines it to
-`mutations/_restart.py`. Every POST must be `application/json` with a `Host` of
-this listener, which stops cross-site forms and DNS rebinding. This tool reports that a timer is
-unarmed and lets you go and arm it yourself — a button that runs `systemctl
-enable` is how a monitoring tool quietly becomes a control plane.
+The `ratchet` field proves its worth from the start.
+`shutdown.morning-end-hour` notes that it turns **the other way** from the two night hours.
+`day-specific-shutdown-check.sh:94` shuts the PC down while the clock is *less than* that hour.
+So a late hour gives a long block and a more strict rule.
+The night hours use `-gt`.
+That test here would turn the rule the wrong way.
+Phase 2 would make just that slip, but this note stops it.
 
-Related deliberate choices:
+## The panel can only make a rule more strict
 
-- **Binds `127.0.0.1` only, and that is not configurable.** The payload names
-  every enforcement mechanism, which ones are off, and where each policy file
-  lives. There is no authentication, so the bind address is the entire access
-  control. Verified unreachable over LAN, WireGuard and Tailscale.
-- **The port guard refuses; it never reaps.** Unlike `~/src/todo`, which may reclaim
-  its port because browser storage is origin-keyed, this holds no such state. It
-  identifies the owner and exits. A test asserts no signal is ever sent.
-- **Logs are read bounded.** `/var/log/hosts-file-monitor.log` is 57 MB; nothing
-  reads more than the last 64 KiB, and the partial first line is discarded.
-- **Steam's root-owned caches are reported `UNKNOWN`, not escalated to.** `kuhy`
-  has `NOPASSWD: ALL`, so sudo would work — which is exactly why not doing it is
-  the thing that keeps "read-only" true.
+Most subsystems have no field that the panel can write at all.
+Two guards can take a change.
+But the panel can only make them more strict.
+**This repo has no code that weighs two rules.**
+The scripts that guard those files make that call.
+So the panel can't let a change through if those scripts would block it.
 
-## Development
+These four web calls touch the guards:
+
+- `POST /api/mutate/shutdown-hours` hands the work to `adjust_shutdown_schedule.sh` from `screen-locker`.
+  It **never** adds `--restore`.
+  That script turns down each value that is not more strict.
+  The panel shows its `stderr` word for word.
+- `POST /api/mutate/hosts-add` adds a line to the end of the hosts file.
+  Then it calls the `hosts-blocker/install.sh` script.
+  That script stops the run if an entry has gone.
+  So only an add at the end can pass that test.
+- `POST /api/mutate/restart` hands the work to `systemctl --user restart` or `docker restart`.
+  `manifest/` must list each unit that the panel may `restart`.
+  The load step takes `restartable` **only** on a user unit or a container.
+  A `server` subsystem must hold that unit or container.
+  A `restart` leaves a unit just as armed as it was.
+  So it can't switch a guard off.
+- `GET /api/mutate/steam-exceptions` hands the work to no script, since it just shows the file.
+  The guard loads `config.json` once.
+  It runs `chattr +i` on it once more on each tick of `3s`.
+  So the guard would wipe a write here, and no one would see it.
+  The panel tells you so and does not show a dead switch.
+
+Two hooks in `pre-commit` draw that line.
+So the line does not need good will.
+`no-writes-outside-mutations` keeps each other module to reads.
+`never-change-unit-state` checks **all code, with `mutations/` too**.
+No code may start a unit or stop it.
+No code may turn a unit on or off, or mask it.
+The code may do one act to a unit: a `restart`.
+`restart-only-in-restart-module` keeps that act in `mutations/_restart.py`.
+Each POST must send `application/json` with a `Host` of this port.
+That rule stops forms from other sites and stops DNS tricks.
+This tool tells you that a timer is `UNARMED`.
+Then you go and arm it.
+A tool that just reads state should not grow a button for `systemctl enable`.
+That one button would turn it into a tool that runs the whole fleet.
+
+We also made these calls with care:
+
+- **The panel takes calls on `127.0.0.1` and no other host.**
+  No config can change that.
+  The page names each guard and the ones that are off.
+  It also shows where each rules file lives.
+  The panel has no sign in.
+  So that one host does all the work of a lock.
+  A test showed that LAN, WireGuard, and Tailscale can't reach it.
+- **The port guard says no and never kills the app that holds the port.**
+  `~/src/todo` may take back its port from the app that holds it.
+  It can do that since the browser keys its store by site.
+  This app keeps no such state.
+  It finds the app that holds the port and then exits.
+  A test makes sure that it sends no kill sign.
+- **The panel reads logs in small bites.**
+  `/var/log/hosts-file-monitor.log` takes `57 MB`.
+  No code reads more than the last `64 KiB` of a log.
+  It drops the first line of the tail, since it may lack its head.
+- **Root owns the caches of Steam, so the panel shows `UNKNOWN`.**
+  It does not climb to root with `sudo`.
+  The `kuhy` user has `NOPASSWD: ALL`.
+  So the panel could call `sudo`.
+  That is just why the panel skips it: the skip keeps "read-only" true.
+
+## These steps build and test the app
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -e .
-.venv/bin/pytest                       # 451 tests, 100% branch coverage
+.venv/bin/pytest                       # it runs 451 tests with 100% branch coverage
 
-pnpm --dir web install                 # pnpm only: npm cannot install
-pnpm --dir web run lint                #   @kuhyx/web-ui from a git subdirectory
-pnpm --dir web run coverage            # 167 tests, 100% branch coverage
-pnpm --dir web run build               # -> web/dist, served by the Python process
+pnpm --dir web install                 # it takes pnpm, since npm can't install `@kuhyx/web-ui`
+pnpm --dir web run lint                #   npm can't get it from a sub folder of a git repo
+pnpm --dir web run coverage            # it runs 167 tests with 100% branch coverage
+pnpm --dir web run build               # it writes `web/dist`, and the Python app serves it
 
 pre-commit run --all-files
 ```
 
-The frontend consumes `@kuhyx/web-ui` tokens and introduces **no colour
-literals** — a pre-commit hook fails the commit if a hex appears, because the
-palette is CI-compared across four files in `~/src/utils`.
+The front end takes its looks from the `@kuhyx/web-ui` keys.
+It adds **no hex codes for shades** of its own.
+A hook in `pre-commit` fails the commit if a hex code shows up.
+CI checks that four files in `~/src/utils` hold the same shades.
 
-Two test seams, and only two: `CONTROL_PANEL_ROOT` for the filesystem (required,
-with no default, so a test that forgets it raises rather than reading the real
-`/etc`) and a `CommandRunner` protocol for systemd.
+The tests swap out two parts, and just two:
+
+- `CONTROL_PANEL_ROOT` points the tests to a fake root on disk.
+  It has no default.
+  So a test without it throws an error and won't read the real `/etc`.
+- The `CommandRunner` type takes the place of the calls to systemd.
