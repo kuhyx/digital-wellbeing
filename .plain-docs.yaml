@@ -1,0 +1,29 @@
+lang: en
+terms:
+  wrapper:
+    forms: [wrapper, wrappers]
+    means: A wrapper script checks each call to a tool first.
+  monorepo:
+    forms: [monorepo]
+    means: The monorepo holds the code of a lot of tools in one repo.
+  timer:
+    forms: [timer, timers]
+    means: A timer in systemd starts a job at set times.
+  clone:
+    forms: [clone]
+    means: A clone holds a full Git copy of a repo.
+  credit:
+    forms: [credit]
+    means: The credit line tells you that kuhy made the tool.
+  unit:
+    forms: [unit]
+    means: A unit file tells systemd how to run one job.
+names:
+  pacman: The pacman tool puts each package on Arch.
+  makepkg: The makepkg tool builds each package for Arch.
+  LeechBlock: LeechBlock blocks the sites that eat your time.
+  uBlock: The uBlock add on stops the ads in the browser.
+  VirtualBox: VirtualBox runs a whole PC in a box.
+  Ubuntu: Ubuntu gives you a free Linux build.
+  kuhy: The name kuhy marks the man who made these tools.
+  systemd: Systemd starts and stops the jobs on this PC.
