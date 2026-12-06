@@ -427,7 +427,7 @@ requires-dist = [
     { name = "pylint", marker = "extra == 'dev'", specifier = "==4.1.5" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==9.2.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = "==7.1.0" },
-    { name = "sickdays", git = "https://github.com/kuhyx/utils?subdirectory=sickdays&rev=sickdays-v0.5.9" },
+    { name = "sickdays", git = "https://github.com/kuhyx/utils?subdirectory=sickdays&rev=sickdays-v0.5.10" },
 ]
 provides-extras = ["dev"]
 
@@ -810,8 +810,8 @@ wheels = [
 
 [[package]]
 name = "sickdays"
-version = "0.5.9"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=sickdays&rev=sickdays-v0.5.9#7917d70b979ea8579ef5d48da3902dd2a0bbaf05" }
+version = "0.5.10"
+source = { git = "https://github.com/kuhyx/utils?subdirectory=sickdays&rev=sickdays-v0.5.10#4623e93b20e2488b82a7f21c22abaeef35ff6f87" }
 dependencies = [
     { name = "crdt-sync" },
     { name = "freedays" },
