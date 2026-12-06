@@ -1,80 +1,104 @@
-# digital-wellbeing
+# `digital-wellbeing` holds tools that help you keep your own pledge
 
 <a href="https://kuhy.duckdns.org"><img src="vendor/kuhy-credit.svg" width="48" alt="Created by kuhy"></a>
 
-Self-commitment tooling: a pacman/makepkg wrapper that refuses blocked
-packages, a midnight shutdown timer, browser extension seeding (LeechBlock,
-uBlock), music-parallelism limits, and a night lockdown.
+This repo holds tools that help you keep your own pledge:
 
-Extracted from the `testsAndMisc` monorepo with full history (88 commits).
+- A wrapper for `pacman` and `makepkg` turns down each blocked package.
+- A timer shuts down the PC at twelve at night.
+- Some scripts seed the browser add ons LeechBlock and uBlock.
+- A script stops songs that play while you code or game.
+- A night lock keeps you off the PC at night.
 
-## Expected checkout location
+We split this repo out of the `testsAndMisc` monorepo.
+It keeps the full Git log of `88` commits.
 
-Monorepo scripts invoke this repo by absolute path, resolved as
-`<invoking user's home>/digital-wellbeing`:
+## The repo needs this path on disk
+
+Each script in the monorepo finds this repo by its full path.
+They build that path as `<invoking user's home>/digital-wellbeing`.
+This call puts the clone in that path:
 
 ```bash
 git clone https://github.com/kuhyx/digital-wellbeing ~/src/digital-wellbeing
 ```
 
-A missing checkout fails loudly with a clone instruction rather than silently
-skipping the installer.
+With no clone there, the script gives a loud error.
+It tells you how to clone the repo.
+It never skips the install step with no sign.
 
-## Layout
+## The repo has these parts
 
-| Path | Role |
-| --- | --- |
-| `pacman/` | The pacman + makepkg wrappers, their policy lists and installers |
-| `lib/` | Per-phase libraries from the 250-line-cap splits, each with `lib/tests/` |
-| `tests/` | The six regression suites, plus `tests/run_all.sh` |
-| `vendor/` | Verbatim copy of the monorepo's shared `lib/common.sh` |
-| `virtualbox/` | VirtualBox hosts enforcement |
-| `systemd/` | Unit files |
+- `pacman/` holds the `pacman` and `makepkg` wrappers.
+  It also holds their rule lists and their install scripts.
+- `lib/` holds the split code of each phase.
+  We made those splits to keep each file in the 250 line cap.
+  Each part there has its own `lib/tests/`.
+- `tests/` holds the six suites that catch old bugs, plus `tests/run_all.sh`.
+- `vendor/` holds an exact copy of the shared `lib/common.sh` of the monorepo.
+- `virtualbox/` holds the code that guards the hosts in VirtualBox.
+- `systemd/` holds the unit files.
 
-## Tests
+## This script runs the tests
 
 ```bash
 ./tests/run_all.sh
 ```
 
-Runs the six top-level suites and discovers every `lib/tests/run_all.sh`.
-None needs root, pacman or an Arch userland — they run bare on an Ubuntu CI
-runner, which is why this repo has no `arch-tests` job even though five of
-these suites lived in the monorepo's.
+The script runs the six top suites.
+It also finds each `lib/tests/run_all.sh` and runs it.
+No suite needs root, `pacman`, or an Arch user space.
+A bare Ubuntu CI host runs them all.
+So this repo has no `arch-tests` job.
+Yet the monorepo ran five of these suites in that job.
 
-## `vendor/common.sh`
+## The `vendor/common.sh` file holds the shared code
 
-The four entry-point scripts (`music_parallelism.sh`,
-`youtube-music-wrapper.sh`, `setup_midnight_shutdown.sh`,
-`setup_night_lockdown.sh`) need `log`, `log_message`, `require_root` and
-`set_actual_user_vars` from the monorepo's `linux_configuration/lib/common.sh`.
+Four entry scripts need code from the monorepo:
 
-That file is **vendored verbatim** rather than trimmed to those four:
-`set_actual_user_vars` calls `get_actual_user` and `get_actual_user_home`, so
-a trimmed copy would break silently. It is deliberately duplicated — the two
-copies may diverge, and that is fine now that they are separate repos. Do not
-"fix" this by re-coupling them to the monorepo.
+- `music_parallelism.sh`
+- `youtube-music-wrapper.sh`
+- `setup_midnight_shutdown.sh`
+- `setup_night_lockdown.sh`
 
-It lives in `vendor/` rather than `lib/` on purpose: `lib/` is the unit's own
-split libraries, and `test_music_parallelism.sh` copies that whole directory
-into a scratch worktree while stubbing the shared lib. Putting both in one
-directory made the real `common.sh` collide with the stub.
+They need `log`, `log_message`, `require_root`, and `set_actual_user_vars`.
+The monorepo keeps that code in `linux_configuration/lib/common.sh`.
 
-## After installing the pacman wrapper
+We keep that whole file, word for word.
+We do not trim it to those four.
+The call `set_actual_user_vars` calls `get_actual_user` and `get_actual_user_home`.
+So a trimmed file would break the tools with no sign.
+We chose to keep the file in two repos.
+The two files may drift, and the split repos can bear that.
+No one should tie this file back to the monorepo as a "fix".
 
-`install_pacman_wrapper.sh` writes a drift manifest to
-`/var/lib/pacman-wrapper/source.sha256` containing **absolute** source paths.
-Moving this code invalidates that manifest, and `check_and_enable_services.sh`
-in the monorepo then reports a permanent "stale or tampered" error even when
-the deployed wrapper is byte-correct. Re-run the installer once after cloning
-to regenerate it.
+We put the file in `vendor/` and not in `lib/` by choice.
+The `lib/` folder holds just the split code of this tool.
+The `test_music_parallelism.sh` script puts that whole folder in a scratch work tree.
+At the same time, it puts a fake in place of the shared code.
+Both files in one folder made the real `common.sh` clash with the fake.
 
-## Credit
+## You must run the install script once more
 
-The CLIs' `help` output and the installers' success output end with the
-"Created by kuhy" line from the kuhy_credit terminal stack, vendored from
-`kuhyx/utils` at a pinned tag (`vendor/kuhy-credit.sh`, `vendor/kuhy-credit.svg`).
-The enforcement path (pacman refusals, shutdown and lockdown runtime) prints no
-credit, matching kuhy_credit's "lockers get no credit" rule. To bump: edit
-`KUHY_CREDIT_TAG` in `scripts/vendor_kuhy_credit.sh` and run it;
-`scripts/vendor_kuhy_credit.sh --check` fails when `vendor/` has drifted.
+The `install_pacman_wrapper.sh` script writes a drift list to `/var/lib/pacman-wrapper/source.sha256`.
+That list holds the **full** source paths.
+A move of this code breaks the list.
+Then the monorepo script `check_and_enable_services.sh` shows the error "`stale or tampered`".
+It shows that error for good.
+The live wrapper still has the right code, though.
+So you run the install script once after the clone.
+That run builds a fresh list.
+
+## The tools print a credit line
+
+Each CLI tool ends its `help` text with the line "`Created by kuhy`".
+Each install script ends its text of a good run with that line too.
+We take that line from the shell stack of `kuhy_credit`.
+We copy it from `kuhyx/utils` at a pinned tag.
+We keep the copy in `vendor/kuhy-credit.sh` and `vendor/kuhy-credit.svg`.
+The guard path prints no credit line.
+That path holds the `pacman` blocks.
+It also holds the code that shuts down and locks the PC.
+This fits the "`lockers get no credit`" rule of `kuhy_credit`.
+To bump the tag, you edit `KUHY_CREDIT_TAG` in `scripts/vendor_kuhy_credit.sh` and run it.
+The call `scripts/vendor_kuhy_credit.sh --check` gives an error when `vendor/` has drift.
