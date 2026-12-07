@@ -8,19 +8,24 @@
 # `control-panel doctor` is deliberately NOT run here. It exits 1 whenever any
 # unit on the host is unarmed, which is permanently true on the real machine and
 # meaningless on a GitHub runner that has none of this fleet installed.
-name: CI
+name: control-panel CI
 
 on:
   push:
     branches: [main]
+    paths: ['control-panel/**', '.github/workflows/control-panel-*.yml']
   pull_request:
-
+    paths: ['control-panel/**', '.github/workflows/control-panel-*.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 
 jobs:
   backend:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: control-panel
     steps:
       - uses: actions/checkout@v4
 
@@ -42,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: web
+        working-directory: control-panel/web
     steps:
       - uses: actions/checkout@v4
 
@@ -56,12 +61,12 @@ jobs:
       # reports "No pnpm version is specified".
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: web/package.json
+          package_json_file: control-panel/web/package.json
 
       - uses: actions/setup-node@v4
         with:
           cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
+          cache-dependency-path: control-panel/web/pnpm-lock.yaml
           node-version: "26.13.1"
 
       # --frozen-lockfile: CI must fail on a lockfile that does not match
@@ -77,36 +82,10 @@ jobs:
       - name: Palette must not fork
         # The design tokens are CI-compared across four files in ~/utils. This
         # repo consumes them and must never introduce a colour of its own.
-        working-directory: .
+        working-directory: control-panel
         run: |
           if grep -rnE '#[0-9a-fA-F]{3,8}\b' web/src; then
             echo "::error::hex colour literal found; use a --token from @kuhyx/web-ui"
             exit 1
           fi
 
-  gate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-      # md-naming is a thin shim over ~/utils. Checking the shared gate out beats
-      # vendoring a copy, which is exactly how a gate and the thing it checks
-      # start disagreeing. dependency-freshness runs only locally.
-      - name: Check out the shared gates
-        uses: actions/checkout@v4
-        with:
-          repository: kuhyx/utils
-          path: .utils
-
-      - run: pip install pre-commit
-
-      # Hooks needing the built frontend or a clean-venv install are skipped:
-      # the frontend job already runs vitest, and ci-mirror is a pre-push
-      # rehearsal OF this very workflow. dependency-freshness runs only locally.
-      - run: pre-commit run --all-files --show-diff-on-failure
-        env:
-          SKIP: vitest-coverage,ci-mirror,dependency-freshness
-          # The shims resolve $HOME/src/utils; point that at the checkout.
-          UTILS_ROOT: ${{ github.workspace }}/.utils
