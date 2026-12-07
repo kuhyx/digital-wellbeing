@@ -1,0 +1,18 @@
+# Words the README needs to talk about a hosts file block. Each keeps one sense.
+lang: en
+terms:
+  clone:
+    forms: [clone, clones, cloned]
+    means: To clone a repo, you copy it from the web to your PC.
+  merge:
+    forms: [merge, merges, merged]
+    means: A merge joins new rules into a file and keeps the old rules too.
+  plugin:
+    forms: [plugin, plugins]
+    means: A plugin adds one more check to the guard tool.
+  hundred:
+    forms: [hundred, hundreds]
+    means: A hundred holds ten sets of ten.
+names:
+  DNS: DNS maps a web name to the place of a server.
+  StevenBlack: StevenBlack keeps a big feed of names to block.
