@@ -1,0 +1,20 @@
+# control-panel — runtime + development dependencies
+# Install with: pip install -r requirements.txt
+#
+# There are no RUNTIME entries on purpose: the backend is stdlib-only, so that
+# a dashboard whose job is to observe the machine cannot itself break on a
+# dependency bump. Everything below is test and lint tooling.
+
+bandit==1.9.4
+codespell==2.4.3
+coverage==7.18.0
+mypy==2.4.1
+pre-commit==4.7.0
+pylint==4.1.5
+pytest==9.2.0
+pytest-cov==7.1.0
+pytest-randomly==5.1.0
+pytest-sugar==1.1.1
+pytest-timeout==2.4.0
+pytest-xdist==3.8.0
+ruff==0.17.6

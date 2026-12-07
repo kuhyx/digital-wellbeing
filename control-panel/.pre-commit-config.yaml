@@ -1,0 +1,222 @@
+# Pre-commit Configuration for control-panel
+# Install:  pre-commit install && pre-commit install --hook-type pre-push
+# Run:      pre-commit run --all-files
+# Update:   pre-commit autoupdate
+
+default_language_version:
+  python: python3
+default_stages: [pre-commit]
+fail_fast: false
+
+default_install_hook_types: [pre-commit, post-commit, post-merge, post-rewrite]
+repos:
+  # ===========================================================================
+  # GENERAL HOOKS
+  # ===========================================================================
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-yaml
+        # pnpm 12 writes its lockfile as two YAML documents (the package
+        # manager's own entry first); each still has to parse.
+        args: [--allow-multiple-documents]
+      - id: check-json
+        # tsconfig.json is JSONC by TypeScript convention: it carries
+        # comments explaining each strictness flag, which strict JSON rejects.
+        exclude: ^web/tsconfig.*\.json$
+      - id: check-toml
+      - id: check-added-large-files
+        args: [--maxkb=2000]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: debug-statements
+      - id: check-ast
+      - id: check-builtin-literals
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: requirements-txt-fixer
+
+  # ===========================================================================
+  # NOQA BLOCKER
+  # ===========================================================================
+  - repo: local
+    hooks:
+      - id: plain-docs
+        name: plain docs (short words, short lines, active voice, S-V-O)
+        entry: scripts/check_plain_docs.sh
+        language: system
+        files: \.(md|markdown|mdx|rst)$
+      - id: no-noqa
+        name: Block noqa comments
+        entry: '(?i)#\s*(noqa|type:\s*ignore)'
+        language: pygrep
+        types: [python]
+      - id: no-ruff-noqa
+        name: Block ruff noqa file-level comments
+        entry: '(?i)#\s*ruff:\s*noqa'
+        language: pygrep
+        types: [python]
+      - id: requirements-sync
+        name: requirements.txt covers all package imports
+        entry: python3 scripts/check_requirements_sync.py
+        language: system
+        pass_filenames: false
+        files: ^(control_panel/.*\.py|requirements\.txt)$
+      # Phase 1 is read-only, and that is enforced here rather than by
+      # discipline. control_panel/mutations/ does not exist yet, so this hook
+      # lands green and stays honest; added after the fact it would be a
+      # rubber stamp over whatever had already crept in.
+      # Phase 2 added writes, so this guard narrowed rather than disappeared.
+      # The invariant it now states is stronger and more specific: exactly one
+      # package may change anything on this machine, and every other module
+      # stays a reader. Deleting it when writes arrived would have been the
+      # easy move and would have left nothing behind.
+      - id: no-writes-outside-mutations
+        name: Only control_panel/mutations may change the system
+        entry: >-
+          (?x)
+          (\.write_text|\.write_bytes|\bshutil\.|\bos\.remove|\bos\.rmdir
+          |\bos\.unlink|\.mkdir\(|\.rmdir\(|\.touch\(|\.chmod\(
+          |open\([^)]*["'][waxr]\+?["']|\bchattr\b)
+        language: pygrep
+        types: [python]
+        files: ^control_panel/(?!tests/|mutations/)
+      # Applies EVERYWHERE, mutations included. Arming is not an approved
+      # knob: this dashboard reports that a timer is unarmed and lets you go
+      # and arm it yourself. A UI button that runs `systemctl enable` is how a
+      # monitoring tool quietly becomes a control plane.
+      #
+      # Restart is the one unit operation allowed (2026-10-02), because it
+      # leaves a unit exactly as armed as it was. It is confined to one file
+      # by the next hook, and to an allowlist by the manifest loader, which
+      # refuses `restartable` on anything but a user unit or container in a
+      # `server` subsystem.
+      - id: never-change-unit-state
+        name: Nothing may start, stop, enable, disable or mask a unit
+        entry: >-
+          (?x)
+          (systemctl["'],\s*["'](start|stop|enable|disable|mask)
+          |def\s+do_(PUT|DELETE|PATCH))
+        language: pygrep
+        types: [python]
+        files: ^control_panel/(?!tests/)
+      - id: restart-only-in-restart-module
+        name: Only mutations/_restart.py may build a restart command
+        entry: >-
+          ["'](systemctl|docker)["'],.*["']restart["']
+        language: pygrep
+        types: [python]
+        files: ^control_panel/(?!tests/|mutations/_restart\.py$)
+
+  # ===========================================================================
+  # RUFF - Linter + formatter
+  # ===========================================================================
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.2
+    hooks:
+      - id: ruff-format
+        exclude: ^scripts/file_length/
+        types_or: [python, pyi]
+
+  # ===========================================================================
+  # PYTEST + COVERAGE (push stage)
+  # ===========================================================================
+  - repo: local
+    hooks:
+      - id: ci-mirror
+        name: CI mirror (clean-venv pytest + pre-commit --all-files)
+        entry: bash scripts/ci_mirror.sh control_panel/tests/
+        language: system
+        pass_filenames: false
+        always_run: true
+        require_serial: true
+        stages: [manual]
+
+  # ===========================================================================
+  # SHELLCHECK - Shell script linting
+  # ===========================================================================
+  - repo: local
+    hooks:
+
+      # Four markdown namespaces (README / CLAUDE* / DOCS* / TODO*), plus the
+      # rule that a TODO carries "REMOVE ME AFTER FINISH" and nothing else may.
+      # Shared gate in ~/src/utils owns the namespaces and the exemption list, so
+      # one repo's idea of a valid name cannot drift from every other repo's.
+      - id: md-naming
+        name: markdown naming convention
+        entry: scripts/check_md_naming.sh
+        language: system
+        files: \.(md|markdown)$
+
+      - id: todo-closer
+        name: close Todo trailer tasks
+        entry: scripts/todo_hooks.sh closer
+        language: system
+        stages: [post-commit]
+        always_run: true
+        pass_filenames: false
+
+      - id: todo-import-pr-merge
+        name: import PR Todo sections (pull)
+        entry: scripts/todo_hooks.sh import-pr post-merge
+        language: system
+        stages: [post-merge]
+        always_run: true
+        pass_filenames: false
+
+      - id: todo-import-pr-rewrite
+        name: import PR Todo sections (pull --rebase)
+        entry: scripts/todo_hooks.sh import-pr post-rewrite
+        language: system
+        stages: [post-rewrite]
+        always_run: true
+        pass_filenames: false
+
+      # Every dependency on its ecosystem's newest STABLE release, exact-pinned
+      # so the question is mechanically answerable at all.
+      #
+      # `files:` is what keeps this cheap: a commit touching only source makes
+      # ZERO network requests, and manifest commits mostly hit a 6h disk cache.
+      #
+      # Runs WITHOUT --strict on purpose. Offline it degrades to the cached
+      # answer and passes with a loud banner; `--no-verify` is banned here, so
+      # a hook that hard-failed on a flaky connection would leave no way to
+      # commit at all. CI, always online, is the strict authority.
+      - id: dependency-freshness
+        name: dependencies on newest stable
+        entry: scripts/check_dependency_freshness.sh
+        language: system
+        pass_filenames: true
+        files: >-
+          (pubspec\.(yaml|lock)|pyproject\.toml|requirements.*\.txt|uv\.lock
+          |package\.json|package-lock\.json|pnpm-lock\.yaml
+          |Cargo\.(toml|lock)|go\.(mod|sum)
+          |\.fvmrc|\.nvmrc|\.python-version
+          |\.github/workflows/.*\.ya?ml)$
+
+  - repo: local
+    hooks:
+      # The only pre-push hook. Everything that used to run here is now
+      # `stages: [manual]` -- run on demand with `scripts/check_gate_stamp.sh
+      # full`, and by CI on every push. finish_auto.sh stamps HEAD after its
+      # gate; a tree without that receipt cannot leave the machine.
+      - id: gate-stamp
+        name: pushed tree passed the local gate (stamp check)
+        entry: scripts/check_gate_stamp.sh check
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+  - repo: local
+    hooks:
+      - id: repo-contract
+        name: repo contract (CLAUDE.md Commands + test_changed)
+        entry: scripts/check_repo_contract.sh
+        language: system
+        pass_filenames: false
+        files: ^(CLAUDE\.md|AGENTS\.md|scripts/test_changed\.sh)$

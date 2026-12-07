@@ -1,0 +1,49 @@
+{
+  "id": "leetcode-guard",
+  "title": "leetcode-guard",
+  "category": "enforcement",
+  "units": [
+    {
+      "name": "leetcode-guard.timer",
+      "scope": "user",
+      "kind": "timer",
+      "why_it_matters": "Persistent=true was set deliberately after the 2026-08-05 incident so a missed 09:00 fires on resume"
+    },
+    {
+      "name": "leetcode-guard.service",
+      "scope": "user",
+      "kind": "service"
+    },
+    {
+      "name": "leetcode-guard-web.service",
+      "scope": "user",
+      "kind": "service"
+    }
+  ],
+  "logs": [
+    {
+      "id": "leetcode-guard",
+      "kind": "journal",
+      "unit": "leetcode-guard.service",
+      "scope": "user"
+    }
+  ],
+  "docs": [
+    {
+      "path": "~/src/leetcode-guard/DOCS-incident-2026-08-05.md",
+      "label": "incident 2026-08-05"
+    }
+  ],
+  "dashboards": [
+    {
+      "label": "Status API",
+      "url": "http://127.0.0.1:8771/api/status"
+    }
+  ],
+  "probes": [
+    {
+      "kind": "tcp",
+      "target": "127.0.0.1:8782"
+    }
+  ]
+}
