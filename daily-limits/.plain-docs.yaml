@@ -1,0 +1,44 @@
+lang: en
+terms:
+  shutdown:
+    means: The shutdown time tells you when the PC turns off at night.
+  gaming:
+    means: The gaming time sums the time that you spend on games.
+  budget:
+    forms: [budget, budgets]
+    means: A budget caps the time that you may spend on one thing.
+  earner:
+    forms: [earner, earners]
+    means: An earner gives you more time once you do its task.
+  ledger:
+    forms: [ledger, ledgers]
+    means: A ledger logs each task that an earner counts.
+  leisure:
+    means: Leisure time sums the time that you spend on fun sites and games.
+  shadow:
+    means: A shadow rule warns you, but it blocks nothing.
+  alert:
+    forms: [alert, alerts]
+    means: An alert pops up and warns you.
+  popup:
+    means: A popup shows a small window on the screen.
+  contract:
+    means: The contract sets the form of the data that two tools share.
+  ceiling:
+    means: The ceiling sets the top that a value can reach.
+  unit:
+    forms: [unit, units]
+    means: A unit counts one step of work that an earner gives you.
+  widget:
+    means: A widget shows a small part of the app on the home screen.
+  timer:
+    forms: [timer, timers]
+    means: A timer in systemd starts a job at set times.
+names:
+  LeetCode: LeetCode gives you code tasks to solve.
+  Anki: Anki shows you cards so that you learn facts.
+  Automation: The Automation gate counts the work that you hand to scripts.
+  Tk: Tk draws small windows for Python.
+  Pixel: The Pixel phone runs the phone app.
+  Ship: Ship runs the deploy script of each repo.
+  systemd: Systemd starts and stops the jobs on this PC.
