@@ -1,4 +1,4 @@
-name: app
+name: daily-limits app
 
 # The Flutter client (Android-only, so no web build): analyzer with fatal
 # infos plus the format check, then the tests with the 100% line-coverage gate
@@ -7,9 +7,10 @@ name: app
 on:
   push:
     branches: [main]
+    paths: ['daily-limits/**', '.github/workflows/daily-limits-*.yml']
   pull_request:
+    paths: ['daily-limits/**', '.github/workflows/daily-limits-*.yml']
   workflow_dispatch:
-
 jobs:
   flutter:
     runs-on: ubuntu-latest
@@ -20,7 +21,7 @@ jobs:
     name: flutter (${{ matrix.task }})
     defaults:
       run:
-        working-directory: app
+        working-directory: daily-limits/app
     steps:
       - uses: actions/checkout@v4
       - name: Check out the shared gates
@@ -32,7 +33,7 @@ jobs:
         with:
           # Keep in sync with app/.fvmrc.
           flutter-version: 3.50.2
-          working-directory: app
+          working-directory: daily-limits/app
       - run: flutter pub get
       - if: matrix.task == 'analyze'
         run: |

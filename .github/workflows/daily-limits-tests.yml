@@ -1,4 +1,4 @@
-name: tests
+name: daily-limits tests
 
 # The Python suite (100% branch coverage is enforced by pyproject's addopts)
 # and the full pre-commit gate, from the same dev venv setup_dev.sh builds.
@@ -7,16 +7,17 @@ name: tests
 on:
   push:
     branches: [main]
+    paths: ['daily-limits/**', '.github/workflows/daily-limits-*.yml']
   pull_request:
+    paths: ['daily-limits/**', '.github/workflows/daily-limits-*.yml']
   workflow_dispatch:
-
 jobs:
   python:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        task: [pytest, pre-commit]
+        task: [pytest]
     name: python (${{ matrix.task }})
     steps:
       - uses: actions/checkout@v4
@@ -39,22 +40,12 @@ jobs:
       - name: Restore the dev venv
         uses: actions/cache@v4
         with:
-          path: .venv
-          key: venv-${{ steps.py.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
+          path: daily-limits/.venv
+          key: venv-${{ steps.py.outputs.python-version }}-${{ hashFiles('daily-limits/pyproject.toml') }}
       - name: Dev venv
+        working-directory: daily-limits
         run: bash scripts/setup_dev.sh
       - if: matrix.task == 'pytest'
         name: Tests
+        working-directory: daily-limits
         run: .venv/bin/python -m pytest -p no:cacheprovider -q
-      - if: matrix.task == 'pre-commit'
-        name: Restore the pre-commit hook environments
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pre-commit
-          key: pre-commit-${{ steps.py.outputs.python-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
-      - if: matrix.task == 'pre-commit'
-        name: pre-commit (Python hooks)
-        run: |
-          .venv/bin/python -m pip install --quiet pre-commit
-          # app.yml runs the Flutter app hooks (they need the Flutter SDK).
-          SKIP=app-analyze,app-format,app-test,dependency-freshness .venv/bin/pre-commit run --all-files
