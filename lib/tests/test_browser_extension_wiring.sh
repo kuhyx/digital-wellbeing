@@ -94,6 +94,13 @@ fake_real_browser() {
 	printf '\na wrapped binary execs the current binary, not a stale .orig\n'
 	readonly ELF="$SHIM_DIR/vivaldi-stable"
 	cp "$(type -P echo)" "$ELF"
+	# Where coreutils is one multi-call binary (GitHub's Ubuntu runner), a copy named
+	# vivaldi-stable refuses to run. Then build a tiny echo of our own instead.
+	if [[ "$("$ELF" probe 2>/dev/null)" != probe ]]; then
+		printf '%s\n' '#include <stdio.h>' \
+			'int main(int c, char **v) { for (int i = 1; i < c; i++) printf(i > 1 ? " %s" : "%s", v[i]); puts(""); }' |
+			cc -x c -o "$ELF" -
+	fi
 	printf '#!/usr/bin/env bash\necho STALE\n' >"$ELF.orig"
 	chmod +x "$ELF.orig"
 	replace_browser_in_place vivaldi-stable Vivaldi
