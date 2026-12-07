@@ -1,0 +1,47 @@
+lang: en
+terms:
+  panel:
+    forms: [panel, panels]
+    means: The panel shows the state of each guard on this PC.
+  dashboard:
+    forms: [dashboard, dashboards]
+    means: A dashboard gives the web view of one tool or server.
+  subsystem:
+    forms: [subsystem, subsystems]
+    means: A subsystem holds the parts of one guard or one tool.
+  timer:
+    forms: [timer, timers]
+    means: A timer in systemd starts a job at set times.
+  unit:
+    forms: [unit, units]
+    means: A unit file tells systemd how to run one job.
+  container:
+    forms: [container, containers]
+    means: A container runs one app in a box of its own.
+  icon:
+    forms: [icon, icons]
+    means: An icon shows a small sign in the bar.
+  loopback:
+    means: The loopback port takes calls from this PC and from no place else.
+  preset:
+    forms: [preset, presets]
+    means: A preset tells systemd which units to turn on by default.
+  hex:
+    means: A hex code like `#FFB86C` names a shade with six signs.
+names:
+  systemd: Systemd starts and stops the jobs on this PC.
+  i3: The i3 tool draws the bar and the parts of this desk.
+  Docker: Docker runs each app in a space of its own.
+  UI: The UI shows the screens that you click on.
+  DNS: DNS maps a name to the place of a host.
+  TCP: TCP lets two hosts trade data on a link.
+  LAN: The LAN links the hosts in your home.
+  WireGuard: WireGuard links your hosts through a safe tube.
+  Tailscale: Tailscale links your hosts through a safe net.
+  tailnet: The tailnet holds the hosts that Tailscale links.
+  Steam: Steam sells games and runs them.
+  MB: One MB holds a lot of data.
+  KiB: One KiB holds a small bit of data.
+  router: The router links the home net to the web.
+  pnpm: The pnpm tool gets the code that a web app needs.
+  npm: The npm tool gets the code that a web app needs.

@@ -1,0 +1,28 @@
+{
+  "id": "kcd2-dice",
+  "title": "KCD2 dice",
+  "category": "server",
+  "units": [
+    {
+      "name": "kcd2-dice-build.service",
+      "scope": "user",
+      "kind": "service"
+    }
+  ],
+  "containers": [
+    {
+      "name": "kcd2-dice",
+      "restartable": true
+    }
+  ],
+  "dashboards": [
+    {
+      "label": "KCD2 dice",
+      "url": "http://127.0.0.1:8089/"
+    },
+    {
+      "label": "KCD2 dice (public)",
+      "url": "https://dice.kuhy.duckdns.org/"
+    }
+  ]
+}

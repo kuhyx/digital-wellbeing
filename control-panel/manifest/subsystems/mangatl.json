@@ -1,0 +1,37 @@
+{
+  "id": "mangatl",
+  "title": "mangatl (manga translator)",
+  "category": "server",
+  "important": false,
+  "units": [
+    {
+      "name": "mangatl.service",
+      "scope": "user",
+      "kind": "service",
+      "restartable": true,
+      "on_demand": true
+    },
+    {
+      "name": "mangatl-llm.service",
+      "scope": "user",
+      "kind": "service",
+      "restartable": true,
+      "on_demand": true
+    }
+  ],
+  "logs": [
+    {
+      "id": "mangatl",
+      "kind": "journal",
+      "unit": "mangatl.service",
+      "scope": "user"
+    }
+  ],
+  "dashboards": [
+    {
+      "label": "mangatl",
+      "url": "http://127.0.0.1:8781/",
+      "on_demand": true
+    }
+  ]
+}
