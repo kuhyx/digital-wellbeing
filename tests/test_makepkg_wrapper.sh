@@ -95,11 +95,18 @@ if [[ ! -e $LOCK ]]; then ok "old orphaned lock auto-removed without --noconfirm
 
 # running 'pacman' process -> removal blocked (cross-user pgrep guard)
 : >"$LOCK"
+# The fake is a bash script named 'pacman': the kernel names the process after the script,
+# so pgrep -x sees 'pacman'. A copy of /bin/sleep does not work where coreutils is one
+# multi-call binary (GitHub's Ubuntu runner): it dies with "unknown program 'pacman'".
+# It waits with the read builtin on a FIFO, so it has no child under another name.
 FAKE="$TMP/pacman"
-cp /bin/sleep "$FAKE"
-setsid "$FAKE" 20 &
+mkfifo "$TMP/hold"
+# shellcheck disable=SC2016 # $1 is the fake's own argument, written literally
+printf '#!/bin/bash\nread -r -t 20 _ <>"$1" || true\n' >"$FAKE"
+chmod +x "$FAKE"
+"$FAKE" "$TMP/hold" &
 fp=$!
-sleep 0.3
+for _ in $(seq 50); do pgrep -x pacman >/dev/null && break; sleep 0.1; done
 if check_and_handle_db_lock --noconfirm >/dev/null 2>&1; then blocked=0; else blocked=1; fi
 if [[ $blocked -eq 1 && -e $LOCK ]]; then ok "running 'pacman' process blocks removal"; else bad "pgrep guard failed"; fi
 kill "$fp" 2>/dev/null || true
