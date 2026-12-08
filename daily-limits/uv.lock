@@ -427,7 +427,7 @@ requires-dist = [
     { name = "pylint", marker = "extra == 'dev'", specifier = "==4.1.5" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==9.2.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = "==7.1.0" },
-    { name = "sickdays", git = "https://github.com/kuhyx/utils?subdirectory=sickdays&rev=sickdays-v0.5.10" },
+    { name = "sickdays", git = "https://github.com/kuhyx/utils?subdirectory=sickdays&rev=sickdays-v0.5.11" },
 ]
 provides-extras = ["dev"]
 
@@ -463,8 +463,8 @@ dependencies = [
 
 [[package]]
 name = "freedays"
-version = "0.4.4"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=freedays&rev=freedays-v0.4.4#7917d70b979ea8579ef5d48da3902dd2a0bbaf05" }
+version = "0.4.5"
+source = { git = "https://github.com/kuhyx/utils?subdirectory=freedays&rev=freedays-v0.4.5#241f84c131e6d46fcc2acc6eab0e257e63714d83" }
 dependencies = [
     { name = "crdt-sync" },
     { name = "kuhy-credit" },
@@ -520,8 +520,8 @@ wheels = [
 
 [[package]]
 name = "kuhy-credit"
-version = "0.3.2"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.2#adeb40f68e1d6c701da43e396fc46bffa3ef10c7" }
+version = "0.3.4"
+source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.4#d616604568b0499eeed8568fe9b707f76d6e34b3" }
 
 [[package]]
 name = "librt"
@@ -810,8 +810,8 @@ wheels = [
 
 [[package]]
 name = "sickdays"
-version = "0.5.10"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=sickdays&rev=sickdays-v0.5.10#4623e93b20e2488b82a7f21c22abaeef35ff6f87" }
+version = "0.5.11"
+source = { git = "https://github.com/kuhyx/utils?subdirectory=sickdays&rev=sickdays-v0.5.11#241f84c131e6d46fcc2acc6eab0e257e63714d83" }
 dependencies = [
     { name = "crdt-sync" },
     { name = "freedays" },

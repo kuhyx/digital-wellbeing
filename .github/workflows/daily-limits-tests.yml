@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         id: py
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
       - name: Ensure tkinter and shellcheck
         run: |
           python -c 'import tkinter' || { sudo apt-get update; sudo apt-get install -y python3-tk; }

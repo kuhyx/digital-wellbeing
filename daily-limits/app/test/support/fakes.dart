@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:crdt_sync_flutter/testing/fake_secure_storage.dart';
+import 'package:daily_limits/services/cache_backup.dart';
 import 'package:daily_limits/services/sync_app.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -217,10 +218,26 @@ PluginLog installPlatformFakes(Directory supportDir, {PlatformKnobs? knobs}) {
   for (final MapEntry(:key, :value) in handlers.entries) {
     messenger.setMockMethodCallHandler(MethodChannel(key), value);
   }
+  cacheBackupDir = '${supportDir.path}/sdcard';
+  Future<Object?> backupHandler(MethodCall call) async {
+    log.calls.add(call);
+    if (call.method == 'granted') return true;
+    if (call.method == 'request') return true;
+    return null;
+  }
+
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('daily_limits/storage'),
+    backupHandler,
+  );
   addTearDown(() {
     for (final key in handlers.keys) {
       messenger.setMockMethodCallHandler(MethodChannel(key), null);
     }
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('daily_limits/storage'),
+      null,
+    );
   });
   return log;
 }

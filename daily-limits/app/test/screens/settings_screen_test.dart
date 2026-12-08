@@ -20,11 +20,19 @@ void main() {
     MaterialApp(theme: buildDarkTheme(), home: const SettingsScreen()),
   );
 
-  testWidgets('lists the three tiles', (tester) async {
+  testWidgets('lists the four tiles', (tester) async {
     await pump(tester);
     expect(find.byKey(const Key('settings-sync')), findsOneWidget);
     expect(find.byKey(const Key('settings-widget')), findsOneWidget);
     expect(find.byKey(const Key('settings-test-notify')), findsOneWidget);
+    expect(find.byKey(const Key('settings-backup')), findsOneWidget);
+  });
+
+  testWidgets('Backup asks for all-files access', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('settings-backup')));
+    await tester.pump();
+    expect(log.named('request'), hasLength(1));
   });
 
   testWidgets('Add widget asks the launcher to pin it', (tester) async {

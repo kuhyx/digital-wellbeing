@@ -15,6 +15,8 @@ repos:
       - id: check-executables-have-shebangs
       - id: check-merge-conflict
       - id: check-json
+        # tsconfig files are JSONC: the TypeScript compiler allows comments.
+        exclude: (^|/)tsconfig[^/]*\.json$
       - id: end-of-file-fixer
       - id: mixed-line-ending
       - id: trailing-whitespace
