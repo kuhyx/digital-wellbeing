@@ -1,8 +1,9 @@
 /// Settings: Firebase sign-in (the shared sync_settings_ui screen), the
-/// home-screen widget, and a notification check.
+/// home-screen widget, a notification check, and the backup permission.
 library;
 
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart';
+import 'package:daily_limits/services/cache_backup.dart';
 import 'package:daily_limits/services/home_widget_sync.dart';
 import 'package:daily_limits/services/notifier.dart';
 import 'package:daily_limits/services/sync_app.dart';
@@ -62,6 +63,18 @@ class SettingsScreen extends StatelessWidget {
                 await requestNotificationPermission();
                 await showTestNotification();
               },
+            ),
+          ),
+          const Tooltip(
+            message: 'Backup',
+            child: ListTile(
+              key: Key('settings-backup'),
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                Icons.save_alt,
+                semanticLabel: 'Allow a backup that survives uninstall',
+              ),
+              onTap: requestBackupPermission,
             ),
           ),
           const Padding(

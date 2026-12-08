@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:daily_limits/services/cache_backup.dart';
 import 'package:daily_limits/services/local_cache.dart';
 import 'package:daily_limits/services/requests.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +21,8 @@ SentRequest _req(
   timedOut: timedOut,
   sentAt: at,
 );
+
+String _json(SentRequest r) => jsonEncode(r.toJson());
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -152,6 +156,81 @@ void main() {
         [_req('a', at)],
       );
       expect(merged.map((r) => r.id), ['a', 'b']);
+    });
+  });
+
+  group('shared-storage backup', () {
+    File backupFile() => File('$cacheBackupDir/backup.json');
+
+    test('save mirrors the cache to the backup', () async {
+      await LocalCache(requests: [_req('a', DateTime.now())]).save();
+      expect(backupFile().readAsStringSync(), contains('"a"'));
+    });
+
+    test('a fresh install loads the history from the backup', () async {
+      await LocalCache(requests: [_req('a', DateTime.now())]).save();
+      cacheFile().deleteSync();
+      final c = await LocalCache.load();
+      expect(c.requests.map((r) => r.id), ['a']);
+    });
+
+    test('the first save after a reinstall keeps the backup', () async {
+      final now = DateTime.now();
+      await LocalCache(requests: [_req('old', now)]).save();
+      cacheFile().deleteSync();
+      await LocalCache(
+        requests: [_req('new', now.add(const Duration(seconds: 1)))],
+      ).save();
+      final c = await LocalCache.load();
+      expect(c.requests.map((r) => r.id), ['old', 'new']);
+      expect(backupFile().readAsStringSync(), contains('"old"'));
+    });
+
+    test('a corrupt backup loads as empty', () async {
+      Directory(cacheBackupDir).createSync(recursive: true);
+      backupFile().writeAsStringSync('{not json');
+      expect((await LocalCache.load()).requests, isEmpty);
+    });
+
+    test('a malformed backup loads as empty', () async {
+      Directory(cacheBackupDir).createSync(recursive: true);
+      backupFile().writeAsStringSync('{"requests": 5}');
+      expect((await LocalCache.load()).requests, isEmpty);
+    });
+
+    test('an empty internal file written before access does not hide the '
+        'backup', () async {
+      await LocalCache(requests: [_req('old', DateTime.now())]).save();
+      final saved = backupFile().readAsStringSync();
+      // The reinstall: internal store is fresh and empty, backup is intact.
+      cacheFile().writeAsStringSync('{"requests": []}');
+      expect((await LocalCache.load()).requests.map((r) => r.id), ['old']);
+      await LocalCache().save();
+      expect(backupFile().readAsStringSync(), saved);
+    });
+
+    test('a malformed internal file still loads the backup', () async {
+      await LocalCache(requests: [_req('old', DateTime.now())]).save();
+      cacheFile().writeAsStringSync('{not json');
+      expect((await LocalCache.load()).requests.map((r) => r.id), ['old']);
+    });
+
+    test('internal and backup requests are unioned', () async {
+      final now = DateTime.now();
+      await LocalCache(requests: [_req('b', now)]).save();
+      cacheFile().writeAsStringSync('{"requests": [${_json(_req('a', now))}]}');
+      expect((await LocalCache.load()).requests.map((r) => r.id).toSet(), {
+        'a',
+        'b',
+      });
+    });
+
+    test('an unwritable backup does not break save', () async {
+      final blocker = File('${dir.path}/x')..writeAsStringSync('');
+      cacheBackupDir = '${blocker.path}/sub';
+      expect(await writeCacheBackup({}), isFalse);
+      await LocalCache(requests: [_req('a', DateTime.now())]).save();
+      expect((await LocalCache.load()).requests.map((r) => r.id), ['a']);
     });
   });
 

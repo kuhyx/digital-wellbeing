@@ -67,7 +67,7 @@ jobs:
         with:
           cache: pnpm
           cache-dependency-path: control-panel/web/pnpm-lock.yaml
-          node-version: "26.13.1"
+          node-version: "26.14.0"
 
       # --frozen-lockfile: CI must fail on a lockfile that does not match
       # package.json rather than silently resolving something else.
@@ -88,4 +88,3 @@ jobs:
             echo "::error::hex colour literal found; use a --token from @kuhyx/web-ui"
             exit 1
           fi
-

@@ -1,3 +1,4 @@
+import 'package:crdt_sync/crdt_sync.dart';
 import 'package:crdt_sync_flutter/testing/fake_secure_storage.dart';
 import 'package:daily_limits/services/sync_app.dart';
 import 'package:flutter/foundation.dart';
@@ -45,5 +46,12 @@ void main() {
 
   test('deviceId is a persisted per-install uuid', () async {
     expect(await deviceId(), hasLength(36));
+  });
+
+  test('SyncLockedException names its reason', () {
+    expect(
+      const SyncLockedException(E2eLockReason.wrongKey).toString(),
+      'Sync locked: wrongKey',
+    );
   });
 }

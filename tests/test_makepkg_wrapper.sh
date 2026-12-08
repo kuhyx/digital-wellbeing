@@ -79,6 +79,14 @@ export PACMAN_LOCK_FILE="$LOCK"
 # shellcheck source=../pacman/pacman_lock_lib.sh
 source "$LIB"
 
+# The lib refuses to remove the lock while ANY process on the machine is named
+# pacman/pamac (pgrep -x). Other jobs on a shared box run their own fake
+# 'pacman', so every case that expects removal would fail at random. Stub pgrep
+# to "nothing running" (exported, so the wrapper subprocesses see it too); the
+# guard case below removes the stub to test the real pgrep.
+pgrep() { return 1; }
+export -f pgrep
+
 # orphaned + --noconfirm -> cleared
 : >"$LOCK"
 check_and_handle_db_lock --noconfirm >/dev/null 2>&1 || true
@@ -104,6 +112,7 @@ mkfifo "$TMP/hold"
 # shellcheck disable=SC2016 # $1 is the fake's own argument, written literally
 printf '#!/bin/bash\nread -r -t 20 _ <>"$1" || true\n' >"$FAKE"
 chmod +x "$FAKE"
+unset -f pgrep # this case needs the real pgrep
 "$FAKE" "$TMP/hold" &
 fp=$!
 for _ in $(seq 50); do pgrep -x pacman >/dev/null && break; sleep 0.1; done
@@ -112,6 +121,8 @@ if [[ $blocked -eq 1 && -e $LOCK ]]; then ok "running 'pacman' process blocks re
 kill "$fp" 2>/dev/null || true
 sleep 0.2
 rm -f "$LOCK"
+pgrep() { return 1; }
+export -f pgrep
 
 # wrapper: non-install invocation bypasses, leaves lock, execs real makepkg
 : >"$LOCK"
