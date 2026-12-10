@@ -67,7 +67,7 @@ jobs:
         with:
           cache: pnpm
           cache-dependency-path: control-panel/web/pnpm-lock.yaml
-          node-version: "26.14.0"
+          node-version: "26.15.0"
 
       # --frozen-lockfile: CI must fail on a lockfile that does not match
       # package.json rather than silently resolving something else.
