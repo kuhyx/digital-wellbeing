@@ -3,7 +3,7 @@
 # deploy.sh -- deploy daily-limits for real: the desktop first, then the phone.
 #
 # Ship runs this (the CLAUDE.md `- deploy:` line). Both halves deploy the same
-# commit: the live checkout ~/src/daily-limits, fast-forwarded to origin/main.
+# commit: the live checkout ~/src/digital-wellbeing/daily-limits, fast-forwarded to origin/main.
 #
 #   1. Preflight: the live checkout must be on main, clean, and fast-forward;
 #      anything else exits 10 before a single thing changes.
@@ -21,12 +21,12 @@
 # number and takes no --build-name, so the stamp stands in for one.)
 #
 # Usage: deploy.sh [all|desktop|phone]     (default: all)
-# Env:   DAILY_LIMITS_LIVE (default ~/src/daily-limits), ADB_SERIAL
+# Env:   DAILY_LIMITS_LIVE (default ~/src/digital-wellbeing/daily-limits), ADB_SERIAL
 # ============================================================================
 
 set -euo pipefail
 
-readonly LIVE="${DAILY_LIMITS_LIVE:-$HOME/src/daily-limits}"
+readonly LIVE="${DAILY_LIMITS_LIVE:-$HOME/src/digital-wellbeing/daily-limits}"
 readonly SERIAL="${ADB_SERIAL:-23181JEGR08034}"
 readonly PKG="com.kuhy.daily_limits"
 readonly SCRIPTS="$HOME/.claude/scripts"

@@ -13,7 +13,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
-readonly LIVE_DIR="${HOSTS_BLOCKER_LIVE_DIR:-${HOME}/src/hosts-blocker}"
+readonly LIVE_DIR="${HOSTS_BLOCKER_LIVE_DIR:-${HOME}/src/digital-wellbeing/hosts-blocker}"
 readonly HOSTS_FILE="${HOSTS_FILE:-/etc/hosts}"
 # The StevenBlack fakenews-gambling-porn-social feed is ~160k entries; far
 # fewer means the upstream list never made it in.

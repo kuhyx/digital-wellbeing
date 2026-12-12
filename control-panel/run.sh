@@ -34,7 +34,7 @@ done
 # The library refuses to guess a filesystem root; empty means the real one.
 export CONTROL_PANEL_ROOT="${CONTROL_PANEL_ROOT-}"
 # The package is not installed anywhere; it runs from this checkout, so every
-# entry point must work from any cwd (`~/src/control-panel/run.sh --doctor`).
+# entry point must work from any cwd (`~/src/digital-wellbeing/control-panel/run.sh --doctor`).
 export PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}"
 
 if [[ $DOCTOR -eq 1 ]]; then

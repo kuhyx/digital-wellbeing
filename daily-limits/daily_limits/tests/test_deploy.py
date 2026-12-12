@@ -114,8 +114,8 @@ def rig(tmp_path: Path) -> Rig:
     _exe(bin_dir / "adb", ADB_STUB)
     _exe(home / ".claude" / "scripts" / "phone_deploy.sh", PHONE_DEPLOY_STUB)
     _exe(home / ".claude" / "scripts" / "capped.sh", CAPPED_STUB)
-    _exe(home / "src" / "daily-limits" / "install.sh", INSTALL_STUB)
-    (home / "src" / "daily-limits" / "app").mkdir()
+    _exe(home / "src" / "digital-wellbeing" / "daily-limits" / "install.sh", INSTALL_STUB)
+    (home / "src" / "digital-wellbeing" / "daily-limits" / "app").mkdir()
     vc = tmp_path / "vc"
     vc.write_text("7\n")
     log = tmp_path / "calls.log"
@@ -240,7 +240,7 @@ def test_never_uninstalls_or_clears(rig: Rig) -> None:
 
 def test_every_stage_holds_the_lease_as_one_owner(rig: Rig) -> None:
     # Owner per pid: install waited on prep (40). Stale APK: "killed" build (34).
-    out = rig.home / "src/daily-limits/app/build/app/outputs"
+    out = rig.home / "src/digital-wellbeing/daily-limits/app/build/app/outputs"
     apk = out / "apk/release/app-release.apk"
     _exe(apk, "old")
     assert rig.run("phone").returncode == 0
