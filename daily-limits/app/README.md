@@ -62,7 +62,7 @@ The system `flutter` is older than `.fvmrc` and `phone_deploy.sh` ignores
 
 ```console
 PATH=~/sdk/fvm/versions/3.50.0/bin:$PATH bash ~/.claude/scripts/phone_deploy.sh \
-  ~/src/daily-limits/app --release --shot /tmp/daily-limits.png
+  ~/src/digital-wellbeing/daily-limits/app --release --shot /tmp/daily-limits.png
 # probes: add --target lib/main_probe.dart (or main_probe_shutdown.dart)
 ```
 

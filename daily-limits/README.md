@@ -53,7 +53,7 @@ The `i3blocks` block reads the cache that this run writes first.
 
 Ship runs `scripts/deploy.sh`, and that script does the real deploy.
 
-- It pulls `~/src/daily-limits` up to `origin/main` with `--ff-only`.
+- It pulls `~/src/digital-wellbeing/daily-limits` up to `origin/main` with `--ff-only`.
 - It stops the deploy if the work tree holds local edits.
 - It also stops the deploy if the branch has split off or isn't `main`.
 - Then it runs `install.sh` and starts the user jobs once more.

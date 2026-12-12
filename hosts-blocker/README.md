@@ -36,7 +36,7 @@ Then they fail and print a loud error on how to clone it.
 They do not just skip the block with no sign.
 
 ```bash
-git clone https://github.com/kuhyx/hosts-blocker ~/src/hosts-blocker
+git clone https://github.com/kuhyx/digital-wellbeing ~/src/digital-wellbeing
 ```
 
 ## Each file has one job

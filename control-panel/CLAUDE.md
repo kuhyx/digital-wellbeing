@@ -6,4 +6,4 @@
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)
 - coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
-- deploy: `git -C ~/src/control-panel pull --ff-only && ~/src/control-panel/install.sh` (updates the live checkout, rebuilds web/dist, restarts control-panel-web, exits 1 unless /api/health answers)
+- deploy: `git -C ~/src/digital-wellbeing/control-panel pull --ff-only && ~/src/digital-wellbeing/control-panel/install.sh` (updates the live checkout, rebuilds web/dist, restarts control-panel-web, exits 1 unless /api/health answers)
