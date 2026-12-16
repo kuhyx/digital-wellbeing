@@ -11,6 +11,20 @@
   text-decoration: none;
 }
 
+/* The skin switch reads as one more nav glyph, not as a filled button. */
+.skin-toggle {
+  background: none;
+  color: var(--text-muted);
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  padding: 0;
+}
+
+.skin-toggle[aria-pressed="true"] {
+  color: var(--accent);
+}
+
 .glyph {
   display: inline-block;
   line-height: 1;

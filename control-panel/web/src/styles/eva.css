@@ -1,0 +1,202 @@
+/* The optional Evangelion skin, on only while <html data-skin="eva">.
+   The ⬢ glyph in the masthead turns it on (lib/skin.ts).
+
+   This is the one file in the panel with literal colours, and it is meant to
+   be. The default palette stays the shared @kuhyx/web-ui tokens, and nothing
+   here changes them unless the user opts in. The skin remaps those same tokens,
+   so every component keeps its markup and its semantic roles: mint stays
+   "fine", vermilion stays "broken", and amber is the live-value accent.
+
+   The values come from EVA-UI's "Original" theme
+   (https://www.ff.bio/ui/evangelion, MIT). Its rules also apply here: every
+   blink runs on a 500 ms beat, nothing flashes faster than 3 Hz, and reduced
+   motion stops every blink loop. */
+
+@import "@fontsource/barlow-condensed/latin-500.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource/share-tech-mono/latin-400.css";
+
+:root[data-skin="eva"] {
+  --bg: #060405;
+  --surface-1: #0b0607;
+  --surface-2: #12090a;
+  --border: rgb(240 135 36 / 0.45);
+  --text: #f4e8dc;
+  --text-muted: rgb(244 232 220 / 0.62);
+
+  --accent: #f08724;
+  --info: #f08724;
+  --success: #5ee39b;
+  --warning: #ffc53d;
+  --danger: #e31c18;
+  --on-fill: #060405;
+
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-1: none;
+  --shadow-2: none;
+  --focus-ring: #f08724;
+
+  --font-sans: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-mono: "Share Tech Mono", ui-monospace, monospace;
+
+  --eva-beat: 500ms;
+  --eva-glow: 0 0 12px rgb(240 135 36 / 0.42);
+  --eva-alert-glow: 0 0 14px rgb(227 28 24 / 0.55);
+  --eva-hazard: repeating-linear-gradient(-45deg, #e31c18 0 12px, #060405 12px 24px);
+
+  color-scheme: dark;
+}
+
+/* A faint hex lattice, like the A.T. field monitor, under every page. */
+:root[data-skin="eva"] body {
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66v34M28 0v34L0 50v34l28 16 28-16V50L28 34' fill='none' stroke='%23f08724' stroke-opacity='.06'/%3E%3C/svg%3E");
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* CRT scan lines over the whole page. They take no clicks. */
+:root[data-skin="eva"] body::after {
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.18) 2px 3px);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: 10;
+}
+
+:root[data-skin="eva"] ::selection {
+  background: var(--accent);
+  color: var(--on-fill);
+}
+
+/* --- Masthead: a double amber rule, and a hazard band on alarm ------------ */
+
+:root[data-skin="eva"] .masthead {
+  border-bottom: 2px solid var(--accent);
+  box-shadow: 0 4px 0 -2px var(--bg), 0 5px 0 -2px var(--border);
+}
+
+:root[data-skin="eva"] .masthead-nav a:hover,
+:root[data-skin="eva"] .masthead-nav a:focus-visible {
+  color: var(--accent);
+  text-decoration: none;
+  text-shadow: var(--eva-glow);
+}
+
+:root[data-skin="eva"] .skin-toggle[aria-pressed="true"] {
+  text-shadow: var(--eva-glow);
+}
+
+:root[data-skin="eva"] main[data-alarm="on"]::before {
+  animation: eva-blink calc(var(--eva-beat) * 2) steps(1, end) infinite;
+  background: var(--eva-hazard);
+  box-shadow: var(--eva-alert-glow);
+  content: "";
+  display: block;
+  height: 10px;
+  margin-bottom: var(--space-3);
+}
+
+/* --- Headings and table heads: condensed caps --------------------------- */
+
+:root[data-skin="eva"] h1,
+:root[data-skin="eva"] h2,
+:root[data-skin="eva"] h3,
+:root[data-skin="eva"] .table thead th {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+:root[data-skin="eva"] .card h2 {
+  color: var(--accent);
+  text-shadow: var(--eva-glow);
+}
+
+/* --- Panels: square plates with a notched corner and an amber spine ------ */
+
+:root[data-skin="eva"] .card,
+:root[data-skin="eva"] .tile {
+  border-left: 3px solid var(--accent);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+
+:root[data-skin="eva"] .tile-count {
+  font-family: var(--font-mono);
+  text-shadow: 0 0 10px currentcolor;
+}
+
+:root[data-skin="eva"] .table {
+  background: rgb(11 6 7 / 0.88);
+}
+
+:root[data-skin="eva"] .table thead th {
+  background: var(--bg);
+  border-bottom: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+:root[data-skin="eva"] .table tbody tr:hover th,
+:root[data-skin="eva"] .table tbody tr:hover td {
+  background: rgb(240 135 36 / 0.08);
+}
+
+:root[data-skin="eva"] .numeric,
+:root[data-skin="eva"] .category {
+  font-family: var(--font-mono);
+}
+
+:root[data-skin="eva"] a:hover,
+:root[data-skin="eva"] a:focus-visible {
+  color: var(--accent);
+}
+
+/* --- States: lit lamps; the broken ones blink on the beat ---------------- */
+
+/* The badge's fill is an inline style, so the glow keys off the state the
+   badge speaks (aria-label) and takes that state's token. */
+:root[data-skin="eva"] .badge {
+  box-shadow: 0 0 8px var(--accent);
+}
+
+:root[data-skin="eva"] .badge[aria-label="ARMED"] {
+  box-shadow: 0 0 8px var(--success);
+}
+
+:root[data-skin="eva"] .badge[aria-label="DEGRADED"],
+:root[data-skin="eva"] .badge[aria-label="UNARMED"] {
+  box-shadow: 0 0 8px var(--warning);
+}
+
+:root[data-skin="eva"] .badge[aria-label="DISARMED"],
+:root[data-skin="eva"] .badge[aria-label="RETIRED"] {
+  box-shadow: none;
+}
+
+:root[data-skin="eva"] .badge[aria-label="BAD"],
+:root[data-skin="eva"] .badge[aria-label="NOT_INSTALLED"] {
+  animation: eva-blink calc(var(--eva-beat) * 2) steps(1, end) infinite;
+  box-shadow: var(--eva-alert-glow);
+}
+
+:root[data-skin="eva"] button:not(.skin-toggle, .link-button, .sort-button) {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@keyframes eva-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin="eva"] main[data-alarm="on"]::before,
+  :root[data-skin="eva"] .badge[aria-label="BAD"],
+  :root[data-skin="eva"] .badge[aria-label="NOT_INSTALLED"] {
+    animation: none;
+  }
+}
