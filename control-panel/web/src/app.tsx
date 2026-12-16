@@ -8,6 +8,7 @@ import { FleetTable } from "./components/fleet-table.tsx";
 import { Freshness } from "./components/freshness.tsx";
 import { LogViewer } from "./components/log-viewer.tsx";
 import { RollupTiles } from "./components/rollup-tiles.tsx";
+import { SkinToggle } from "./components/skin-toggle.tsx";
 import { SubsystemDetail } from "./components/subsystem-detail.tsx";
 import { UnknownSection } from "./components/unknown-section.tsx";
 import { UsageRedirect } from "./components/usage-redirect.tsx";
@@ -52,7 +53,9 @@ export function App(): React.JSX.Element {
   }, []);
 
   return (
-    <main>
+    // data-alarm is a hook for the Evangelion skin's hazard band; the default
+    // skin has no rule for it and paints nothing extra.
+    <main data-alarm={hasAlarm(status) ? "on" : undefined}>
       <header className="masthead">
         {/* The app's proper noun stays, spoken only; the nav glyphs are the
             visible masthead. */}
@@ -67,6 +70,7 @@ export function App(): React.JSX.Element {
           <a aria-label="Usage" href={USAGE_URL} title="usage">
             <span aria-hidden="true">{GLYPH.usage}</span>
           </a>
+          <SkinToggle />
         </nav>
         {status !== null && (
           <p className="category">
@@ -82,6 +86,11 @@ export function App(): React.JSX.Element {
       </footer>
     </main>
   );
+}
+
+// The red states from the tray icon's rule: something is broken or missing.
+function hasAlarm(status: FleetStatus | null): boolean {
+  return status !== null && (status.rollup.BAD ?? 0) + (status.rollup.NOT_INSTALLED ?? 0) > 0;
 }
 
 function Page({

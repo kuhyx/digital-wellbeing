@@ -45,6 +45,31 @@ describe("App", () => {
     await screen.findByRole("table");
   });
 
+  it("flags an alarm while a subsystem is missing or broken", async () => {
+    const { container } = render(<App />);
+    await screen.findByRole("table");
+    expect(container.querySelector("main")).toHaveAttribute("data-alarm", "on");
+  });
+
+  it("raises no alarm when only amber states remain", async () => {
+    vi.mocked(api.fetchStatus).mockResolvedValue({
+      ...STATUS,
+      rollup: { ARMED: 38, UNARMED: 3 },
+    });
+    const { container } = render(<App />);
+    await screen.findByRole("table");
+    expect(container.querySelector("main")).not.toHaveAttribute("data-alarm");
+  });
+
+  it("offers the optional Evangelion skin in the masthead", async () => {
+    render(<App />);
+    expect(screen.getByRole("button", { name: "Evangelion theme" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await screen.findByRole("table");
+  });
+
   it("redirects an old token route to the usage page", async () => {
     const replace = vi.fn();
     vi.stubGlobal("location", { hash: "", pathname: "/", replace });

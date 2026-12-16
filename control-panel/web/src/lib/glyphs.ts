@@ -80,6 +80,8 @@ export const GLYPH = {
   refused: "⊘",
   restart: "↻",
   sessions: "⌨",
+  // The optional Evangelion skin: the filled hex of its A.T. field panels.
+  skin: "⬢",
   state: "🚦",
   stricter: "🔒",
   subsystem: "🧩",

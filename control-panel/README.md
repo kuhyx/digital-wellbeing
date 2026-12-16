@@ -35,6 +35,25 @@ The script makes none of those calls.
 It draws what `GET /api/tray` sends back.
 The server side works out that data, and tests check that code.
 
+## The `⬢` sign gives the panel a new look
+
+The top bar shows the `⬢` sign at its end.
+A click on it gives the panel the look of `Evangelion`.
+A next click brings back the plain look.
+The browser keeps your choice for the next time.
+
+- The new look puts `amber`, red, and mint on a black field.
+- It adds a faint hex grid, scan lines, and thin, tall type.
+- A red and black band tops the page when a part is `BAD`.
+- A `NOT_INSTALLED` part shows the band too.
+- A beat makes the band and each `BAD` mark go dark once a second.
+- Your `prefers-reduced-motion` flag turns off that beat.
+
+We took the look from [`EVA-UI`](https://www.ff.bio/ui/evangelion).
+`EVA-UI` gives out its code on `MIT` terms.
+The skin swaps each shade, and each view keeps its shape.
+`web/src/styles/eva.css` holds it.
+
 ## Each entry can list servers, containers, and dashboards
 
 An entry in `manifest/` may set `dashboards` (`{label, url, on_demand?}`).
