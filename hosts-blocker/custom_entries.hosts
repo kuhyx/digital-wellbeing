@@ -167,6 +167,11 @@
 0.0.0.0 api.wolt.com
 0.0.0.0 restaurant-api.wolt.com
 0.0.0.0 consumer-api.wolt.com
+# Meal boxes (added 2026-12-20): Kuchnia Vikinga cost 3.6k PLN in 2026.
+0.0.0.0 kuchniavikinga.pl
+:: kuchniavikinga.pl
+0.0.0.0 www.kuchniavikinga.pl
+:: www.kuchniavikinga.pl
 0.0.0.0 jush.pl
 0.0.0.0 www.jush.pl
 0.0.0.0 m.jush.pl
