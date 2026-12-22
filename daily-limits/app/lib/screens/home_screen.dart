@@ -13,6 +13,7 @@ import 'package:daily_limits/screens/status_view.dart';
 import 'package:daily_limits/services/limits_controller.dart';
 import 'package:daily_limits/services/requests.dart';
 import 'package:daily_limits/services/sync_once.dart';
+import 'package:daily_limits/site/site_app.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +21,11 @@ import 'package:material_ui/material_ui.dart';
 class HomeScreen extends StatefulWidget {
   /// Creates the screen. [controller] is for the on-device probe
   /// (`main_probe.dart`); the screen owns and disposes it either way.
-  const new({super.key, this.controller});
+  const new({super.key, this.controller, this.siteActions = const []});
+
+  /// The browser version's buttons, in place of the sync settings. It must
+  /// then pass a [controller] too.
+  final List<Widget> siteActions;
 
   /// The controller to drive, or null for a fresh one.
   final LimitsController? controller;
@@ -31,7 +36,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final LimitsController _controller =
-      widget.controller ?? LimitsController();
+      siteApp ? widget.controller! : widget.controller ?? LimitsController();
 
   @override
   void initState() {
@@ -73,12 +78,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               onSaved: () => unawaited(_controller.refresh()),
             ),
           ),
-          IconButton(
-            key: const Key('home-settings'),
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings, semanticLabel: 'Settings'),
-            onPressed: _openSettings,
-          ),
+          if (siteApp)
+            ...widget.siteActions
+          else
+            IconButton(
+              key: const Key('home-settings'),
+              tooltip: 'Settings',
+              icon: const Icon(Icons.settings, semanticLabel: 'Settings'),
+              onPressed: _openSettings,
+            ),
         ],
       ),
       body: ListenableBuilder(
