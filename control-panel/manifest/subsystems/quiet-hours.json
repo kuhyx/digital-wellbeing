@@ -1,0 +1,10 @@
+{
+  "id": "quiet-hours",
+  "title": "Quiet hours",
+  "category": "maintenance",
+  "units": [
+    { "name": "quiet-hours.service", "scope": "system", "kind": "service",
+      "why_it_matters": "holds the fans at sleep-noise level 22:30-06:00; if it is down, the BIOS curve runs the fan at up to 1800 rpm beside the bed" }
+  ],
+  "logs": [ { "id": "quiet-hours", "kind": "journal", "unit": "quiet-hours.service", "scope": "system" } ]
+}
