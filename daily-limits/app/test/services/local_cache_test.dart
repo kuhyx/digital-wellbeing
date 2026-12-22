@@ -66,7 +66,17 @@ void main() {
     expect(c.lastError, 'boom');
     expect(c.requests.single.id, 'a');
     expect(c.gamingNotifiedDay, '2026-10-09');
-    expect(File('${cacheFile().path}.tmp').existsSync(), isFalse);
+    expect(
+      cacheFile().parent.listSync().where((f) => f.path.endsWith('.tmp')),
+      isEmpty,
+    );
+  });
+
+  test('saves at the same moment all succeed', () async {
+    await Future.wait([
+      for (var i = 0; i < 20; i++) LocalCache(statusText: '$i').save(),
+    ]);
+    expect((await LocalCache.load()).statusText, isNotNull);
   });
 
   test('save keeps a request another writer added meanwhile', () async {
