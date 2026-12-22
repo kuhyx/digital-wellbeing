@@ -40,7 +40,12 @@ void main() => runApp(
         ])
           IconButton(
             tooltip: label,
-            icon: Icon(icon, semanticLabel: label),
+            icon: Icon(icon),
+            // A phone browser gets the compact 40 px button otherwise.
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(48),
+              visualDensity: VisualDensity.standard,
+            ),
             onPressed: () => _assign('builder/#$page'),
           ),
       ],
