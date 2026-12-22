@@ -9,8 +9,8 @@ sessions work. So the fan speed is the fixed limit and the CPU clock gives way:
   sleep less than one that rises and falls with the load.
 * heat is held by lowering the CPU's top clock, never by more fan.
 * 05:00-06:00 the desktop is back (night lockdown lifts at 05:00) but kuhy
-  still sleeps, so the speakers are muted once. The wake alarm unmutes for
-  itself, so this cannot silence it.
+  still sleeps, so each speaker is muted once, when it appears. The wake alarm
+  unmutes only as it starts, so while it rings nothing is muted any more.
 
 ``MAX_RPM`` is a calculation, not a measurement. WHO asks for 30 dB(A) or less
 in a bedroom at night. Pessimistic start: 40 dB(A) at 1 m for one fan at 1800
@@ -25,6 +25,7 @@ BIOS curve (``release``, also run by the unit's ExecStopPost).
 from __future__ import annotations
 
 import json
+import pwd
 import subprocess
 import sys
 import time
@@ -43,7 +44,9 @@ MIN_KHZ, NIGHT_KHZ, STEP_KHZ = 1_500_000, 4_200_000, 150_000
 TICK_S, IDLE_S = 3, 15
 # A fan needs seconds to spin down to a new duty: only a lasting excess counts.
 OVER_TICKS = 5
-USER, UID = "kuhy", 1000
+USER = "kuhy"
+# The wake alarm's players, on PipeWire or straight on ALSA.
+RING = r"^([^ ]*/)?(pw-play|aplay) .*/wake[-_]alarm/ring(_loop)?\.wav$"
 AUTO = "5"  # nct6775 "Smart Fan IV": the BIOS curve
 
 
@@ -84,7 +87,7 @@ class QuietHours:
     khz: int = NIGHT_KHZ
     over: int = 0
     saved: dict[str, str] = field(default_factory=dict)
-    muted: bool = False
+    muted: list[str] = field(default_factory=list)
     mute_done: bool = False
 
     def hwmon(self, name: str) -> Path:
@@ -121,7 +124,7 @@ class QuietHours:
     def _load(self) -> None:
         if self.state.exists():
             data = json.loads(self.state.read_text())
-            self.saved, self.muted = data["saved"], data["muted"]
+            self.saved, self.muted = data["saved"], data["muted"] or []
 
     def enter(self) -> None:
         """Take the fans and the clock, noting what they were."""
@@ -167,22 +170,59 @@ class QuietHours:
         top = int(self.policies("scaling_max_freq")[0].read_text()) / 1e6
         return f"{self.rpm()} rpm, CPU {cpu:.0f} C, SSD {nvme:.0f} C, top {top:.2f} GHz"
 
-    def mute(self, *, on: bool) -> bool:
-        """(Un)mute kuhy's default speaker; False when PipeWire did not answer."""
-        cmd = ["runuser", "-u", USER, "--", "env", f"XDG_RUNTIME_DIR=/run/user/{UID}"]
-        cmd += ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "1" if on else "0"]
+    def pactl(self, *args: str) -> str | None:
+        """Run ``pactl`` in kuhy's session; None when it did not work."""
+        kuhy = pwd.getpwnam(USER)
         try:
-            done = subprocess.run(cmd, check=False, capture_output=True, timeout=10)
+            done = subprocess.run(
+                ["pactl", *args],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=10,
+                user=kuhy.pw_uid,
+                group=kuhy.pw_gid,
+                extra_groups=[],
+                env={"XDG_RUNTIME_DIR": f"/run/user/{kuhy.pw_uid}"},
+            )
         except (OSError, subprocess.SubprocessError):
-            return False
-        return done.returncode == 0
+            return None
+        return done.stdout.strip() if done.returncode == 0 else None
+
+    def ringing(self) -> bool:
+        """Whether the wake alarm sounds on this PC now."""
+        cmd = ["pgrep", "-f", RING]
+        return subprocess.run(cmd, check=False, capture_output=True).returncode == 0
+
+    def unmute(self) -> None:
+        """Unmute what was muted; a speaker that did not answer stays noted."""
+        self.muted = [
+            sink
+            for sink in self.muted
+            if self.pactl("set-sink-mute", sink, "0") is None
+        ]
+        self._save()
 
     def mute_tail(self, minute: int) -> None:
-        """Mute once when the desktop is back but kuhy still sleeps."""
+        """Mute the speakers when the desktop is back but kuhy still sleeps."""
+        if self.mute_done or not in_window(minute, DESKTOP_BACK, END):
+            return
+        if self.ringing():  # the night is over
+            self.unmute()
+            self.mute_done = not self.muted
+            log("wake alarm rings: speakers left alone")
+            return
         # One minute late: the unlock and the login set the volume at 05:00.
-        if not self.mute_done and in_window(minute, DESKTOP_BACK + 1, END):
-            self.mute_done = self.muted = self.mute(on=True)
+        if minute == DESKTOP_BACK:
+            return
+        sink = self.pactl("get-default-sink")
+        # auto_null is PipeWire's stand-in until the desktop's sound is up.
+        if not sink or sink == "auto_null" or sink in self.muted:
+            return
+        if self.pactl("set-sink-mute", sink, "1") is not None:
+            self.muted.append(sink)
             self._save()
+            log(f"muted until 06:00: {sink}")
 
     def release(self) -> None:
         """Give everything back: BIOS fan curve, clocks, sound."""
@@ -197,10 +237,11 @@ class QuietHours:
             for header in self.headers():
                 if Path(f"{header}_enable").read_text().strip() == "1":
                     Path(f"{header}_enable").write_text(AUTO)
-        if self.muted and not self.mute(on=False):
-            log("could not unmute the speakers")
-        self.saved, self.muted = {}, False
-        self.state.unlink(missing_ok=True)
+        self.saved = {}
+        self.unmute()
+        # Kept while a speaker is away: the day loop tries again until it is back.
+        if not self.muted:
+            self.state.unlink(missing_ok=True)
 
 
 def main(argv: list[str]) -> int:
@@ -227,8 +268,9 @@ def main(argv: list[str]) -> int:
                 last_log = time.monotonic()
         elif active or quiet.state.exists():
             quiet.release()
+            if active:
+                log("day: fans back on the BIOS curve")
             active = False
-            log("day: fans back on the BIOS curve")
         time.sleep(TICK_S if active else IDLE_S)
 
 

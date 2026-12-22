@@ -97,15 +97,55 @@ assert val(cpu0 / "scaling_max_freq") == "5663303"
 assert val(cpu0 / "scaling_min_freq") == "3002233"
 assert not pc.state.exists()
 
-# Sound: untouched at night, muted once after 05:00, given back at the end.
-pc, _ = machine("sound")
-calls = []
-pc.mute = lambda *, on: calls.append(on) or True
-pc.enter()
-for minute in (23 * 60, 60, 5 * 60, 5 * 60 + 1, 5 * 60 + 2, 5 * 60 + 40):
+
+
+# Sound: untouched at night. After 05:00 it waits for a real speaker, mutes each
+# one once, and unmutes those same ones, again until they answer.
+def sound(name):
+    pc, _ = machine(name)
+    pc.sink, pc.answer, pc.ring, pc.calls = "auto_null", "", False, []
+
+    def pactl(verb, *args):
+        if verb == "get-default-sink":
+            return pc.sink
+        pc.calls.append(args)
+        return pc.answer
+
+    pc.pactl, pc.ringing = pactl, lambda: pc.ring
+    pc.enter()
+    return pc
+
+
+pc = sound("sound")
+for minute in (23 * 60, 60, 5 * 60, 5 * 60 + 1):
     pc.mute_tail(minute)
-assert calls == [True]
+assert pc.calls == []
+for pc.sink in ("hdmi", "hdmi", "analog", "hdmi"):
+    pc.mute_tail(5 * 60 + 2)
+assert pc.calls == [("hdmi", "1"), ("analog", "1")]
+pc.answer = None
 pc.release()
-assert calls == [True, False]
+assert pc.state.exists()
+pc.answer, pc.calls[:] = "", []
+pc.release()
+assert pc.calls == [("hdmi", "0"), ("analog", "0")]
+assert not pc.state.exists()
+
+# The alarm rings from 05:00: nothing is muted, also after it stops.
+pc = sound("ring-first")
+pc.sink, pc.ring = "hdmi", True
+pc.mute_tail(5 * 60)
+pc.ring = False
+pc.mute_tail(5 * 60 + 1)
+assert pc.calls == []
+# It rings after the mute: the speaker comes back at once and stays.
+pc = sound("ring-later")
+pc.sink = "hdmi"
+pc.mute_tail(5 * 60 + 1)
+pc.ring = True
+pc.mute_tail(5 * 60 + 30)
+pc.ring = False
+pc.mute_tail(5 * 60 + 31)
+assert pc.calls == [("hdmi", "1"), ("hdmi", "0")]
 print("quiet hours: all checks passed")
 PY
