@@ -3,6 +3,9 @@
 /// invented day, plus links to the two builders in `web/builder/`.
 library;
 
+// The web compiler rejects tear-offs of JS externals.
+// ignore_for_file: unnecessary_lambdas
+
 import 'dart:js_interop';
 
 import 'package:daily_limits/screens/home_screen.dart';
@@ -25,7 +28,10 @@ void main() => runApp(
     debugShowCheckedModeBanner: false,
     theme: buildDarkTheme(),
     home: HomeScreen(
-      controller: DemoController(read: _getItem, write: _setItem),
+      controller: DemoController(
+        read: (key) => _getItem(key),
+        write: (key, value) => _setItem(key, value),
+      ),
       siteActions: [
         for (final (icon, label, page) in const [
           (Icons.edit_calendar, 'Edit the demo day', 'day'),

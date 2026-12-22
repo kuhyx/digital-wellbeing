@@ -14,16 +14,19 @@ library;
 
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart';
+import 'package:daily_limits/site/site_app.dart';
 import 'package:flutter/foundation.dart';
 
 /// The shared `kuhy-syncs` project. `databaseUrl` must be the regional host.
+/// The public browser build never syncs, so it carries none of these values.
 const SyncApp kSyncApp = SyncApp(
   project: FirebaseProject(
-    apiKey: 'AIzaSyCF_sA3xCMehAYXK8eND-rAygb9NXXW_8E',
-    databaseUrl:
-        'https://kuhy-syncs-default-rtdb.europe-west1.firebasedatabase.app',
+    apiKey: siteApp ? '' : 'AIzaSyCF_sA3xCMehAYXK8eND-rAygb9NXXW_8E',
+    databaseUrl: siteApp
+        ? ''
+        : 'https://kuhy-syncs-default-rtdb.europe-west1.firebasedatabase.app',
   ),
-  expectedUid: 'OvA2REQyLIhAHOEjzwS1o877rgG3',
+  expectedUid: siteApp ? '' : 'OvA2REQyLIhAHOEjzwS1o877rgG3',
 );
 
 /// The pre-encryption prefix; only names the layout now. Its plaintext copy
@@ -67,8 +70,10 @@ class SyncLockedException implements Exception {
 /// Public, like the API key. The Android OAuth client (package + signing
 /// SHA-1, see `scripts/register_oauth_client.sh`) is what lets this APK ask
 /// for it at all; it has no id to compile in.
-const String kServerClientId =
-    '845446124781-prdoherj0v64vc6egvvcp3l0693khaur.apps.googleusercontent.com';
+const String kServerClientId = siteApp
+    ? ''
+    : '845446124781-prdoherj0v64vc6egvvcp3l0693khaur'
+          '.apps.googleusercontent.com';
 
 /// No Desktop OAuth client: this app is Android-only.
 const String kDesktopClientId = '';
