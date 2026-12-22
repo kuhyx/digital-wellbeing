@@ -1,0 +1,11 @@
+# [site_app]: the browser version served at kuhy.duckdns.org/apps
+# (rules: ~/src/utils/site_app/CLAUDE.md).
+
+[site_app]
+name = "digital-wellbeing"
+title = "Digital wellbeing"
+summary = "Daily limits with a sample day, plus a site block list and a bedtime shutdown timer to download for your own PC."
+kind = "tool"
+build = "daily-limits/app/scripts/build_site_app.sh"
+dist = "daily-limits/app/build/site"
+limits = "The day in the app is invented; no sync with a PC or phone, no widget or alerts. The shutdown timer is for Linux with systemd. The control panel and the pacman wrapper are not here."

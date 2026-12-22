@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital wellbeing: builders</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="btn" href="../">← App</a>
+  <nav>
+    <a class="btn" href="#block">Block list</a>
+    <a class="btn" href="#timer">Shutdown timer</a>
+    <a class="btn" href="#day">Demo day</a>
+  </nav>
+</header>
+<main>
+  <section id="block">
+    <h1>Block list for your PC</h1>
+    <p>Type the sites to block, one per line. Full links and hosts file lines work too.</p>
+    <textarea id="domains" rows="8" placeholder="example.com&#10;videos.example.org" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    <label><input type="checkbox" id="www" checked> Also block the <code>www.</code> name</label>
+    <label class="btn file">Add from a file<input type="file" id="import" accept=".txt,.hosts,text/plain"></label>
+    <p id="count" role="status"></p>
+    <pre id="hosts"></pre>
+    <div class="row">
+      <button id="dl-block">Download Linux/macOS script</button>
+      <button id="dl-lines">Download hosts lines</button>
+    </div>
+    <p><code>sudo sh block-sites.sh</code> adds your list to <code>/etc/hosts</code>. <code>sudo sh block-sites.sh remove</code> takes it out. On Windows, paste the hosts lines at the end of <code>C:\Windows\System32\drivers\etc\hosts</code> as administrator.</p>
+    <p>A hosts file blocks whole names, not single pages. A browser with its own secure DNS can skip it: turn that setting off.</p>
+  </section>
+
+  <section id="timer">
+    <h1>Shutdown timer for your PC</h1>
+    <p>For Linux with systemd. From the time you set until the wake time, the PC powers off. Untick a day to leave it free.</p>
+    <div id="days"></div>
+    <label class="time">Wake time <input type="time" id="wake" value="06:00"></label>
+    <p id="timer-note" role="status"></p>
+    <pre id="script"></pre>
+    <div class="row">
+      <button id="dl-timer">Download installer</button>
+    </div>
+    <p><code>sudo bash bedtime-shutdown.sh</code> installs it. <code>sudo bash bedtime-shutdown.sh remove</code> removes it. <code>bash bedtime-shutdown.sh preview</code> only says what it would do right now.</p>
+    <p><strong>Save your work:</strong> it powers off with one minute of warning. After a boot you get five minutes to change or remove it.</p>
+  </section>
+
+  <section id="day">
+    <h1>Your demo day</h1>
+    <p>The app shows an invented day. Tick what you did and see the limits move.</p>
+    <div id="tasks"></div>
+    <label class="time">Gaming minutes used <input type="number" id="used" min="0" max="600" step="5"></label>
+    <div class="row">
+      <button id="save-day">Save and open the app</button>
+      <button id="reset-day">Reset the demo</button>
+    </div>
+  </section>
+</main>
+<footer>Everything you type stays in this browser. Nothing is sent anywhere.</footer>
+<script src="config.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
