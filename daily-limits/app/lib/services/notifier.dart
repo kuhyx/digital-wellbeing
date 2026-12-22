@@ -65,12 +65,16 @@ Future<bool> requestNotificationPermission() async =>
 ///
 /// Idempotent: both are cancelled first, so a changed applied time simply
 /// replaces them. Nothing is scheduled when the status is not for today or
-/// has no applied time, or when the warning time has already passed.
-Future<void> scheduleShutdownWarnings(DailyStatus? status) async {
+/// has no applied time, or when the warning time has already passed. [at] is
+/// the time to count from; only tests set it.
+Future<void> scheduleShutdownWarnings(
+  DailyStatus? status, {
+  DateTime? at,
+}) async {
   await initNotifications();
   await _plugin.cancel(id: _shutdown30Id);
   await _plugin.cancel(id: _shutdown10Id);
-  final now = DateTime.now();
+  final now = at ?? DateTime.now();
   if (status == null || status.date != isoDay(now)) return;
   final shutdown = todayAt(status.applied, now);
   if (shutdown == null) return;
@@ -79,11 +83,11 @@ Future<void> scheduleShutdownWarnings(DailyStatus? status) async {
       ? AndroidScheduleMode.exactAllowWhileIdle
       : AndroidScheduleMode.inexactAllowWhileIdle;
   for (final (id, minutes) in [(_shutdown30Id, 30), (_shutdown10Id, 10)]) {
-    final at = shutdown.subtract(Duration(minutes: minutes));
-    if (!at.isAfter(now)) continue;
+    final warnAt = shutdown.subtract(Duration(minutes: minutes));
+    if (!warnAt.isAfter(now)) continue;
     await _plugin.zonedSchedule(
       id: id,
-      scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
+      scheduledDate: tz.TZDateTime.from(warnAt.toUtc(), tz.UTC),
       notificationDetails: const NotificationDetails(android: _limits),
       androidScheduleMode: mode,
       title: '$kShutdownIcon ${status.applied}',

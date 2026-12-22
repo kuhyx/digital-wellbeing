@@ -48,10 +48,20 @@ void main() {
       return (args['platformSpecifics'] as Map)['scheduleMode'];
     }
 
-    String inMinutes(int m) => hhmm(DateTime.now().add(Duration(minutes: m)));
+    // Noon tomorrow: near midnight "now + 60 min" is the next day, and the
+    // plugin refuses a time in the past.
+    final today = DateTime.now();
+    final noon = DateTime(today.year, today.month, today.day + 1, 12);
+
+    String inMinutes(int m) => hhmm(noon.add(Duration(minutes: m)));
+
+    Future<void> schedule(int minutes) => scheduleShutdownWarnings(
+      status(published: noon, applied: inMinutes(minutes)),
+      at: noon,
+    );
 
     test('schedules both warnings, exact when allowed', () async {
-      await scheduleShutdownWarnings(status(applied: inMinutes(60)));
+      await schedule(60);
       expect(log.named('cancel'), hasLength(2));
       final at = inMinutes(60);
       expect(log.titles('zonedSchedule'), [
@@ -65,13 +75,13 @@ void main() {
 
     test('falls back to inexact alarms without the permission', () async {
       knobs.exactAlarms = false;
-      await scheduleShutdownWarnings(status(applied: inMinutes(60)));
+      await schedule(60);
       final mode = scheduleMode(log);
       expect(mode, 'inexactAllowWhileIdle');
     });
 
     test('skips a warning whose time has passed', () async {
-      await scheduleShutdownWarnings(status(applied: inMinutes(20)));
+      await schedule(20);
       expect(log.bodies('zonedSchedule'), ['⏳ 10m']);
     });
 

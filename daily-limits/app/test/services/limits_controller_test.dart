@@ -10,9 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fakes.dart';
 
-/// Waits (in real time) until [done] holds, failing after two seconds.
+/// Waits (in real time) until [done] holds, failing after 20 seconds: a busy PC
+/// needs several for one pass.
 Future<void> until(bool Function() done) async {
-  final deadline = DateTime.now().add(const Duration(seconds: 2));
+  final deadline = DateTime.now().add(const Duration(seconds: 20));
   while (!done()) {
     if (DateTime.now().isAfter(deadline)) fail('condition never held');
     await Future<void>.delayed(const Duration(milliseconds: 5));
