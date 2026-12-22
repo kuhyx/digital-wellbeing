@@ -9,6 +9,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:daily_limits/services/cache_backup.dart';
 import 'package:daily_limits/services/requests.dart';
@@ -116,7 +117,9 @@ class LocalCache {
       'requests': [for (final r in requests) r.toJson()],
       'gaming_notified_day': gamingNotifiedDay,
     };
-    final tmp = File('${file.path}.tmp');
+    // A name of its own per save: with a shared one, the second of two writers
+    // found its file already renamed away and failed.
+    final tmp = File('${file.path}.${Random().nextInt(0x7fffffff)}.tmp');
     await tmp.writeAsString(jsonEncode(json), flush: true);
     await tmp.rename(file.path);
     await writeCacheBackup(json);
