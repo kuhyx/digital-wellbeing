@@ -82,6 +82,29 @@ $('timer').oninput = $('timer').onchange = timerInput;
 $('dl-timer').onclick = () => { const t = timerInput(); download('bedtime-shutdown.sh', config.timerScript(t.times, t.wake)); };
 timerInput();
 
+// The lock, played in this page only: the warning, then the powered-off PC.
+let lockTick;
+$('show-lock').onclick = () => {
+  const i = config.DAYS.findIndex((d) => $('on-' + d).checked && $('at-' + d).value);
+  const at = i < 0 ? '23:00' : $('at-' + config.DAYS[i]).value;
+  let left = 5;
+  const warn = () => {
+    $('lock-title').textContent = 'Bedtime: the PC powers off in one minute.';
+    $('lock-text').textContent = `${NAMES[Math.max(i, 0)]} ${at}. Save your work. Demo countdown: ${left}`;
+  };
+  warn();
+  $('lock').showModal();
+  lockTick = setInterval(() => {
+    if (--left > 0) return warn();
+    clearInterval(lockTick);
+    $('lock-title').textContent = 'The PC is off.';
+    $('lock-text').textContent = `Turned on again before ${$('wake').value || '06:00'}, it gets five minutes, then powers off again.`;
+  }, 1000);
+};
+$('lock-close').onclick = () => $('lock').close();
+$('lock').onclose = () => clearInterval(lockTick);
+addEventListener('hashchange', () => $('lock').close());
+
 // Demo day: read by the app (lib/site/demo_day.dart).
 const now = new Date();
 const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');

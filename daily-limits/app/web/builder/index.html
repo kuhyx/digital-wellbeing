@@ -41,6 +41,7 @@
     <pre id="script"></pre>
     <div class="row">
       <button id="dl-timer">Download installer</button>
+      <button id="show-lock">Show the lock</button>
     </div>
     <p><code>sudo bash bedtime-shutdown.sh</code> installs it. <code>sudo bash bedtime-shutdown.sh remove</code> removes it. <code>bash bedtime-shutdown.sh preview</code> only says what it would do right now.</p>
     <p><strong>Save your work:</strong> it powers off with one minute of warning. After a boot you get five minutes to change or remove it.</p>
@@ -57,6 +58,12 @@
     </div>
   </section>
 </main>
+<dialog id="lock" aria-labelledby="lock-title">
+  <h2 id="lock-title"></h2>
+  <p id="lock-text"></p>
+  <p>This is a demo: nothing on your device is locked or shut down.</p>
+  <button id="lock-close" autofocus>Close the demo</button>
+</dialog>
 <footer>Everything you type stays in this browser. Nothing is sent anywhere.</footer>
 <script src="config.js"></script>
 <script src="page.js"></script>
