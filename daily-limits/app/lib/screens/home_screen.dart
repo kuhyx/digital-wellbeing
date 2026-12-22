@@ -35,8 +35,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  late final LimitsController _controller =
-      siteApp ? widget.controller! : widget.controller ?? LimitsController();
+  late final LimitsController _controller = siteApp
+      ? widget.controller!
+      : widget.controller ?? LimitsController();
 
   @override
   void initState() {
@@ -70,23 +71,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       appBar: AppBar(
         actions: [
           // The shared crdt-sync passphrase: closed lock while sync is locked.
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) => E2ePassphraseButton(
-              key: const Key('home-e2e'),
-              locked: _controller.outcome?.locked ?? false,
-              onSaved: () => unawaited(_controller.refresh()),
-            ),
-          ),
           if (siteApp)
             ...widget.siteActions
-          else
+          else ...[
+            ListenableBuilder(
+              listenable: _controller,
+              builder: (context, _) => E2ePassphraseButton(
+                key: const Key('home-e2e'),
+                locked: _controller.outcome?.locked ?? false,
+                onSaved: () => unawaited(_controller.refresh()),
+              ),
+            ),
             IconButton(
               key: const Key('home-settings'),
               tooltip: 'Settings',
               icon: const Icon(Icons.settings, semanticLabel: 'Settings'),
               onPressed: _openSettings,
             ),
+          ],
         ],
       ),
       body: ListenableBuilder(
