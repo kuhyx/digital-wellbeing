@@ -59,9 +59,10 @@ Ship runs `scripts/deploy.sh`, and that script does the real deploy.
 - Then it runs `install.sh` and starts the user jobs once more.
 - Then it checks one fresh cache.
 - Then it makes a `release` build of the app.
-- Then `adb install -r` puts the app on the Pixel.
-- It skips the phone build when the phone already has that commit.
-- When it finds no phone, it gives back an exit code other than `0`.
+- The build goes on kuhy's app store, and the phone gets it from there.
+- No phone needs a cable for this.
+- It skips the phone build when the store already has that commit.
+- When the store breaks, it gives back exit code `48`.
 
 ## The JSON contract keeps one fixed form
 

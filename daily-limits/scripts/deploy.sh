@@ -10,30 +10,26 @@
 #   2. Desktop: its install.sh, restart the timer and the focus path, run
 #      daily-limits.service once. Health: both units active, the run exits 0
 #      and rewrote the i3blocks cache with valid JSON. Failure exits 20.
-#   3. Phone: release build through phone_deploy.sh's stages (`adb install -r`
-#      only; app data is never wiped), then health: the app runs and has no
-#      crash since. Phone unreachable exits 30, after the desktop passed;
-#      health failure exits 50. phone_deploy.sh's own codes pass through.
+#   3. Phone: a release build onto kuhy's app store through phone_deploy.sh,
+#      which checks that the store serves it; the phone installs it from there,
+#      so none has to be attached. phone_deploy.sh's own codes pass through
+#      (48: the store failed; fix it and rerun).
 #
-# Idempotent: after a passing phone deploy a stamp records HEAD + the
-# installed versionCode; a rerun with both unchanged skips the build and the
-# install but still runs both health checks. (phone_deploy.sh owns the build
-# number and takes no --build-name, so the stamp stands in for one.)
+# Idempotent: after a passing phone build a stamp records HEAD; a rerun at the
+# same HEAD skips it.
 #
 # Usage: deploy.sh [all|desktop|phone]     (default: all)
-# Env:   DAILY_LIMITS_LIVE (default ~/src/digital-wellbeing/daily-limits), ADB_SERIAL
+# Env:   DAILY_LIMITS_LIVE (default ~/src/digital-wellbeing/daily-limits)
 # ============================================================================
 
 set -euo pipefail
 
 readonly LIVE="${DAILY_LIMITS_LIVE:-$HOME/src/digital-wellbeing/daily-limits}"
-readonly SERIAL="${ADB_SERIAL:-23181JEGR08034}"
 readonly PKG="com.kuhy.daily_limits"
 readonly SCRIPTS="$HOME/.claude/scripts"
 readonly STAMP="$HOME/.cache/daily-limits-deploy/phone.stamp"
 readonly CACHE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/daily-limits.json"
 readonly UNITS=(daily-limits.timer daily-limits-focus.path)
-readonly LAUNCH_SETTLE_SECS="${DEPLOY_SETTLE_SECS:-3}"
 HEAD=""
 
 log() { printf 'deploy: %s\n' "$1" >&2; }
@@ -43,7 +39,7 @@ fail() {
 }
 
 usage() {
-    sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 }
 
@@ -84,80 +80,18 @@ deploy_desktop() {
 
 # --- 3. phone --------------------------------------------------------------
 
-phone_adb() { adb -s "$SERIAL" "$@"; }
-
-installed_version_code() {
-    phone_adb shell dumpsys package "$PKG" | tr -d '\r' |
-        grep -o 'versionCode=[0-9]*' | head -1 | cut -d= -f2
-}
-
-# The staged build keeps each gradle call on phone_deploy's warm daemon; the
-# Dart AOT stage is the memory-heavy one, hence the 4 GiB cap.
-#
-# Every stage is its own phone_deploy process. Without a claude ancestor (a
-# board or Ship run) phone_lease names each one pid:N, so install waited on
-# prep's own package lease and gave up (exit 40). One owner for the whole run;
-# inside a claude session the session's own id already is one.
-claim_lease_owner() {
-    [[ -n ${PHONE_LEASE_OWNER:-} ]] && return 0
-    local pkg_dir="${PHONE_LEASE_PKG_DIR:-$HOME/src/testsAndMisc}" owner
-    owner=$(PYTHONPATH="$pkg_dir" python3 -m python_pkg.phone_lease whoami)
-    [[ $owner == pid:* ]] && owner="daily-limits-deploy:$$"
-    export PHONE_LEASE_OWNER="$owner"
-}
-
-build_and_install() {
-    local deploy="$SCRIPTS/phone_deploy.sh" capped="$SCRIPTS/capped.sh" stage
-    claim_lease_owner
-    # A rerun after a failed install reuses the build number, so Gradle is
-    # up to date and leaves the old APK: phone_deploy reads that as a killed
-    # build (exit 34). Build artifacts only, gitignored.
-    rm -f "$LIVE/app/build/app/outputs/flutter-apk/app-release.apk" \
-        "$LIVE/app/build/app/outputs/apk/release/app-release.apk"
-    ADB_SERIAL="$SERIAL" "$deploy" "$LIVE/app" --release --stage prep
-    for stage in dart kotlin assemble; do
-        ADB_SERIAL="$SERIAL" CAP_MEM=4G "$capped" "$deploy" "$LIVE/app" --stage "$stage"
-    done
-    ADB_SERIAL="$SERIAL" "$deploy" "$LIVE/app" --stage install
-}
-
-# No crash of the app in the device's crash buffer since `since` (device epoch).
-check_no_crash() {
-    local since="$1"
-    if phone_adb logcat -b crash -d -T "$since.000" | tr -d '\r' | grep -q "Process: $PKG"; then
-        fail 50 "$PKG crashed since $(date -d "@$since" '+%F %T')"
-    fi
-}
-
 deploy_phone() {
-    [[ $(phone_adb get-state 2>/dev/null | tr -d '\r') == device ]] ||
-        fail 30 "phone $SERIAL is missing (desktop is deployed; plug it in and rerun, a rerun is safe)"
-
-    local code stamp_head="" stamp_code="" stamp_since=""
-    code=$(installed_version_code)
-    if [[ -f $STAMP ]]; then
-        read -r stamp_head stamp_code stamp_since <"$STAMP" || true
-    fi
-    if [[ -n $code && $stamp_head == "$HEAD" && $stamp_code == "$code" ]]; then
-        log "phone: $HEAD already installed (versionCode $code); health check only"
-        check_no_crash "$stamp_since"
-        log "phone: healthy"
+    local stamped=""
+    [[ ! -f $STAMP ]] || read -r stamped <"$STAMP" || true
+    if [[ $stamped == "$HEAD app-store" ]]; then
+        log "phone: $HEAD is already on the app store"
         return 0
     fi
-
-    local since
-    since=$(phone_adb shell date +%s | tr -d '\r')
-    log "phone: building $HEAD (installed versionCode ${code:-none})"
-    build_and_install
-    sleep "$LAUNCH_SETTLE_SECS"
-
-    [[ -n $(phone_adb shell pidof "$PKG" | tr -d '\r') ]] || fail 50 "$PKG is not running after launch"
-    check_no_crash "$since"
-    code=$(installed_version_code)
-    [[ -n $code ]] || fail 50 "$PKG is not installed after the install step"
+    log "phone: building $HEAD for the app store"
+    "$SCRIPTS/phone_deploy.sh" "$LIVE/app" --release
     mkdir -p "$(dirname "$STAMP")"
-    printf '%s %s %s\n' "$HEAD" "$code" "$since" >"$STAMP"
-    log "phone: healthy ($PKG running, versionCode $code)"
+    printf '%s app-store\n' "$HEAD" >"$STAMP"
+    log "phone: $PKG $HEAD is on the app store"
 }
 
 main() {
