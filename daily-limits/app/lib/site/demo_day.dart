@@ -123,6 +123,10 @@ class DemoController extends LimitsController {
   @override
   SyncOutcome? get outcome => _demo;
 
+  // The base class reads its own private field here, not [outcome].
+  @override
+  DailyStatus? get status => _demo?.status;
+
   @override
   bool get loading => false;
 
