@@ -91,6 +91,12 @@ alive() {
 	[[ "$(proc_id "${id%% *}")" == "$id" ]] && desktop >/dev/null
 }
 
+# One at a time. The end of away mode and the minute timer both unlock in the
+# same second; the later one must not take the mark that just went for a crash.
+if [[ ${1:-} == park || ${1:-} == unpark ]]; then
+	exec 9>"$STATE_DIR/park.lock" && flock -w 90 9
+fi
+
 case "${1:-}" in
 park)
 	read -r vt pid < <(desktop) || { logg "no open desktop to park"; exit 1; }

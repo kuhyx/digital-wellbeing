@@ -132,6 +132,22 @@ called "true close --forget$" || fail "the saved copy must go, or the next login
 [[ ! -e $STATE_DIR/parked ]] || fail "it is not parked any more"
 ok "all as before, and the saved copy is gone"
 
+desktop
+run enter
+: >"$CALLS_FILE"
+exec 8>"$STATE_DIR/park.lock"
+flock 8 # another unlock is at work
+bash "$TMP_DIR/unlock.sh" >"$TMP_DIR/out" 2>&1 8>&- &
+second=$!
+sleep 1
+called "^chvt\|^python3" && fail "a second unlock must wait for the first"
+rm "${STATE_DIR:?}/parked" # the first one is done
+exec 8>&-
+wait "$second" || fail "the second unlock failed"
+called "systemctl stop lightdm.service" && fail "a second unlock ended the desktop"
+[[ -e $TMP_DIR/i3 ]] || fail "the desktop must be there"
+ok "two unlocks at the same moment do not end it"
+
 printf '\nthe parked desktop crashed\n'
 desktop
 run enter
