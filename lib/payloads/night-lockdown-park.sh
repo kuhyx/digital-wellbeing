@@ -21,6 +21,7 @@ LOCK_USER="${LOCK_USER:-}"
 LOCK_UID="${LOCK_UID:-}"
 MONITORED_USER_UNITS="${MONITORED_USER_UNITS:-}"
 DISPLAY_MANAGER_UNIT="${DISPLAY_MANAGER_UNIT:-lightdm.service}"
+SESSION_RESUME="${SESSION_RESUME:-/usr/local/bin/session-resume}"
 PARK_VT="${PARK_VT:-1}"
 ACTIVE_VT_FILE="${ACTIVE_VT_FILE:-/sys/class/tty/tty0/active}"
 
@@ -114,6 +115,7 @@ unpark)
 	logg "WARN: the parked desktop is gone; a new one starts and reopens its windows"
 	rm -f "$PARK_FILE"
 	systemctl stop "$DISPLAY_MANAGER_UNIT"
+	[[ ! -x $SESSION_RESUME ]] || as_user "$SESSION_RESUME" close # its last minute
 	exit 1
 	;;
 parked) alive && [[ "$(active_vt)" == "$PARK_VT" ]] ;;

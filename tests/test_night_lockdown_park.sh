@@ -146,6 +146,7 @@ rm "${TMP_DIR:?}/i3"
 run unlock
 called "systemctl stop lightdm.service" || fail "the rest of it must end first"
 called "true close --forget" && fail "the saved copy is needed now"
+called "true close$" || fail "the saved copy must be of its last minute"
 [[ -e $TMP_DIR/dm && ! -e $TMP_DIR/vt_locked ]] || fail "a new desktop must start"
 state UNLOCKED
 ok "a new one starts, with the saved copy"
