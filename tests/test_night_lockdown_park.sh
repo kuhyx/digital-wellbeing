@@ -63,6 +63,7 @@ case "$tool $*" in
 "pgrep "*i3) [[ -e $FAKE/i3 ]] ;;
 "ps "*Xorg) echo "$(cat "$FAKE/xorg") tty7" ;;
 "away-mode active") exit 1 ;;
+"sudo "*" list") printf '%s 1 x\n' :1.7 org.mpris.MediaPlayer2.film org.other ;;
 "journalctl "*) cat "$FAKE/kernel" ;;
 "systemctl is-enabled "*) grep -qx "$2" "$FAKE/masked" && echo masked ;;
 "systemctl mask "*) echo "$2" >>"$FAKE/masked" ;;
@@ -117,6 +118,9 @@ ok "it is saved for a crash, and no program is ended"
 called "systemctl --user stop vnc.service" || fail "nobody may use it over VNC"
 grep -qx other.service "$STATE_DIR/parked" && fail "a stopped unit must not be noted"
 ok "it cannot be used over VNC"
+called "call org.mpris.MediaPlayer2.film .* Pause$" || fail "a film must pause"
+[[ $(grep -c " Pause$" "$CALLS_FILE") == 1 ]] || fail "only players can pause"
+ok "a film that plays pauses"
 run enter
 grep -q 'already LOCKED and enforced' "$TMP_DIR/out" || fail "parked must count as locked"
 ok "the next minute's lock does nothing"
@@ -126,6 +130,7 @@ run unlock
 state UNLOCKED
 [[ $(cat "$TMP_DIR/vt") == tty7 && ! -e $TMP_DIR/vt_locked ]] || fail "console 7 must show again"
 called "systemctl st[a-z]* lightdm" && fail "the desktop must not start anew"
+called " Play" && fail "no sudden sound"
 ok "it is back, not started anew"
 [[ ! -s $TMP_DIR/masked ]] || fail "the masks must be gone"
 called "systemctl --user start vnc.service" || fail "VNC ran before"
