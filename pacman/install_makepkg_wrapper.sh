@@ -35,6 +35,9 @@ HOOK_SOURCE="$SRC_DIR/96-restore-pkg-wrappers.hook"
 HOOK_DEST="/etc/pacman.d/hooks/96-restore-pkg-wrappers.hook"
 SOURCE_MANIFEST="/var/lib/pacman-wrapper/makepkg-source.sha256"
 
+# shellcheck source=lib/managed_copy.sh
+source "$SRC_DIR/lib/managed_copy.sh" # replace_file
+
 # Copy a file, unlocking an immutable destination first (the shared lib may be
 # chattr +i from install_pacman_wrapper.sh's integrity protection).
 deploy_file() { # <src> <dest> <mode>
@@ -47,7 +50,7 @@ deploy_file() { # <src> <dest> <mode>
 		[[ $(lsattr -d "$dest" 2>/dev/null | awk '{print $1}') == *i* ]]; then
 		chattr -i "$dest" 2>/dev/null || true
 	fi
-	cp -f "$src" "$dest"
+	replace_file "$src" "$dest"
 	chmod "$mode" "$dest"
 }
 
