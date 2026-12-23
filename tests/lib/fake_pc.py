@@ -79,14 +79,20 @@ class Pc:
         self.groups = self.root / "sys/fs/cgroup"
         for group in heat.SLOW:
             put(self.groups / group / "cpu.max", heat.FULL)
-        for group in heat.JOBS:
+        self.units = [f"{group}/{unit}" for group in heat.JOBS
+                      for unit in ("a.service", "one.slice/b.scope")]
+        for group in (*heat.JOBS, *self.units, f"{heat.JOBS[0]}/one.slice"):
             put(self.groups / group / "cgroup.freeze", 0)
+            put(self.groups / group / "cgroup.events", "populated 1\nfrozen 0")
         self.away = self.start()
 
     def work(self):
         """How much kuhy's programs may do; the files must agree."""
         slow = {val(self.groups / n / "cpu.max") == v for n, v in heat.SLOW.items()}
-        still = {val(self.groups / n / "cgroup.freeze") for n in heat.JOBS}
+        still = {val(self.groups / n / "cgroup.freeze") for n in self.units}
+        # A frozen slice would hang the user manager.
+        for slice_ in (*heat.JOBS, f"{heat.JOBS[0]}/one.slice"):
+            assert val(self.groups / slice_ / "cgroup.freeze") == "0", slice_
         return {(False, "0"): "normal", (True, "0"): "slow", (True, "1"): "paused"}[
             (*slow, *still)
         ]
@@ -94,8 +100,8 @@ class Pc:
     def pause_all(self):
         for name, slow in heat.SLOW.items():
             put(self.groups / name / "cpu.max", slow)
-        for name in heat.JOBS:
-            put(self.groups / name / "cgroup.freeze", 1)
+        for unit in self.units:
+            put(self.groups / unit / "cgroup.freeze", 1)
 
     def start(self, **more):
         """A new process of the guard."""

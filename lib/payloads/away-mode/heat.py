@@ -13,6 +13,7 @@ Everything goes on by itself, one step at a time, when the PC is cool again.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -147,8 +148,30 @@ class Heat:
         """Make the step so. Repeated each tick, as systemd may undo it."""
         for name, slow in SLOW.items():
             self.put(f"{name}/cpu.max", slow, FULL, on=self.level >= CRAWL)
-        for name in JOBS:
-            self.put(f"{name}/cgroup.freeze", "1", "0", on=self.level >= PAUSE)
+        for unit in self.units():
+            pause = self.level >= PAUSE and self.busy(unit)
+            self.put(f"{unit}/cgroup.freeze", "1", "0", on=pause)
+
+    def busy(self, unit: str) -> bool:
+        """Whether programs run in it. A service between two starts has none."""
+        try:
+            return "populated 1" in (self.cgroups / unit / "cgroup.events").read_text()
+        except OSError:
+            return False
+
+    def units(self) -> list[str]:
+        """Every program group below ``JOBS``, new ones too.
+
+        Not the slices above them, and none without programs: systemd starts a
+        program right inside its group, and hangs until that start is over. In a
+        frozen group it is over only after the pause.
+        """
+        return [
+            folder
+            for name in JOBS
+            for folder, _, _ in os.walk(self.cgroups / name)
+            if folder.endswith((".service", ".scope"))
+        ]
 
     def put(self, file: str, ours: str, usual: str, *, on: bool) -> None:
         """Set ours, or take back ours."""
