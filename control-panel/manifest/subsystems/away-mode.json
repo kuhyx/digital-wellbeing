@@ -4,7 +4,7 @@
   "category": "maintenance",
   "units": [
     { "name": "away-mode.service", "scope": "system", "kind": "service",
-      "why_it_matters": "while nobody is home it keeps the desktop off and all fans at full speed, and switches the PC off when it gets too hot; if it is down in that time, nothing watches the temperatures" }
+      "why_it_matters": "while nobody is home it keeps the desktop off and all fans at full speed, and slows or pauses all work when it gets hot; if it is down in that time, nothing watches the temperatures" }
   ],
   "logs": [ { "id": "away-mode", "kind": "journal", "unit": "away-mode.service", "scope": "system" } ]
 }
