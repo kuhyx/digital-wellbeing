@@ -190,9 +190,12 @@ void main() {
   });
 
   test('notifications carry no words', () async {
-    final soon = hhmm(now.add(const Duration(minutes: 45)));
+    // Noon tomorrow: near midnight "now + 45 min" is the next day.
+    final noon = DateTime(now.year, now.month, now.day + 1, 12);
+    final soon = hhmm(noon.add(const Duration(minutes: 45)));
     await scheduleShutdownWarnings(
-      DailyStatus.parse(statusJson(published: now, applied: soon)),
+      DailyStatus.parse(statusJson(published: noon, applied: soon)),
+      at: noon,
     );
     final cache = LocalCache();
     await maybeNotifyGaming(
