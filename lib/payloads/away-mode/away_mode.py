@@ -4,12 +4,13 @@
 The opposite of quiet-hours.py (which steps aside meanwhile). In the window of
 ``/etc/away-mode.conf`` ("START END", local time):
 
-* every fan runs at full speed, the CPU is capped at 4.2 GHz and slows down
-  further above 75 C, the graphics card keeps its lowest power limit;
+* every fan runs at full speed, the CPU is capped at 4.2 GHz, the graphics card
+  keeps its lowest power limit;
 * the desktop is off (night lockdown, held all day), and so are the sound, the
   wake alarm, printing and automatic updates;
-* every 3 s all sensors are read. A value past its limit for 30 s switches the
-  PC off, and nothing switches it on again;
+* every 3 s all sensors are read. The warmer a part gets, the less the PC works:
+  a lower clock, then one slow core, then nothing at all (heat.py). It switches
+  off only when 10 minutes of nothing did not help, and nothing switches it on;
 * the phone is told: at the start and the end, at 09:00 and 20:00 that all is
   well (no message = the PC or the network is down), and at every problem.
 
@@ -18,6 +19,7 @@ inside the window comes back into the mode. At the end everything returns.
 
     away-mode on 2026-12-23T20:00 2026-12-27T12:00
     away-mode off           # end it now
+    away-mode resume        # what paused for heat goes on (when the service stops)
     away-mode status | active | test-alert
 """
 
@@ -103,6 +105,8 @@ def main(argv: list[str]) -> int:
         case ["off"]:
             CONF.unlink(missing_ok=True)
             print("away mode: off, everything is back in a minute")
+        case ["resume"]:
+            Away(knobs=full_fans(), outbox=Outbox()).heat.release()
         case ["status"]:
             print(status())
         case ["test-alert"]:

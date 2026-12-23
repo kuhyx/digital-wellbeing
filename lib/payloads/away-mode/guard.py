@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from heat import CPU_FAN, GPU_FAN, LIMITS_C, STOPPED_RPM, Heat, excess
 from phone_push import Outbox
 from quiet_hours import (
     AWAY_CONF,
@@ -31,25 +32,10 @@ PARK = "/usr/local/bin/night-lockdown-park.sh"
 DESKTOP = "lightdm.service"
 
 FULL_DUTY, GPU_FAST_DUTY = 255, 200
-SLOW_DOWN_C = 75.0
 TICK_S, PATIENCE_S, HELLO_S = 3, 30, 120
 ALERT_AGAIN_S = 6 * 3600
 REPORT_HOURS = 9, 20
 DISK_FULL = 0.95
-
-# Past any of these for PATIENCE_S the PC switches off. All are far above what
-# full load reaches (CPU 74, card 63, its memory 76, SSD 75, memory 50, board
-# 51) and below what harms the part. The CPU limits itself at 89 C, so it stays
-# over 87 only when its cooling has failed.
-LIMITS_C = {
-    "CPU": 87,
-    "graphics card": 85,
-    "graphics memory": 100,
-    "SSD": 90,
-    "memory": 80,
-    "mainboard": 75,
-}
-CPU_FAN, GPU_FAN, STOPPED_RPM = "CPU fan", "graphics card fan", 200
 
 # Stopped in the window, started again after it. In the order of starting. The
 # automatic update is not here: its unit asks ``away-mode active`` itself.
@@ -93,13 +79,13 @@ def sh(*cmd: str, seconds: int = 20) -> tuple[int, str]:
 class FullFans(QuietHours):
     """The same knobs as in quiet hours, turned the other way."""
 
+    # How far the worst part is past its ease mark. None: the lowest clock.
+    past: float | None = None
+
     def step(self) -> None:
-        """One tick: hold the fans, and slow the CPU down when it is hot."""
-        try:
-            cpu, ssd = self.temp("k10temp"), self.temp("nvme")
-            self.khz = next_khz(self.khz, cpu, ssd, SLOW_DOWN_C)
-        except (OSError, ValueError):  # Away.danger tells about it
-            self.khz = MIN_KHZ
+        """One tick: hold the fans, and slow the CPU down when a part is warm."""
+        known = self.past is not None
+        self.khz = next_khz(self.khz, self.past, 0, 0) if known else MIN_KHZ
         self.apply()
 
 
@@ -133,6 +119,11 @@ class Away:
     next_minute: float = 0.0
     next_smart: float = 0.0
     last_report: datetime = field(default_factory=datetime.now)
+    heat: Heat = field(init=False)
+
+    def __post_init__(self) -> None:
+        """Heat acts on the same machine, and tells through the same phone."""
+        self.heat = Heat(self.tell_heat, self.knobs.sys_root / "fs/cgroup")
 
     # --- what the machine says ---
 
@@ -176,6 +167,7 @@ class Away:
         now = {k: "?" if v is None else f"{v:.0f}" for k, v in self.readings().items()}
         temps = ", ".join(f"{name} {now[name]}" for name in LIMITS_C)
         return (
+            f"{['', 'Work is very slow. ', 'All work is paused. '][self.heat.level]}"
             f"Desktop {'ON' if self.desktop_on() else 'off'}. "
             f"Temperatures in C: {temps}. "
             f"Fans: CPU {now[CPU_FAN]}, graphics card {now[GPU_FAN]} rpm."
@@ -183,12 +175,20 @@ class Away:
 
     # --- telling kuhy ---
 
-    def alert(self, key: str, title: str, body: str) -> None:
+    def alert(self, key: str, title: str, body: str, tag: str = "") -> bool:
         """Tell about a problem, and again only after hours."""
         now = time.monotonic()
-        if now - self.alerted.get(key, -ALERT_AGAIN_S) >= ALERT_AGAIN_S:
-            self.alerted[key] = now
-            self.outbox.put(title, body, key.replace(" ", "-"))
+        if now - self.alerted.get(key, -ALERT_AGAIN_S) < ALERT_AGAIN_S:
+            return False
+        self.alerted[key] = now
+        self.outbox.put(title, body, tag or key.replace(" ", "-"))
+        return True
+
+    def tell_heat(self, title: str, body: str, always: bool) -> bool:
+        """Tell about the heat; one message, so the newest is what counts."""
+        if always:
+            self.alerted.pop(title, None)
+        return self.alert(title, title, body, "heat")
 
     def part(self, work: Callable[[], Any]) -> Any:
         """Run one duty; its failure is told, and never stops the others."""
@@ -206,37 +206,31 @@ class Away:
     # --- the duties ---
 
     def danger(self) -> str | None:
-        """Why the PC must switch off now, if it must."""
-        now = time.monotonic()
-        for name, value in self.readings().items():
-            if value is None:
-                bad = True
-            elif name in LIMITS_C:
-                bad = value >= LIMITS_C[name]
-            else:
-                bad = value < STOPPED_RPM
+        """Work less when it is hot. Text: why the PC must switch off now."""
+        self.knobs.past = None  # stays so if this fails
+        now, seen = time.monotonic(), self.readings()
+        for name, value in seen.items():
+            # A hot part or a CPU without its fan is for ``heat``.
+            bad = value is None or (name == GPU_FAN and value < STOPPED_RPM)
             if not bad:
                 self.since.pop(name, None)
+            elif now - self.since.setdefault(name, now) < PATIENCE_S:
                 continue
-            if now - self.since.setdefault(name, now) < PATIENCE_S:
-                continue
-            if value is None:
+            elif value is None:
                 self.alert(
                     f"no {name}",
                     f"Away mode: no reading from: {name}",
                     "The other sensors still work. The PC stays on.",
                 )
-            elif name == GPU_FAN:  # its temperature decides
+            else:
                 self.alert(
                     name,
                     "Away mode: a graphics card fan stands still",
-                    "The PC stays on, and switches off if the card gets hot.",
+                    "The PC stays on, and works less if the card gets hot.",
                 )
-            elif name == CPU_FAN:
-                return f"The CPU fan stands still ({value:.0f} rpm)."
-            else:
-                return f"{name}: {value:.0f} C, the limit is {LIMITS_C[name]} C."
-        return None
+        why = self.heat.step(seen, now)
+        self.knobs.past = None if self.heat.level else excess(seen)
+        return why
 
     def power_off(self, why: str) -> None:
         """Tell the phone, then switch off so that nothing switches it on."""
@@ -333,7 +327,9 @@ class Away:
                 title = "Away mode's guard restarted, and works again"
             self.outbox.put(title, self.summary(), "state")
         elif due:
-            fine = "The PC is fine" if not self.since else "The PC needs a look"
+            fine = "The PC is fine"
+            if self.since or self.heat.level:
+                fine = "The PC needs a look"
             self.outbox.put(fine, self.summary(), "state")
 
     # --- the window ---
@@ -358,6 +354,7 @@ class Away:
     def leave(self) -> None:
         """Give everything back. Also after a crash or a reboot past the end."""
         log("away mode ends")
+        self.part(self.heat.release)
         self.part(self.knobs.release)
         notes = self.notes()
         for scope, ctl in CTL.items():

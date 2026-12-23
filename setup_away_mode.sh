@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs away mode: in a window you set, the PC runs with no desktop and no
-# sound, all fans at full speed, and switches itself off when it gets too hot.
+# sound, all fans at full speed, and works less and less when it gets warm.
 # What it does and why: lib/payloads/away-mode/away_mode.py.
 #
 # Usage:
@@ -28,7 +28,7 @@ readonly BANNER="# Managed by setup_away_mode.sh -- do not edit by hand."
 install -m 755 "$PAYLOADS/night-lockdown-unlock.sh" /usr/local/bin/night-lockdown-unlock.sh
 
 install -Dm 755 -t "$PROGRAM_DIR" "$PAYLOADS/away-mode/away_mode.py"
-install -m 644 -t "$PROGRAM_DIR" "$PAYLOADS"/away-mode/{guard,phone_push}.py
+install -m 644 -t "$PROGRAM_DIR" "$PAYLOADS"/away-mode/{guard,heat,phone_push}.py
 ln -sfn /usr/local/bin/quiet-hours.py "$PROGRAM_DIR/quiet_hours.py"
 ln -sfn "$PROGRAM_DIR/away_mode.py" "$COMMAND"
 
@@ -43,13 +43,14 @@ EOF
 cat >"$UNIT" <<EOF
 $BANNER
 [Unit]
-Description=Away mode: no desktop, full fans, and a guard that switches the PC off
+Description=Away mode: no desktop, full fans, and a guard against heat
 After=quiet-hours.service
 StartLimitIntervalSec=0
 
 [Service]
 ExecStart=$COMMAND run
-# No ExecStopPost: after a crash the fans stay at full speed.
+# Nothing stays paused without its guard. The fans do stay at full speed.
+ExecStopPost=-$COMMAND resume
 Restart=always
 RestartSec=5
 WatchdogSec=300
