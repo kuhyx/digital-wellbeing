@@ -2,9 +2,11 @@
 # Managed by setup_night_lockdown.sh — do not edit by hand.
 #
 # Lift night lockdown: unmask the login surface, restart the GUI, unmute audio.
-# Idempotent (safe to fire from the 5 staggered morning triggers and manual runs)
-# and deliberately independent of the shutdown fortress, so it can always run.
+# Idempotent (safe to fire from the 5 staggered morning triggers and manual runs).
 set -euo pipefail
+
+# Away mode (nobody is home) keeps the lockdown; every trigger ends here then.
+if "${AWAY_MODE:-/usr/local/bin/away-mode}" active 2>/dev/null; then exit 0; fi
 
 readonly CONF_FILE="/etc/night-lockdown.conf"
 readonly STATE_DIR="/var/lib/night-lockdown"
@@ -38,9 +40,7 @@ if [[ "$DRY_RUN" == "1" ]]; then
 	logg "DRY_RUN NOTE: autorandr is never actually invoked. This CANNOT exercise"
 	logg "DRY_RUN NOTE: the real DisplayPort reconnect or graphical-session wait."
 	logg "DRY_RUN NOTE: A clean DRY_RUN run is NOT proof those work — only a real"
-	logg "DRY_RUN NOTE: run (DRY_RUN unset) validates them. The alarm floor/dedup"
-	logg "DRY_RUN NOTE: logic (locked_at_epoch) IS exercised"
-	logg "DRY_RUN NOTE: faithfully here, since that part is pure calculation."
+	logg "DRY_RUN NOTE: run (DRY_RUN unset) validates them."
 	logg "DRY_RUN NOTE: The CPU EPP / GPU power-limit restore and (if enabled)"
 	logg "DRY_RUN NOTE: the PCI rescan are also never actually applied under"
 	logg "DRY_RUN NOTE: DRY_RUN — real-hardware timing/driver behavior for"

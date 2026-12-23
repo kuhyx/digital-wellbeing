@@ -35,12 +35,13 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 START, END, DESKTOP_BACK = 22 * 60 + 30, 6 * 60, 5 * 60
 MAX_RPM = 800
 START_DUTY, MIN_DUTY, DUTY_STEP = 84, 40, 4
-TARGET_C, COOL_C = 60.0, 55.0
+TARGET_C = 60.0  # the clock returns 5 C below it
 # RTX 3090: 841 rpm. The lowest steady duty is 120; at 116 the fans hunt
 # between a stop and 1500 rpm. At full load that speed keeps 100 W (the lowest
 # limit it takes; normal is 350) at 62 C. Without the limit it passes 86 C.
@@ -60,6 +61,17 @@ USER = "kuhy"
 # The wake alarm's players, on PipeWire or straight on ALSA.
 RING = r"^([^ ]*/)?(pw-play|aplay) .*/wake[-_]alarm/ring(_loop)?\.wav$"
 AUTO = "5"  # nct6775 "Smart Fan IV": the BIOS curve
+AWAY_CONF = Path("/etc/away-mode.conf")  # "START END", local time
+AWAY_STATE = Path("/run/away-mode.json")  # there while away mode has the fans
+
+
+def away(conf: Path = AWAY_CONF) -> bool:
+    """Whether nobody is home: away mode then has the fans, at full speed."""
+    try:
+        start, end = map(datetime.fromisoformat, conf.read_text().split())
+    except (OSError, ValueError):
+        return False
+    return start <= datetime.now() < end
 
 
 def in_window(minute: int, start: int = START, end: int = END) -> bool:
@@ -69,12 +81,12 @@ def in_window(minute: int, start: int = START, end: int = END) -> bool:
     return minute >= start or minute < end
 
 
-def next_khz(khz: int, cpu_c: float, nvme_c: float) -> int:
+def next_khz(khz: int, cpu_c: float, nvme_c: float, target: float = TARGET_C) -> int:
     """The next top clock: down when hot, back up only when clearly cool."""
-    if cpu_c > TARGET_C or nvme_c >= NVME_HOT_C:
-        steps = 3 if cpu_c > TARGET_C + 5 else 1
+    if cpu_c > target or nvme_c >= NVME_HOT_C:
+        steps = 3 if cpu_c > target + 5 else 1
         return max(MIN_KHZ, khz - steps * STEP_KHZ)
-    if cpu_c < COOL_C:
+    if cpu_c < target - 5:
         return min(NIGHT_KHZ, khz + STEP_KHZ)
     return khz
 
@@ -109,6 +121,8 @@ class QuietHours:
 
     sys_root: Path = Path("/sys")
     state: Path = Path("/run/quiet-hours.json")
+    start_duty: int = START_DUTY
+    gpu_duty: int = GPU_DUTY
     duty: int = START_DUTY
     khz: int = NIGHT_KHZ
     over: int = 0
@@ -170,7 +184,7 @@ class QuietHours:
         try:
             (card / "power1_max").write_text(str(GPU_POWER_UW))
             for fan in ("pwm1", "pwm2"):
-                (card / fan).write_text(str(GPU_DUTY))
+                (card / fan).write_text(str(self.gpu_duty))
         except OSError as err:  # the other fans must stay quiet
             log(f"graphics card's fans not held: {err}")
 
@@ -190,10 +204,10 @@ class QuietHours:
         self._save()
         for path in self.policies("scaling_min_freq"):
             path.write_text(str(MIN_KHZ))
-        self.duty, self.khz = START_DUTY, NIGHT_KHZ
+        self.duty, self.khz = self.start_duty, NIGHT_KHZ
         self.over, self.mute_done = 0, False
         self.apply()
-        log(f"quiet: fans held at duty {self.duty}/255, limit {MAX_RPM} rpm")
+        log(f"fans held at duty {self.duty}/255")
 
     def apply(self) -> None:
         """Write duty and top clock. Repeated each tick: suspend resets them."""
@@ -331,7 +345,7 @@ def main(argv: list[str]) -> int:
         if time.monotonic() - last_ssd >= 600:  # again: suspend resets them
             ssd_limits(*SSD_LIMITS_C)
             last_ssd = time.monotonic()
-        if in_window(minute):
+        if in_window(minute) and not (away() or AWAY_STATE.exists()):
             if not active:
                 quiet.enter()
                 active = True
