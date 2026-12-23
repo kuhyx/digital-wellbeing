@@ -48,7 +48,9 @@ printf '#!/bin/bash\necho unlock >>"%s"\n' "$TMP_DIR/calls" >"$TMP_DIR/unlock.sh
 chmod +x "$TMP_DIR/enter.sh" "$TMP_DIR/unlock.sh"
 mkdir -p "$TMP_DIR/bin"
 printf '#!/bin/bash\nexit 0\n' >"$TMP_DIR/bin/logger"
-chmod +x "$TMP_DIR/bin/logger"
+# Never the real one: a check that finds no lockdown script powers off.
+printf '#!/bin/bash\necho "systemctl $*" >>"%s"\n' "$TMP_DIR/calls" >"$TMP_DIR/bin/systemctl"
+chmod +x "$TMP_DIR/bin/logger" "$TMP_DIR/bin/systemctl"
 export PATH="$TMP_DIR/bin:$PATH"
 
 # The script reads the wall clock, so the window is placed around "now"
@@ -111,6 +113,23 @@ STUB
 DRY_RUN=1 bash "$CHECK" >/dev/null 2>&1 || fail "DRY_RUN check failed"
 [[ "$(calls)" == "unlock dry=1 " ]] || fail "DRY_RUN should pass through to the unlock, got: $(calls)"
 ok "DRY_RUN passes through to the unlock script"
+
+# A PC where setup_night_lockdown.sh never ran has no enter
+# script. It must still go off at its hour, not fail every minute all night.
+rm -f "$TMP_DIR/enter.sh"
+run_check UNLOCKED 0
+[[ "$(calls)" == "systemctl poweroff " ]] || fail "no lockdown script should power off, got: $(calls)"
+ok "a PC without the lockdown script powers off inside the window"
+
+run_check UNLOCKED 24
+[[ -z "$(calls)" ]] || fail "outside the window it must stay on, got: $(calls)"
+ok "a PC without the lockdown script stays on outside the window"
+
+: >"$TMP_DIR/calls"
+write_config 0
+out=$(DRY_RUN=1 bash "$CHECK" 2>&1) || fail "DRY_RUN without the lockdown script failed"
+[[ -z "$(calls)" && $out == *"would power off"* ]] || fail "DRY_RUN must only say so, got: $(calls) $out"
+ok "DRY_RUN only says that it would power off"
 
 # The installed copy must be what the installer writes: the payload verbatim.
 # `install` is shadowed so the real function can run without root; only its

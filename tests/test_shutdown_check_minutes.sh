@@ -45,7 +45,9 @@ printf '#!/bin/bash\necho unlock >>"%s"\n' "$TMP_DIR/calls" >"$TMP_DIR/unlock.sh
 chmod +x "$TMP_DIR/enter.sh" "$TMP_DIR/unlock.sh"
 mkdir -p "$TMP_DIR/bin"
 printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"%s"\n' "$TMP_DIR/journal" >"$TMP_DIR/bin/logger"
-chmod +x "$TMP_DIR/bin/logger"
+# Never the real one: a check that finds no lockdown script powers off.
+printf '#!/bin/bash\necho "systemctl $*" >>"%s"\n' "$TMP_DIR/calls" >"$TMP_DIR/bin/systemctl"
+chmod +x "$TMP_DIR/bin/logger" "$TMP_DIR/bin/systemctl"
 export PATH="$TMP_DIR/bin:$PATH"
 
 # The script reads the wall clock, so windows are placed around "now" rather

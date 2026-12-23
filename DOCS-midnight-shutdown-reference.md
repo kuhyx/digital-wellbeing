@@ -84,6 +84,13 @@ The unlock script is idempotent, so the morning ladder and this path cannot
 fight; `tests/test_shutdown_check_lift.sh` pins the branch and
 `tests/vmbox_night_lockdown.sh` step 6 proves it end-to-end in a guest.
 
+### A PC without the lockdown powers off (2026-12-23)
+
+Only `setup_night_lockdown.sh` installs `night-lockdown-enter.sh`, and only the
+home server needs it. On any other PC the check finds no such script and runs
+`systemctl poweroff`. A call of the missing script would fail every minute and
+leave the PC on all night.
+
 ### Timer hours come from the live config
 
 `create_shutdown_timer` reads `/etc/shutdown-schedule.conf`, not the
