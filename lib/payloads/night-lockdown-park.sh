@@ -85,6 +85,15 @@ answers() {
 	[[ $code -ne 124 && $code -ne 137 ]]
 }
 
+# After a graphics fault X can still answer, but its picture stays frozen.
+# gpu-hang-recover.sh cannot help then: the lock masks what it would restart.
+frozen() {
+	local _vt pid _rest
+	read -r _vt pid _rest <"$PARK_FILE"
+	timeout 20 journalctl -k -b -o cat --no-pager 2>/dev/null |
+		grep -E "nouveau [^ ]+: Xorg\\[$pid\\]: channel [0-9]+ killed" >/dev/null
+}
+
 alive() {
 	local _vt id
 	{ read -r _vt id <"$PARK_FILE"; } 2>/dev/null || return 1
@@ -118,7 +127,7 @@ unpark)
 	vt_switching on || logg "WARN: could not allow console switches again"
 	[[ -e $PARK_FILE ]] || exit 1
 	read -r vt _ <"$PARK_FILE"
-	if alive && answers && switch_to "$vt"; then
+	if alive && ! frozen && answers && switch_to "$vt"; then
 		start_units
 		rm -f "$PARK_FILE"
 		logg "the parked desktop is back"

@@ -63,6 +63,7 @@ case "$tool $*" in
 "pgrep "*i3) [[ -e $FAKE/i3 ]] ;;
 "ps "*Xorg) echo "$(cat "$FAKE/xorg") tty7" ;;
 "away-mode active") exit 1 ;;
+"journalctl "*) cat "$FAKE/kernel" ;;
 "systemctl is-enabled "*) grep -qx "$2" "$FAKE/masked" && echo masked ;;
 "systemctl mask "*) echo "$2" >>"$FAKE/masked" ;;
 "systemctl unmask "*) sed -i "/^$2\$/d" "$FAKE/masked" ;;
@@ -74,7 +75,7 @@ case "$tool $*" in
 esac
 STUB
 chmod +x "$TMP_DIR/bin/stub"
-for tool in chvt python3 pgrep pkill ps systemctl sudo logger sysctl setterm systemd-run away-mode; do
+for tool in chvt python3 pgrep pkill ps systemctl sudo logger sysctl setterm systemd-run away-mode journalctl; do
 	ln -s stub "$TMP_DIR/bin/$tool"
 done
 export PATH="$TMP_DIR/bin:$PATH" AWAY_MODE="$TMP_DIR/bin/away-mode"
@@ -84,6 +85,7 @@ desktop() {
 	rm -f "${TMP_DIR:?}/vt_locked" "${TMP_DIR:?}/chvt_broken" "${TMP_DIR:?}/x_hangs" \
 		"${STATE_DIR:?}/state" "${STATE_DIR:?}/parked"
 	: >"$TMP_DIR/masked"
+	: >"$TMP_DIR/kernel"
 	touch "$TMP_DIR/dm" "$TMP_DIR/i3" "$@"
 	echo tty7 >"$TMP_DIR/vt"
 	[[ -z $xorg ]] || kill "$xorg" 2>/dev/null || true
@@ -173,6 +175,17 @@ run unlock
 called "systemctl stop lightdm.service" || fail "a hung screen must be replaced"
 called "systemctl start lightdm.service" || fail "a hung screen must be replaced"
 ok "one that hangs is replaced"
+desktop
+echo "nouveau 0000:01:00.0: firefox[$xorg]: channel 9 killed!" >"$TMP_DIR/kernel"
+run enter
+run unlock
+called "systemctl stop lightdm.service" && fail "only X's own fault counts"
+desktop
+run enter
+echo "nouveau 0000:01:00.0: Xorg[$xorg]: channel 2 killed!" >"$TMP_DIR/kernel"
+run unlock
+called "systemctl stop lightdm.service" || fail "a frozen picture must be replaced"
+ok "one with a frozen picture is replaced"
 
 printf '\nit cannot be parked: closed as before\n'
 desktop "$TMP_DIR/chvt_broken"
