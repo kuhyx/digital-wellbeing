@@ -35,6 +35,7 @@ cleanup() {
 	rm -rf "$TMP_DIR"
 }
 trap cleanup EXIT
+export PARK_SCRIPT="$TMP_DIR/none" # test_night_lockdown_park.sh has it
 
 STATE_DIR="$TMP_DIR/state"
 # Output goes to a FILE, never a $(...) pipe: an orphaned tool holding the

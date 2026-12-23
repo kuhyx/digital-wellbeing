@@ -12,6 +12,8 @@ readonly CONF_FILE="/etc/night-lockdown.conf"
 readonly STATE_DIR="/var/lib/night-lockdown"
 readonly STATE_FILE="$STATE_DIR/state"
 readonly GUI_RECOVER_SCRIPT="/usr/local/bin/night-lockdown-gui-recover.sh"
+PARK_SCRIPT="${PARK_SCRIPT:-/usr/local/bin/night-lockdown-park.sh}"
+SESSION_RESUME="${SESSION_RESUME:-/usr/local/bin/session-resume}"
 
 # shellcheck source=/dev/null
 [[ -r "$CONF_FILE" ]] && source "$CONF_FILE"
@@ -67,7 +69,19 @@ mkdir -p "$STATE_DIR"
 
 # start_gui fails only when the recover script says a reboot must load the GPU driver.
 gui_up() { systemctl is-active --quiet "$DISPLAY_MANAGER_UNIT"; }
+# The parked desktop itself, else a new one. Its saved copy must go then: the
+# next login would open every window a second time.
+unpark() {
+	[[ -x "$PARK_SCRIPT" ]] || return 1
+	if [[ "$DRY_RUN" == "1" ]]; then
+		logg "DRY_RUN: would show the parked desktop again, if there is one"
+		return 1
+	fi
+	"$PARK_SCRIPT" unpark || return 1
+	[[ ! -x "$SESSION_RESUME" ]] || run timeout 20 sudo -u "$LOCK_USER" "$SESSION_RESUME" close --forget
+}
 start_gui() {
+	! unpark || return 0
 	[[ -x "$GUI_RECOVER_SCRIPT" ]] || { run systemctl start "$DISPLAY_MANAGER_UNIT"; return 0; }
 	"$GUI_RECOVER_SCRIPT" || [[ $? -ne 75 ]]
 }
@@ -75,11 +89,11 @@ start_gui() {
 # Idempotency — a safe no-op unless the GUI never came back (2026-11-20: Xorg
 # died on a driver mismatch and every later trigger skipped here).
 if [[ "$(cat "$STATE_FILE" 2>/dev/null || echo UNLOCKED)" == "UNLOCKED" ]]; then
-	if gui_up; then
+	if gui_up && [[ ! -e "$STATE_DIR/parked" ]]; then
 		logg "already UNLOCKED — nothing else to do"
 		exit 0
 	fi
-	logg "already UNLOCKED but $DISPLAY_MANAGER_UNIT is down — starting the GUI again"
+	logg "already UNLOCKED but the desktop is not there — starting the GUI again"
 	run systemctl unmask "$DISPLAY_MANAGER_UNIT"
 	start_gui || run systemctl reboot
 	exit 0

@@ -93,6 +93,7 @@ class Pc:
         self.up = {"lightdm.service", "cups.socket", "pipewire.socket",
                    "wake-alarm-trigger.timer"}
         put(self.root / "lock", "UNLOCKED")
+        self.parked = False
         self.away = self.start()
 
     def start(self, **more):
@@ -107,6 +108,8 @@ class Pc:
 
     def sh(self, *cmd, seconds=20):
         self.calls.append(" ".join(cmd))
+        if cmd[0] == guard.PARK:
+            return (0 if self.parked else 1), ""
         if "is-active" in cmd:
             units = [c for c in cmd if c.endswith((".service", ".socket", ".path", ".timer"))]
             states = ["active" if u in self.up else "inactive" for u in units]
@@ -164,6 +167,14 @@ assert body.startswith("Desktop off. ") and "CPU 57," in body and "memory 49" in
 pc.up |= {"lightdm.service", "wake-alarm-trigger.timer"}
 pc.run(66)
 assert pc.up == set() and pc.called(guard.ENTER) == 2
+
+# A parked desktop still runs, but nobody can reach it: that counts as off.
+pc.parked = True
+pc.up |= {"lightdm.service"}
+pc.run(66)
+assert pc.called(guard.ENTER) == 2 and pc.away.summary().startswith("Desktop off. ")
+pc.parked = False
+pc.up.clear()
 
 # A crash: the next process keeps full speed, and the first values.
 again = pc.away = pc.start()

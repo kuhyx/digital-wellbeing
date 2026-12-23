@@ -21,4 +21,5 @@ install_enter_script() {
 	# A hang in any of those tools then costs a WARN, never the curfew.
 	log_info "Installing cosmetics phase to $COSMETICS_SCRIPT"
 	install -m 0755 "$_NL_PAYLOAD_DIR/night-lockdown-cosmetics.sh" "$COSMETICS_SCRIPT"
+	install -m 0755 "$_NL_PAYLOAD_DIR/night-lockdown-park.sh" "$PARK_SCRIPT"
 }

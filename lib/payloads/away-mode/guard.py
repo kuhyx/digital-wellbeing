@@ -27,6 +27,7 @@ NOTES = Path("/var/lib/away-mode/notes.json")
 LOCK_STATE = Path("/var/lib/night-lockdown/state")
 ENTER = "/usr/local/bin/night-lockdown-enter.sh"
 UNLOCK = "/usr/local/bin/night-lockdown-unlock.sh"
+PARK = "/usr/local/bin/night-lockdown-park.sh"
 DESKTOP = "lightdm.service"
 
 FULL_DUTY, GPU_FAST_DUTY = 255, 200
@@ -165,8 +166,10 @@ class Away:
         return found
 
     def desktop_on(self) -> bool:
-        """Whether the graphical login or session runs."""
-        return self.sh("systemctl", "is-active", "--quiet", DESKTOP)[0] == 0
+        """Whether a graphical login or session can be used."""
+        if self.sh("systemctl", "is-active", "--quiet", DESKTOP)[0] != 0:
+            return False
+        return self.sh(PARK, "parked")[0] != 0  # parked: it runs, out of reach
 
     def summary(self) -> str:
         """The real state now, for the phone."""

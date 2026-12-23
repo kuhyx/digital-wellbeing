@@ -34,6 +34,7 @@ ok() {
 
 TMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TMP_DIR"' EXIT
+export PARK_SCRIPT="$TMP_DIR/none" # test_night_lockdown_park.sh has it
 STATE_DIR="$TMP_DIR/state"
 FLAGS="$TMP_DIR/flags"
 CALLS="$TMP_DIR/calls"
