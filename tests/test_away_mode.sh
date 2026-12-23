@@ -11,6 +11,7 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$REPO_DIR/lib/payloads/away-mode:$REPO_DIR/tests/lib" \
 	python3 - "$TMP_DIR" <<'PY'
+import json
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -93,6 +94,18 @@ put(pc.hw / "hwmon1/temp1_input", 76000)
 pc.run(600)
 assert val(pc.cpu0 / "scaling_max_freq") == "1500000" and pc.called("poweroff") == 0
 put(pc.hw / "hwmon1/temp1_input", 50000)
+
+# What the guard sees is shared with the phone app, in one step.
+away_mode.SHARED = Path(pc.hw.parent / "shared/status.json")
+again.heat.level = 1
+away_mode.share(again)
+shared = json.loads(away_mode.SHARED.read_text())
+assert shared["readings"] == again.readings() and shared["readings"]["CPU"] == 50
+assert shared["limits"] == guard.LIMITS_C and shared["ease"]["CPU"] < shared["crawl"]["CPU"]
+assert shared["level"] == 1 and shared["on"] is True, shared
+assert shared["window"] == f"{stamp(-1)} {stamp(1)}" and time.time() - shared["at"] < 60
+assert [file.name for file in away_mode.SHARED.parent.iterdir()] == ["status.json"]
+again.heat.level = 0
 
 # The end: all as before, and what was stopped runs again.
 again.leave()

@@ -25,17 +25,24 @@ inside the window comes back into the mode. At the end everything returns.
 
 from __future__ import annotations
 
+import json
 import os
 import socket
 import sys
 import time
 from datetime import datetime
+from pathlib import Path
 
 from guard import CTL, TICK_S, Away, full_fans, sh
+from heat import CRAWL_C, EASE_C, LIMITS_C
 from phone_push import Outbox, push
 from quiet_hours import AWAY_CONF as CONF
 from quiet_hours import QuietHours
 from quiet_hours import away as in_away_window
+
+# Written at every tick, also outside the window. The app "PC status"
+# (kuhyx/pc-status) shows it, so the phone sees exactly what the guard sees.
+SHARED = Path("/run/away-mode/status.json")
 
 
 def ping() -> None:
@@ -46,6 +53,29 @@ def ping() -> None:
             channel.sendto(b"WATCHDOG=1", address.replace("@", "\0", 1))
 
 
+def window() -> str:
+    """The window as text; empty: not set."""
+    return CONF.read_text().strip() if CONF.exists() else ""
+
+
+def share(away: Away) -> None:
+    """Write what the guard sees now, in one step."""
+    SHARED.parent.mkdir(parents=True, exist_ok=True)
+    now = {
+        "at": time.time(),
+        "on": in_away_window(CONF),
+        "window": window(),
+        "level": away.heat.level,
+        "readings": away.readings(),
+        "ease": EASE_C,
+        "crawl": CRAWL_C,
+        "limits": LIMITS_C,
+    }
+    fresh = SHARED.with_suffix(".new")
+    fresh.write_text(json.dumps(now))
+    fresh.replace(SHARED)
+
+
 def run() -> None:
     """The service: always runs, and reads the window itself."""
     away = Away(
@@ -54,6 +84,10 @@ def run() -> None:
         keep_desktop=os.environ.get("AWAY_KEEP_DESKTOP") == "1",
     )
     quiet_state, waited = QuietHours().state, 0
+
+    def share_state() -> None:
+        share(away)
+
     while True:
         ping()
         if in_away_window():
@@ -65,6 +99,7 @@ def run() -> None:
         elif away.entered or away.knobs.state.exists() or away.notes_file.exists():
             away.leave()
             waited = 0
+        away.part(share_state)
         time.sleep(TICK_S)
 
 
@@ -82,13 +117,14 @@ def arm(start: str, end: str) -> str:
 
 def status() -> str:
     """The window, the service, and the readings."""
-    window = CONF.read_text().strip() if CONF.exists() else "not set"
     service = sh("systemctl", "is-active", "away-mode.service")[1].strip()
     away = Away(knobs=full_fans(), outbox=Outbox())
+    if SHARED.exists():  # the step is known only to the guard that runs
+        away.heat.level = json.loads(SHARED.read_text())["level"]
     now = "ON" if in_away_window() else "not now"
     held = [unit for scope in CTL for unit in away.notes().get(scope, [])]
     return (
-        f"window: {window} ({now}); service: {service}\n{away.summary()}\n"
+        f"window: {window() or 'not set'} ({now}); service: {service}\n{away.summary()}\n"
         f"stopped for now: {' '.join(held) or 'nothing'}"
     )
 
