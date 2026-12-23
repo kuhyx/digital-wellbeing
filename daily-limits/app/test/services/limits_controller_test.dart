@@ -48,7 +48,7 @@ void main() {
     // own; let it, before the plugin fakes are removed under it.
     addTearDown(() async {
       controller.dispose();
-      await until(() => !controller.loading);
+      await until(() => !controller.loading && !controller.polling);
     });
   });
 

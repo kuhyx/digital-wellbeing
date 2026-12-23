@@ -34,6 +34,7 @@ class LimitsController extends ChangeNotifier {
 
   SyncOutcome? _outcome;
   bool _loading = false;
+  bool _polling = false;
   Future<void>? _inFlight;
   bool _again = false;
   String? _actionError;
@@ -49,6 +50,10 @@ class LimitsController extends ChangeNotifier {
 
   /// Whether a sync pass is running.
   bool get loading => _loading;
+
+  /// Whether a check for answers is running, which [loading] does not show.
+  @visibleForTesting
+  bool get polling => _polling;
 
   /// Why the last action could not be sent.
   String? get actionError => _actionError;
@@ -139,7 +144,16 @@ class LimitsController extends ChangeNotifier {
     final pending = _outcome?.cache.requests.any((r) => r.isPending) ?? false;
     _poll?.cancel();
     if (!pending) return;
-    _poll = Timer(_pollEvery, _pollOnce);
+    _poll = Timer(_pollEvery, _runPoll);
+  }
+
+  Future<void> _runPoll() async {
+    _polling = true;
+    try {
+      await _pollOnce();
+    } finally {
+      _polling = false;
+    }
   }
 
   Future<void> _pollOnce() async {
