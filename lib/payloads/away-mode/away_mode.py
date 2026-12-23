@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Away mode: nobody is home, so the PC runs dark, cool and guarded.
+
+The opposite of quiet-hours.py (which steps aside meanwhile). In the window of
+``/etc/away-mode.conf`` ("START END", local time):
+
+* every fan runs at full speed, the CPU is capped at 4.2 GHz and slows down
+  further above 75 C, the graphics card keeps its lowest power limit;
+* the desktop is off (night lockdown, held all day), and so are the sound, the
+  wake alarm, printing and automatic updates;
+* every 3 s all sensors are read. A value past its limit for 30 s switches the
+  PC off, and nothing switches it on again;
+* the phone is told: at the start and the end, at 09:00 and 20:00 that all is
+  well (no message = the PC or the network is down), and at every problem.
+
+A crash leaves the fans at full speed, and the service starts again. A reboot
+inside the window comes back into the mode. At the end everything returns.
+
+    away-mode on 2026-12-23T20:00 2026-12-27T12:00
+    away-mode off           # end it now
+    away-mode status | active | test-alert
+"""
+
+from __future__ import annotations
+
+import os
+import socket
+import sys
+import time
+from datetime import datetime
+
+from guard import CTL, TICK_S, Away, full_fans, sh
+from phone_push import Outbox, push
+from quiet_hours import AWAY_CONF as CONF
+from quiet_hours import QuietHours
+from quiet_hours import away as in_away_window
+
+
+def ping() -> None:
+    """Tell systemd's watchdog that the loop runs."""
+    address = os.environ.get("NOTIFY_SOCKET")
+    if address:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as channel:
+            channel.sendto(b"WATCHDOG=1", address.replace("@", "\0", 1))
+
+
+def run() -> None:
+    """The service: always runs, and reads the window itself."""
+    away = Away(
+        knobs=full_fans(),
+        outbox=Outbox(),
+        keep_desktop=os.environ.get("AWAY_KEEP_DESKTOP") == "1",
+    )
+    quiet_state, waited = QuietHours().state, 0
+    while True:
+        ping()
+        if in_away_window():
+            # Quiet hours give the fans back first, else their values are noted.
+            if away.entered is None and quiet_state.exists() and waited < 10:
+                waited += 1
+            else:
+                away.tick()
+        elif away.entered or away.knobs.state.exists() or away.notes_file.exists():
+            away.leave()
+            waited = 0
+        time.sleep(TICK_S)
+
+
+def arm(start: str, end: str) -> str:
+    """Set the window."""
+    first, last = datetime.fromisoformat(start), datetime.fromisoformat(end)
+    if first.tzinfo or last.tzinfo or not max(first, datetime.now()) < last:
+        msg = "need START < END, END in the future, both in local time"
+        raise SystemExit(msg)
+    fresh = CONF.with_suffix(".new")
+    fresh.write_text(f"{first:%Y-%m-%dT%H:%M} {last:%Y-%m-%dT%H:%M}\n")
+    fresh.replace(CONF)
+    return f"away mode: {first:%a %d %b %H:%M} to {last:%a %d %b %H:%M}"
+
+
+def status() -> str:
+    """The window, the service, and the readings."""
+    window = CONF.read_text().strip() if CONF.exists() else "not set"
+    service = sh("systemctl", "is-active", "away-mode.service")[1].strip()
+    away = Away(knobs=full_fans(), outbox=Outbox())
+    now = "ON" if in_away_window() else "not now"
+    held = [unit for scope in CTL for unit in away.notes().get(scope, [])]
+    return (
+        f"window: {window} ({now}); service: {service}\n{away.summary()}\n"
+        f"stopped for now: {' '.join(held) or 'nothing'}"
+    )
+
+
+def main(argv: list[str]) -> int:
+    """See the top of the file."""
+    match argv[1:]:
+        case ["run"]:
+            run()
+        case ["active"]:
+            return 0 if in_away_window() else 1
+        case ["on", start, end]:
+            print(arm(start, end))
+        case ["off"]:
+            CONF.unlink(missing_ok=True)
+            print("away mode: off, everything is back in a minute")
+        case ["status"]:
+            print(status())
+        case ["test-alert"]:
+            push("Away mode: test", "Messages from the PC arrive.", "test")
+        case _:
+            print(__doc__)
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
