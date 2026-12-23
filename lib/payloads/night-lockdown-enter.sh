@@ -33,6 +33,8 @@ COSMETICS_TIMEOUT="${COSMETICS_TIMEOUT:-120}"
 # the next login. Absent, or no LOCK_USER in the conf: skipped.
 LOCK_USER="${LOCK_USER:-}"
 LOCK_UID="${LOCK_UID:-}"
+# Parks the desktop (it runs on, out of reach) so that it comes back exactly.
+PARK_SCRIPT="${PARK_SCRIPT:-/usr/local/bin/night-lockdown-park.sh}"
 SESSION_RESUME="${SESSION_RESUME:-/usr/local/bin/session-resume}"
 SESSION_CLOSE_TIMEOUT="${SESSION_CLOSE_TIMEOUT:-15}"
 SESSION_BACKGROUND_TIMEOUT="${SESSION_BACKGROUND_TIMEOUT:-45}"
@@ -138,7 +140,7 @@ lockdown_effective() {
 	[[ "$(systemctl is-enabled "$DISPLAY_MANAGER_UNIT" 2>/dev/null)" == "masked" ]] || return 1
 	# A masked-but-still-running DM means the mask landed after the GUI came
 	# back up; that is not enforcement either.
-	! systemctl is-active --quiet "$DISPLAY_MANAGER_UNIT"
+	! systemctl is-active --quiet "$DISPLAY_MANAGER_UNIT" || "$PARK_SCRIPT" parked
 }
 
 if lockdown_effective; then
@@ -215,7 +217,15 @@ run systemctl mask "$DISPLAY_MANAGER_UNIT"
 
 # 5b. The desktop may be in use: save its windows for the next login and end
 #     the browsers cleanly (kuhy, 2026-12-23). The masks are already in place.
-session_resume "$SESSION_CLOSE_TIMEOUT" close
+# The file of a parked desktop is for a crash or a reboot; its browsers run on.
+parked=0
+if [[ "$DRY_RUN" == "1" ]]; then
+	logg "DRY_RUN: would park the desktop, or stop it when that fails"
+elif [[ -x "$PARK_SCRIPT" ]]; then
+	session_resume "$SESSION_CLOSE_TIMEOUT" close --keep
+	"$PARK_SCRIPT" park && parked=1
+fi
+[[ $parked -eq 1 ]] || session_resume "$SESSION_CLOSE_TIMEOUT" close
 
 # 6. Stop the GUI while continuously re-blanking the console in the
 #    background. Activating a VT (which happens somewhere mid-way through the
@@ -233,7 +243,7 @@ if [[ "$DRY_RUN" != "1" ]]; then
 	) &
 	BLANK_POLLER_PID=$!
 fi
-run systemctl stop "$DISPLAY_MANAGER_UNIT"
+[[ $parked -eq 1 ]] || run systemctl stop "$DISPLAY_MANAGER_UNIT"
 if [[ -n "${BLANK_POLLER_PID:-}" ]]; then
 	kill "$BLANK_POLLER_PID" 2>/dev/null || true
 	wait "$BLANK_POLLER_PID" 2>/dev/null || true
@@ -246,7 +256,7 @@ blank_console
 logg "enforcement in effect — GUI down, login surface masked, console dark"
 
 # 7b. A Claude session that was at work in a terminal goes on without a window.
-session_resume "$SESSION_BACKGROUND_TIMEOUT" background
+[[ $parked -eq 1 ]] || session_resume "$SESSION_BACKGROUND_TIMEOUT" background
 
 # 8. Cosmetics LAST, as one bounded child: RGB off, CPU/GPU power caps, audio
 #    mute, tray apps, optional GPU unbind. `timeout` is the whole point — a
@@ -256,7 +266,7 @@ session_resume "$SESSION_BACKGROUND_TIMEOUT" background
 #    The child is itself DRY_RUN-aware (log-only), so it runs through the same
 #    bounded path in both modes and a dry run exercises the timeout wiring.
 if [[ -x "$COSMETICS_SCRIPT" ]]; then
-	if ! timeout --kill-after=10 "$COSMETICS_TIMEOUT" env DRY_RUN="$DRY_RUN" "$COSMETICS_SCRIPT"; then
+	if ! timeout --kill-after=10 "$COSMETICS_TIMEOUT" env DRY_RUN="$DRY_RUN" DESKTOP_PARKED="$parked" "$COSMETICS_SCRIPT"; then
 		logg "WARN: cosmetics failed or timed out after ${COSMETICS_TIMEOUT}s (continuing)"
 	fi
 else

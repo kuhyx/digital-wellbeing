@@ -28,6 +28,7 @@ ok() {
 TMP_DIR=$(mktemp -d)
 cleanup() { rm -rf "$TMP_DIR"; }
 trap cleanup EXIT
+export PARK_SCRIPT="$TMP_DIR/none" # test_night_lockdown_park.sh has it
 
 # Build a runnable copy of the enter payload with its hardcoded /var and /etc
 # paths redirected into the sandbox, so the gate can be exercised as a
