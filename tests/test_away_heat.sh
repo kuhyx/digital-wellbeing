@@ -11,6 +11,7 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$REPO_DIR/lib/payloads/away-mode:$REPO_DIR/tests/lib" \
 	python3 - "$TMP_DIR" <<'PY'
+import shutil
 from datetime import datetime, timedelta
 
 import heat
@@ -140,12 +141,22 @@ assert pc.work() == "normal"
 # Limits that somebody else set stay, and a group that is not there is no error.
 pc = Pc("others")
 put(pc.groups / "system.slice/cpu.max", "200000 100000")
-(pc.groups / heat.JOBS[0] / "cgroup.freeze").unlink()
+shutil.rmtree(pc.groups / heat.JOBS[0])
 pc.run(60)
 assert val(pc.groups / "system.slice/cpu.max") == "200000 100000"
 put(pc.hw / "hwmon1/temp1_input", 88000)
 pc.run(60)
-assert val(pc.groups / heat.JOBS[1] / "cgroup.freeze") == "1"
-assert not (pc.groups / heat.JOBS[0] / "cgroup.freeze").exists()
+assert not (pc.groups / heat.JOBS[0]).exists()
+# A program that starts in the pause is paused with the next look.
+# One without programs is not: its next start would hang the user's systemd.
+for unit, programs in (("new.service", 1), ("empty.service", 0)):
+    put(pc.groups / heat.JOBS[1] / unit / "cgroup.freeze", 0)
+    put(pc.groups / heat.JOBS[1] / unit / "cgroup.events", f"populated {programs}")
+pc.calls.clear()
+pc.run(120)
+assert not pc.called("--user"), pc.calls
+assert val(pc.groups / heat.JOBS[1] / "empty.service/cgroup.freeze") == "0"
+for unit in ("a.service", "new.service"):
+    assert val(pc.groups / heat.JOBS[1] / unit / "cgroup.freeze") == "1"
 print("away mode, heat: all checks passed")
 PY

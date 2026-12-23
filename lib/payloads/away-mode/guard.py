@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from heat import CPU_FAN, GPU_FAN, LIMITS_C, STOPPED_RPM, Heat, excess
+from heat import CPU_FAN, GPU_FAN, LIMITS_C, PAUSE, STOPPED_RPM, Heat, excess
 from phone_push import Outbox
 from quiet_hours import (
     AWAY_CONF,
@@ -348,7 +348,10 @@ class Away:
         self.part(self.knobs.step)
         if time.monotonic() >= self.next_minute:
             self.next_minute = time.monotonic() + 60
-            for chore in (self.darken, self.hold_units, self.disks, self.report):
+            chores = [self.disks, self.report]
+            if self.heat.level < PAUSE:  # in a pause the user's systemd may hang
+                chores = [self.darken, self.hold_units, *chores]
+            for chore in chores:
                 self.part(chore)
 
     def leave(self) -> None:
