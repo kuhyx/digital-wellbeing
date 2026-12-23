@@ -45,6 +45,7 @@ fi
 # Inside the window: enter night lockdown (idempotent). Outside it: lift a
 # lockdown that is still in effect (idempotent) — the hour can move later
 # mid-evening when a workout is credited, and the desktop must follow.
+# A PC without night-lockdown-enter.sh runs `systemctl poweroff` instead.
 if [[ $hour -ge $shutdown_hour ]] || [[ $hour -lt $MORNING_END_HOUR ]]; then
   /usr/local/bin/night-lockdown-enter.sh
 elif [[ "$(cat /var/lib/night-lockdown/state)" == LOCKED ]]; then

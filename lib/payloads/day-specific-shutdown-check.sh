@@ -5,6 +5,7 @@
 CONFIG_FILE="/etc/shutdown-schedule.conf"
 OVERRIDES_FILE="/etc/shutdown-schedule-overrides.conf"
 LOCKDOWN_STATE_FILE="/var/lib/night-lockdown/state"
+LOCK_SCRIPT="/usr/local/bin/night-lockdown-enter.sh"
 UNLOCK_SCRIPT="/usr/local/bin/night-lockdown-unlock.sh"
 # Evening-chain deferral (see evening_chain_defers). The pending CLI needs
 # kuhy's user site (earned_time, gatelock), hence HOME=/home/kuhy at the call.
@@ -231,18 +232,29 @@ if [[ $should_shutdown == true ]]; then
     printf '%(%Y-%m-%d %H:%M:%S)T: Executing shutdown - current time %s:%s is within shutdown window for %s\n' -1 "$current_hour" "$current_minute" "$day_name"
     logger -t day-specific-shutdown "Executing scheduled shutdown at $(printf '%(%Y-%m-%d %H:%M:%S)T' -1)"
 
-    # Night lockdown instead of power-off. This machine is a 24/7 home server
-    # (Gitea, the Caddy TLS edge, the personal website, Open WebUI,
-    # Joplin, dufs, ollama, dnsmasq, wg-quick@wg0, nftables, sshd). Powering off
-    # took every server down with it. The lockdown action tears down the user GUI
-    # and masks the TTY login surface so the machine is unusable from the keyboard,
-    # while all servers keep running. See setup_night_lockdown.sh. The morning
+    # Night lockdown instead of power-off, where setup_night_lockdown.sh ran:
+    # the main PC is a 24/7 home server (Gitea, the Caddy TLS edge, the personal
+    # website, Open WebUI, Joplin, dufs, ollama, dnsmasq, wg-quick@wg0, nftables,
+    # sshd), and powering off took every server down with it. The lockdown action
+    # tears down the user GUI and masks the TTY login surface so the machine is
+    # unusable from the keyboard, while all servers keep running. The morning
     # unlock (night-lockdown-unlock.timer) restores the desktop at 05:00, so the
-    # old rtcwake/hibernate wake-for-alarm path is no longer needed — the machine
+    # old rtcwake/hibernate wake-for-alarm path is no longer needed -- the machine
     # simply stays on all night. DRY_RUN passes through so
     # `DRY_RUN=1 day-specific-shutdown-check.sh` exercises the path without locking.
-    logger -t day-specific-shutdown "Entering night lockdown (servers stay up) via /usr/local/bin/night-lockdown-enter.sh"
-    DRY_RUN="${DRY_RUN:-}" /usr/local/bin/night-lockdown-enter.sh
+    #
+    # A PC without the lockdown serves nobody, so it powers off. Calling the
+    # missing script would fail with exit 127 every minute and leave it on all
+    # night.
+    if [[ -x $LOCK_SCRIPT ]]; then
+        logger -t day-specific-shutdown "Entering night lockdown (servers stay up) via $LOCK_SCRIPT"
+        DRY_RUN="${DRY_RUN:-}" "$LOCK_SCRIPT"
+    elif [[ -n "${DRY_RUN:-}" ]]; then
+        printf 'DRY_RUN: no night lockdown on this PC (%s) - would power off\n' "$LOCK_SCRIPT"
+    else
+        logger -t day-specific-shutdown "No night lockdown on this PC ($LOCK_SCRIPT) - powering off"
+        systemctl poweroff
+    fi
 else
     lift_if_locked
     if [[ -n "${DRY_RUN:-}" ]]; then
