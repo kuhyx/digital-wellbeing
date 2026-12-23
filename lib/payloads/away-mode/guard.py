@@ -279,8 +279,11 @@ class Away:
 
     def hold_units(self) -> None:
         """Stop what nobody needs now, noting it first."""
+        # The programs of a desktop that runs, parked too, need their services:
+        # without the sound, what plays in them breaks and never goes on.
+        runs = self.sh("systemctl", "is-active", "--quiet", DESKTOP)[0] == 0
         for scope, units in HOLD.items():
-            if self.keep_desktop and scope == "user":
+            if runs and scope == "user":
                 units = [unit for unit in units if unit.endswith(".timer")]
             # One word for each unit, in the same order.
             states = self.sh(*CTL[scope], "is-active", *units)[1].split()

@@ -176,6 +176,16 @@ assert pc.called(guard.ENTER) == 2 and pc.away.summary().startswith("Desktop off
 pc.parked = False
 pc.up.clear()
 
+# Its programs keep their sound; it goes when the desktop is really gone.
+pc.parked = True
+pc.up |= {"lightdm.service", "pipewire.socket", "wake-alarm-trigger.timer"}
+pc.run(66)
+assert pc.up == {"lightdm.service", "pipewire.socket"}, pc.up
+pc.parked = False
+pc.up.discard("lightdm.service")
+pc.run(66)
+assert pc.up == set(), pc.up
+
 # A crash: the next process keeps full speed, and the first values.
 again = pc.away = pc.start()
 pc.run(180)

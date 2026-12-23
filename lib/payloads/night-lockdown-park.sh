@@ -78,6 +78,17 @@ start_units() {
 	done
 }
 
+# Films and music pause, or they would play on unseen all night. They stay
+# paused after the unlock too: no sudden sound at 05:00.
+pause_players() {
+	local name
+	as_user busctl --user --acquired --no-legend list 2>/dev/null |
+		awk '/^org\.mpris\.MediaPlayer2\./ { print $1 }' | while read -r name; do
+		as_user busctl --user --timeout=3 call "$name" /org/mpris/MediaPlayer2 \
+			org.mpris.MediaPlayer2.Player Pause </dev/null >/dev/null 2>&1
+	done
+}
+
 # Only no answer at all (timeout: 124, 137) is a hang; a missing xrandr is not.
 answers() {
 	local code=0
@@ -115,6 +126,7 @@ park)
 	printf '%s\n' "$vt $(proc_id "$pid")" ${units:+"$units"} >"$PARK_FILE"
 	if switch_to "$PARK_VT" && vt_switching off && [[ "$(active_vt)" == "$PARK_VT" ]]; then
 		stop_units
+		pause_players
 		logg "desktop parked: it runs on behind the locked console"
 		exit 0
 	fi
