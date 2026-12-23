@@ -105,6 +105,10 @@ sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?licdn\.com)/#\1/' "$TMP"
 # like Messenger, to reach people (kuhy, 2026-11-23). Anchored on both ends so
 # lookalike scam domains (downloads-whatsapp.com) stay blocked.
 sed -i -E 's/^(0\.0\.0\.0[[:space:]]+([a-zA-Z0-9_-]+\.)*whatsapp\.(com|net))$/#\1/' "$TMP"
+# e-hentai.org and its image host ehgt.org: unblocked so kartka on the phone,
+# which resolves through this PC, can load its 9 library entries from there
+# (kuhy, 2026-12-23). exhentai.org stays blocked.
+sed -i -E 's/^(0\.0\.0\.0[[:space:]]+([a-zA-Z0-9_-]+\.)*(e-hentai|ehgt)\.org)$/#\1/' "$TMP"
 
 
 # Append the custom entries from their data file, the same file install.sh

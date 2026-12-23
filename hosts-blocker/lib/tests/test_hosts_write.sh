@@ -28,11 +28,15 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 readonly BLOCKED=(loverslab.com www.loverslab.com cdn.loverslab.com static.loverslab.com delio.com.pl www.delio.com.pl
 	# Lookalikes of the whatsapp unblock: scam domains that must stay blocked.
-	www.downloads-whatsapp.com whatsappsupport.net whatsapp.com.evil.example)
+	www.downloads-whatsapp.com whatsappsupport.net whatsapp.com.evil.example
+	# The e-hentai unblock is for that site only.
+	exhentai.org xe-hentai.org)
 readonly V6_BLOCKED=(loverslab.com www.loverslab.com cdn.loverslab.com static.loverslab.com delio.com.pl)
 readonly STILL_UNBLOCKED=(facebook.com www.facebook.com linkedin.com
 	# kuhy unblocked WhatsApp permanently (2026-11-23), like Messenger, to reach people.
-	whatsapp.com web.whatsapp.com dyn.web.whatsapp.com whatsapp.net mmg.whatsapp.net)
+	whatsapp.com web.whatsapp.com dyn.web.whatsapp.com whatsapp.net mmg.whatsapp.net
+	# kuhy unblocked e-hentai (2026-12-23) for the covers in kartka.
+	e-hentai.org www.e-hentai.org ehgt.org www.ehgt.org)
 
 printf '#!/usr/bin/env bash\nexit 22\n' >"${FAKE_BIN}/curl"
 chmod +x "${FAKE_BIN}/curl"
@@ -76,8 +80,8 @@ _t_eq "" "$hits" "UNBLOCK_VERIFY_DOMAINS"
 # The facebook unblock is still expected, so the list itself must survive.
 _t_has "${UNBLOCK_VERIFY_DOMAINS[*]}" "facebook.com" "UNBLOCK_VERIFY_DOMAINS keeps facebook.com"
 
-echo "whatsapp is on every unblock path"
-for d in whatsapp.com whatsapp.net; do
+echo "whatsapp and e-hentai are on every unblock path"
+for d in whatsapp.com whatsapp.net e-hentai.org ehgt.org; do
 	_t_has "${UNBLOCK_VERIFY_DOMAINS[*]}" "$d" "UNBLOCK_VERIFY_DOMAINS has $d"
 	_t_has "$(extract_unblock_entries_from_script "${REPO_ROOT}/install.sh")" "$d" "install.sh PROTECTED_UNBLOCK_LIST has $d"
 done

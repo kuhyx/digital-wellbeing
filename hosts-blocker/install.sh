@@ -105,6 +105,8 @@ fi
 # licdn.com
 # whatsapp.com
 # whatsapp.net
+# e-hentai.org
+# ehgt.org
 # PROTECTED_UNBLOCK_LIST_END
 
 # Run the unblock protection check
