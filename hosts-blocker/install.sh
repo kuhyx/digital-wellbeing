@@ -105,6 +105,8 @@ fi
 # private-site.com
 # private-site.com
 # private-site.net
+# private-site.org
+# private-site.org
 # PROTECTED_UNBLOCK_LIST_END
 
 # Run the unblock protection check

@@ -105,6 +105,10 @@ sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?private-site\.com)/#\1/' 
 # like Messenger, to reach people (kuhy, 2026-11-23). Anchored on both ends so
 # lookalike scam domains (downloads-private-site.com) stay blocked.
 sed -i -E 's/^(0\.0\.0\.0[[:space:]]+([a-zA-Z0-9_-]+\.)*private-site\.(com|net))$/#\1/' "$TMP"
+# private-site.org and its image host private-site.org: unblocked so kartka on the phone,
+# which resolves through this PC, can load its 9 library entries from there
+# (kuhy, 2026-12-23). private-site.org stays blocked.
+sed -i -E 's/^(0\.0\.0\.0[[:space:]]+([a-zA-Z0-9_-]+\.)*(private-site|private-site)\.org)$/#\1/' "$TMP"
 
 
 # Append the custom entries from their data file, the same file install.sh
