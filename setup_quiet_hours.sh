@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs quiet hours: 22:30-06:00 the fans stay at sleep-noise level and the
-# CPU clock gives way instead. What it does and why: lib/payloads/quiet-hours.py.
+# PC slows down instead. What it does and why: lib/payloads/quiet-hours.py.
 #
 # Usage:
 #   sudo ./setup_quiet_hours.sh setup   # install or refresh (idempotent)
@@ -12,6 +12,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
 readonly PROGRAM="/usr/local/bin/quiet-hours.py"
+readonly GPU_FAN="/usr/local/lib/gpu-fan"
 readonly UNIT="/etc/systemd/system/quiet-hours.service"
 readonly MODULES="/etc/modules-load.d/quiet-hours.conf"
 readonly BANNER="# Managed by setup_quiet_hours.sh -- do not edit by hand."
@@ -24,6 +25,12 @@ setup() {
 	# The board's fan chip (NCT6799); without the driver the BIOS curve rules.
 	printf '%s\nnct6775\n' "$BANNER" >"$MODULES"
 	modprobe nct6775
+	# The graphics card's fan driver is built on this PC, at the service's start.
+	pacman -T pahole linux-headers >/dev/null || pacman -S --needed --noconfirm pahole linux-headers
+	systemctl stop quiet-hours.service 2>/dev/null || true
+	if [[ -d /sys/module/gpu_fan ]]; then rmmod gpu_fan; fi
+	install -Dm 755 -t "$GPU_FAN" "$SCRIPT_DIR/lib/payloads/gpu-fan/load.sh"
+	install -m 644 -t "$GPU_FAN" "$SCRIPT_DIR"/lib/payloads/gpu-fan/{gpu-fan.c,Makefile}
 	install -m 755 "$SCRIPT_DIR/lib/payloads/quiet-hours.py" "$PROGRAM"
 	cat >"$UNIT" <<EOF
 $BANNER
@@ -33,6 +40,8 @@ After=systemd-modules-load.service
 StartLimitIntervalSec=0
 
 [Service]
+# "-": without it the card's fans stay automatic, and the rest still works.
+ExecStartPre=-$GPU_FAN/load.sh
 ExecStart=$PROGRAM run
 # However it ends, the fans go back to the BIOS curve.
 ExecStopPost=$PROGRAM release
@@ -47,7 +56,7 @@ WantedBy=multi-user.target
 EOF
 	systemctl daemon-reload
 	systemctl enable --quiet quiet-hours.service
-	systemctl restart quiet-hours.service
+	systemctl start quiet-hours.service
 	sleep 8
 	systemctl is-active --quiet quiet-hours.service || {
 		journalctl -u quiet-hours.service -n 20 --no-pager >&2

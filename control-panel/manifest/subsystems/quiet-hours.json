@@ -4,7 +4,7 @@
   "category": "maintenance",
   "units": [
     { "name": "quiet-hours.service", "scope": "system", "kind": "service",
-      "why_it_matters": "holds the fans at sleep-noise level 22:30-06:00; if it is down, the BIOS curve runs the fan at up to 1800 rpm beside the bed" }
+      "why_it_matters": "holds every fan at sleep-noise level and slows the PC so it stays cool 22:30-06:00; if it is down, the CPU and graphics card fans run at up to 2000 rpm beside the bed" }
   ],
   "logs": [ { "id": "quiet-hours", "kind": "journal", "unit": "quiet-hours.service", "scope": "system" } ]
 }

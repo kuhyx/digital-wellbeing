@@ -7,7 +7,10 @@ sessions work. So the fan speed is the fixed limit and the CPU clock gives way:
 * every fan header is held at one constant duty, at most ``MAX_RPM`` on the
   header that reports a speed. Constant on purpose: a steady sound disturbs
   sleep less than one that rises and falls with the load.
-* heat is held by lowering the CPU's top clock, never by more fan.
+* heat is held by slowing the parts down, never by more fan: the CPU by its top
+  clock, the graphics card by its power limit, the SSD by its temperature limit.
+* the graphics card's fans (module gpu-fan) also turn at one constant speed.
+  Left alone they start and stop all the time, up to 2000 rpm.
 * 05:00-06:00 the desktop is back (night lockdown lifts at 05:00) but kuhy
   still sleeps, so each speaker is muted once, when it appears. The wake alarm
   unmutes only as it starts, so while it rings nothing is muted any more.
@@ -15,7 +18,7 @@ sessions work. So the fan speed is the fixed limit and the CPU clock gives way:
 ``MAX_RPM`` is a calculation, not a measurement. WHO asks for 30 dB(A) or less
 in a bedroom at night. Pessimistic start: 40 dB(A) at 1 m for one fan at 1800
 rpm, 55*log10(rpm ratio), four such fans (+6 dB), 1.5 m instead of 1 m (-2 dB).
-That gives about 25 dB(A) at 800 rpm.
+That gives about 25 dB(A) at 800 rpm (the CPU's fan and the graphics card's).
 
 The service always runs and reads the clock itself, so a reboot at 03:00 comes
 back quiet. Leaving the window, a stop or a crash hands the fans back to the
@@ -24,8 +27,10 @@ BIOS curve (``release``, also run by the unit's ExecStopPost).
 
 from __future__ import annotations
 
+import fcntl
 import json
 import pwd
+import struct
 import subprocess
 import sys
 import time
@@ -35,9 +40,16 @@ from pathlib import Path
 START, END, DESKTOP_BACK = 22 * 60 + 30, 6 * 60, 5 * 60
 MAX_RPM = 800
 START_DUTY, MIN_DUTY, DUTY_STEP = 84, 40, 4
-TARGET_C, COOL_C = 78.0, 72.0
-# The SSD reached 91 C at full fan speed before this existed; critical is 94.
-NVME_HOT_C = 91.0
+TARGET_C, COOL_C = 60.0, 55.0
+# RTX 3090: 841 rpm. The lowest steady duty is 120; at 116 the fans hunt
+# between a stop and 1500 rpm. At full load that speed keeps 100 W (the lowest
+# limit it takes; normal is 350) at 62 C. Without the limit it passes 86 C.
+GPU_DUTY, GPU_POWER_UW, GPU_GIVE_UP_C = 124, 100_000_000, 80.0
+# The SSD slows itself down a little from the first and a lot from the second:
+# it reached 91 C at full fan speed; its critical limit is 94. Day and night,
+# and not taken back by ``release``; the SSD forgets them at power-off.
+SSD_LIMITS_C = 65, 70
+NVME_HOT_C = 75.0
 # Past this the cooling has failed: the CPU limits itself at 89.
 GIVE_UP_C = 95.0
 MIN_KHZ, NIGHT_KHZ, STEP_KHZ = 1_500_000, 4_200_000, 150_000
@@ -70,6 +82,20 @@ def next_khz(khz: int, cpu_c: float, nvme_c: float) -> int:
 def next_duty(duty: int, rpm: int) -> int:
     """Lower the duty while the fan is above the limit; never raise it."""
     return max(MIN_DUTY, duty - DUTY_STEP) if rpm > MAX_RPM else duty
+
+
+def ssd_limits(first_c: int, second_c: int, device: str = "/dev/nvme0") -> None:
+    """Set the SSD's own temperature limits (NVMe feature 0x10)."""
+    kelvin = (first_c + 273) << 16 | (second_c + 273)
+    # struct nvme_admin_cmd: Set Features, no data.
+    cmd = bytearray(struct.pack("<B39x8I", 0x09, 0x10, kelvin, 0, 0, 0, 0, 0, 0))
+    try:
+        with Path(device).open("rb") as ssd:
+            status = fcntl.ioctl(ssd, 0xC0484E41, cmd)
+    except OSError as err:
+        status = err
+    if status:
+        log(f"SSD took no temperature limits: {status}")
 
 
 def log(text: str) -> None:
@@ -126,11 +152,39 @@ class QuietHours:
             data = json.loads(self.state.read_text())
             self.saved, self.muted = data["saved"], data["muted"] or []
 
+    def gpu(self) -> Path | None:
+        """The graphics card's hwmon folder; None when it does not answer."""
+        try:
+            card = self.hwmon("gpufan")
+            (card / "pwm1_enable").read_text()
+        except OSError:
+            return None
+        return card
+
+    def hold_gpu(self) -> None:
+        """Keep the card's fans constant and its power limit low."""
+        card = self.gpu()
+        # Written only when lost (suspend): each write makes the fans hunt.
+        if not card or (card / "pwm1_enable").read_text().strip() == "1":
+            return
+        try:
+            (card / "power1_max").write_text(str(GPU_POWER_UW))
+            for fan in ("pwm1", "pwm2"):
+                (card / fan).write_text(str(GPU_DUTY))
+        except OSError as err:  # the other fans must stay quiet
+            log(f"graphics card's fans not held: {err}")
+
     def enter(self) -> None:
         """Take the fans and the clock, noting what they were."""
         self._load()
         touched = [Path(f"{h}_enable") for h in self.headers()]
         touched += self.policies("scaling_min_freq") + self.policies("scaling_max_freq")
+        card = self.gpu()
+        if card:
+            touched.append(card / "power1_max")
+            self.saved[str(card / "pwm1_enable")] = "2"  # automatic
+        else:
+            log("no gpu-fan module: the graphics card's fans stay automatic")
         for path in touched:
             self.saved.setdefault(str(path), path.read_text().strip())
         self._save()
@@ -148,12 +202,16 @@ class QuietHours:
             header.write_text(str(self.duty))
         for path in self.policies("scaling_max_freq"):
             path.write_text(str(self.khz))
+        self.hold_gpu()
 
     def step(self) -> None:
         """One control tick."""
         cpu, nvme, rpm = self.temp("k10temp"), self.temp("nvme"), self.rpm()
         if cpu >= GIVE_UP_C:
             msg = f"CPU at {cpu:.0f} C with the clock cap on: cooling has failed"
+            raise RuntimeError(msg)
+        if self.gpu() and self.temp("gpufan") >= GPU_GIVE_UP_C:
+            msg = f"graphics card over {GPU_GIVE_UP_C:.0f} C at its constant fan speed"
             raise RuntimeError(msg)
         self.over = self.over + 1 if rpm > MAX_RPM else 0
         duty = self.duty
@@ -168,7 +226,17 @@ class QuietHours:
         """One line of readings."""
         cpu, nvme = self.temp("k10temp"), self.temp("nvme")
         top = int(self.policies("scaling_max_freq")[0].read_text()) / 1e6
-        return f"{self.rpm()} rpm, CPU {cpu:.0f} C, SSD {nvme:.0f} C, top {top:.2f} GHz"
+        text = f"{self.rpm()} rpm, CPU {cpu:.0f} C, SSD {nvme:.0f} C, top {top:.2f} GHz"
+        card = self.gpu()
+        if card:
+            fans = " and ".join(
+                (card / f"fan{i}_input").read_text().strip() for i in (1, 2)
+            )
+            memory = int((card / "temp3_input").read_text()) / 1000
+            text += (
+                f"; GPU {self.temp('gpufan'):.0f} C, memory {memory:.0f} C, {fans} rpm"
+            )
+        return text
 
     def pactl(self, *args: str) -> str | None:
         """Run ``pactl`` in kuhy's session; None when it did not work."""
@@ -237,6 +305,9 @@ class QuietHours:
             for header in self.headers():
                 if Path(f"{header}_enable").read_text().strip() == "1":
                     Path(f"{header}_enable").write_text(AUTO)
+            card = self.gpu()
+            if card:
+                (card / "pwm1_enable").write_text("2")
         self.saved = {}
         self.unmute()
         # Kept while a speaker is away: the day loop tries again until it is back.
@@ -253,10 +324,13 @@ def main(argv: list[str]) -> int:
     if argv[1:] == ["release"]:
         quiet.release()
         return 0
-    active, last_log = False, 0.0
+    active, last_log, last_ssd = False, 0.0, -600.0
     while True:
         now = time.localtime()
         minute = now.tm_hour * 60 + now.tm_min
+        if time.monotonic() - last_ssd >= 600:  # again: suspend resets them
+            ssd_limits(*SSD_LIMITS_C)
+            last_ssd = time.monotonic()
         if in_window(minute):
             if not active:
                 quiet.enter()
