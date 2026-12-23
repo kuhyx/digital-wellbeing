@@ -27,7 +27,7 @@ ACTIVE_VT_FILE="${ACTIVE_VT_FILE:-/sys/class/tty/tty0/active}"
 
 logg() { logger -t night-lockdown "$*"; printf 'night-lockdown: %s\n' "$*"; }
 active_vt() { local t && read -r t <"$ACTIVE_VT_FILE" && echo "${t#tty}"; }
-as_user() { timeout 20 sudo -u "$LOCK_USER" env "XDG_RUNTIME_DIR=/run/user/$LOCK_UID" DISPLAY=:0 "$@"; }
+as_user() { timeout --kill-after=3 20 sudo -u "$LOCK_USER" env "XDG_RUNTIME_DIR=/run/user/$LOCK_UID" DISPLAY=:0 "$@"; }
 
 # VT_LOCKSWITCH 0x560B / VT_UNLOCKSWITCH 0x560C (linux/vt.h), root only.
 vt_switching() {
@@ -78,6 +78,13 @@ start_units() {
 	done
 }
 
+# Only no answer at all (timeout: 124, 137) is a hang; a missing xrandr is not.
+answers() {
+	local code=0
+	as_user xrandr --current >/dev/null 2>&1 || code=$?
+	[[ $code -ne 124 && $code -ne 137 ]]
+}
+
 alive() {
 	local _vt id
 	{ read -r _vt id <"$PARK_FILE"; } 2>/dev/null || return 1
@@ -105,7 +112,7 @@ unpark)
 	vt_switching on || logg "WARN: could not allow console switches again"
 	[[ -e $PARK_FILE ]] || exit 1
 	read -r vt _ <"$PARK_FILE"
-	if alive && as_user xset q >/dev/null && switch_to "$vt"; then
+	if alive && answers && switch_to "$vt"; then
 		start_units
 		rm -f "$PARK_FILE"
 		logg "the parked desktop is back"

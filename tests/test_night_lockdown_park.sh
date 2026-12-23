@@ -70,7 +70,7 @@ case "$tool $*" in
 "systemctl stop lightdm.service") rm -f "${FAKE:?}/dm" "${FAKE:?}/i3" ;;
 "systemctl start lightdm.service") touch "$FAKE/dm" ;;
 "sudo "*"is-active --quiet other.service") exit 3 ;;
-"sudo "*"xset q") [[ ! -e $FAKE/x_hangs ]] ;;
+"sudo "*"xrandr --current") [[ ! -e $FAKE/x_hangs ]] || exit 124 ;;
 esac
 STUB
 chmod +x "$TMP_DIR/bin/stub"
