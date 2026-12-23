@@ -164,4 +164,38 @@ grep -q 'cosmetics done' <<<"$out" ||
 	fail "cosmetics must reach its final log line: $out"
 ok "cosmetics ran to completion"
 
+printf '\na hung session-resume does not delay the desktop stop either\n'
+# It saves the windows before the stop; sudo stands in for it here and hangs.
+echo UNLOCKED >"$STATE_DIR/state"
+: >"$CALLS"
+cat >>"$TMP_DIR/night-lockdown.conf" <<CONF
+LOCK_USER="someone"
+LOCK_UID="4242"
+SESSION_RESUME="/bin/true"
+CONF
+cat >"$TMP_DIR/bin/sudo" <<STUB
+#!/bin/bash
+printf 'sudo %s\n' "\$*" >>"\$CALLS_FILE"
+[[ "\$*" == *" close" || "\$*" == *" background" ]] && exec sleep $HANG_SLEEP
+exit 0
+STUB
+start=$SECONDS
+SESSION_CLOSE_TIMEOUT=1 SESSION_BACKGROUND_TIMEOUT=1 COSMETICS_TIMEOUT=2 TOOL_TIMEOUT=1 \
+	bash "$ENTER" >"$OUT" 2>&1 || true
+elapsed=$((SECONDS - start))
+[[ $elapsed -le 15 ]] || fail "enter took ${elapsed}s with a hung session-resume"
+line_of() { grep -n "^$1" "$CALLS" | head -1 | cut -d: -f1; }
+as_user='sudo -u someone env XDG_RUNTIME_DIR=/run/user/4242 /bin/true'
+mask="$(line_of 'systemctl mask lightdm.service')"
+close="$(line_of "$as_user close")"
+stop="$(line_of 'systemctl stop lightdm.service')"
+background="$(line_of "$as_user background")"
+[[ -n "$mask" && -n "$close" && -n "$stop" && -n "$background" ]] ||
+	fail "a call is missing: mask=$mask close=$close stop=$stop background=$background"
+[[ $mask -lt $close && $close -lt $stop && $stop -lt $background ]] ||
+	fail "wrong order: mask=$mask close=$close stop=$stop background=$background"
+ok "mask, save the windows, stop the desktop, move Claude: in that order, in ${elapsed}s"
+grep -q 'night lockdown active' "$OUT" || fail "enter must still reach its final log line"
+ok "enter still ran to completion"
+
 printf '\ntest_night_lockdown_hang: %d passed, 0 failed\n' "$passed"

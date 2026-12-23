@@ -29,6 +29,13 @@ CONSOLE_BLANK_MODE="${CONSOLE_BLANK_MODE:-1}"
 # Upper bound for the whole cosmetic phase. Generous: openrgb detection alone
 # takes ~2s, nvidia-smi a few more. It only matters when something wedges.
 COSMETICS_TIMEOUT="${COSMETICS_TIMEOUT:-120}"
+# session-resume (system-maintenance) saves the open windows and reopens them at
+# the next login. Absent, or no LOCK_USER in the conf: skipped.
+LOCK_USER="${LOCK_USER:-}"
+LOCK_UID="${LOCK_UID:-}"
+SESSION_RESUME="${SESSION_RESUME:-/usr/local/bin/session-resume}"
+SESSION_CLOSE_TIMEOUT="${SESSION_CLOSE_TIMEOUT:-15}"
+SESSION_BACKGROUND_TIMEOUT="${SESSION_BACKGROUND_TIMEOUT:-45}"
 # Display-manager unit to mask + stop. Mask the CONCRETE unit name
 # (lightdm.service), never the display-manager.service alias: that alias is a
 # symlink in /etc/systemd/system, so `systemctl mask display-manager.service`
@@ -57,6 +64,16 @@ run() {
 	if ! "$@"; then
 		logg "WARN: command failed (continuing): $*"
 	fi
+}
+
+# session_resume SECONDS SUBCOMMAND — as the desktop's user, and always bounded:
+# it can hang (i3, a browser) and must never cost the curfew.
+session_resume() {
+	local budget="$1"
+	shift
+	[[ -n "$LOCK_USER" && -n "$LOCK_UID" && -x "$SESSION_RESUME" ]] || return 0
+	run timeout --kill-after=2 "$budget" sudo -u "$LOCK_USER" \
+		env "XDG_RUNTIME_DIR=/run/user/$LOCK_UID" "$SESSION_RESUME" "$@"
 }
 
 # Silence everything that prints to the text console. Once lightdm stops, the VT
@@ -196,6 +213,10 @@ run systemctl stop 'getty@*.service'
 #    race a restart into the gap. night-lockdown-unlock.sh unmasks it.
 run systemctl mask "$DISPLAY_MANAGER_UNIT"
 
+# 5b. The desktop may be in use: save its windows for the next login and end
+#     the browsers cleanly (kuhy, 2026-12-23). The masks are already in place.
+session_resume "$SESSION_CLOSE_TIMEOUT" close
+
 # 6. Stop the GUI while continuously re-blanking the console in the
 #    background. Activating a VT (which happens somewhere mid-way through the
 #    GUI stop, not only once "systemctl stop" fully returns) makes fbcon
@@ -223,6 +244,9 @@ fi
 blank_console
 
 logg "enforcement in effect — GUI down, login surface masked, console dark"
+
+# 7b. A Claude session that was at work in a terminal goes on without a window.
+session_resume "$SESSION_BACKGROUND_TIMEOUT" background
 
 # 8. Cosmetics LAST, as one bounded child: RGB off, CPU/GPU power caps, audio
 #    mute, tray apps, optional GPU unbind. `timeout` is the whole point — a
