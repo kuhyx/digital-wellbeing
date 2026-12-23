@@ -8,7 +8,10 @@ LOCKDOWN_STATE_FILE="/var/lib/night-lockdown/state"
 LOCK_SCRIPT="/usr/local/bin/night-lockdown-enter.sh"
 UNLOCK_SCRIPT="/usr/local/bin/night-lockdown-unlock.sh"
 # Evening-chain deferral (see evening_chain_defers). The pending CLI needs
-# kuhy's user site (earned_time, gatelock), hence HOME=/home/kuhy at the call.
+# the owner's user site (earned_time, gatelock), hence his HOME at the call. The
+# owner is uid 1000 by number: he is "kuhy" on one PC and "kuchy" on another,
+# and a second account (player2) must never be asked.
+CHAIN_UID=1000
 CHAIN_STATE_DIR="/var/lib/night-lockdown"
 PENDING_CMD=(/usr/bin/python3 -m gatelock.evening_chain pending)
 PENDING_TIMEOUT=20
@@ -82,7 +85,7 @@ check_active_override() {
 # first "nothing pending" sighting after the chain ran (grace, see case 1 below).
 # Stamps of other days are pruned.
 evening_chain_defers() {
-    local today stamp f out rc rungs
+    local today stamp f out rc rungs owner home
     printf -v today '%(%Y-%m-%d)T' -1
     for f in "$CHAIN_STATE_DIR"/chain_*; do
         [[ -e $f && $f != *"_$today" ]] && rm -f "$f"
@@ -90,7 +93,13 @@ evening_chain_defers() {
     [[ -e "$CHAIN_STATE_DIR/chain_ended_$today" ]] && return 1
     stamp="$CHAIN_STATE_DIR/chain_started_$today"
 
-    out=$(HOME=/home/kuhy timeout "$PENDING_TIMEOUT" "${PENDING_CMD[@]}" 2>&1)
+    IFS=: read -r owner _ _ _ _ home _ < <(getent passwd "$CHAIN_UID")
+    if [[ -z $owner || -z $home ]]; then
+        logger -t day-specific-shutdown "ERROR: no user with uid $CHAIN_UID for the evening chain - entering lockdown"
+        return 1
+    fi
+
+    out=$(HOME="$home" timeout "$PENDING_TIMEOUT" "${PENDING_CMD[@]}" 2>&1)
     rc=$?
     case $rc in
     0) ;;
@@ -119,14 +128,14 @@ evening_chain_defers() {
     esac
     rungs=${out//$'\n'/ }
 
-    if systemctl --user -M kuhy@ is-active --quiet "$CHAIN_UNIT"; then
+    if systemctl --user -M "$owner@" is-active --quiet "$CHAIN_UNIT"; then
         : >"$stamp"
-    elif [[ -e $stamp ]] && [[ "$(systemctl --user -M kuhy@ show -p ExecMainStatus --value "$CHAIN_UNIT" 2>/dev/null)" == "$CHAIN_EXIT_NO_X" ]]; then
+    elif [[ -e $stamp ]] && [[ "$(systemctl --user -M "$owner@" show -p ExecMainStatus --value "$CHAIN_UNIT" 2>/dev/null)" == "$CHAIN_EXIT_NO_X" ]]; then
         # The chain never showed a gate: no X server answered (a boot whose
         # login finished after book-guard's wait, 2026-11-18). That is not kuhy
         # ending the evening, so retry each tick; the pending CLI stops
         # answering 0 at 23:00, which bounds the retries.
-        if ! timeout "$PENDING_TIMEOUT" systemctl --user -M kuhy@ start "$CHAIN_UNIT"; then
+        if ! timeout "$PENDING_TIMEOUT" systemctl --user -M "$owner@" start "$CHAIN_UNIT"; then
             logger -t day-specific-shutdown "ERROR: evening chain unit $CHAIN_UNIT failed to restart after no X server - entering lockdown"
             return 1
         fi
@@ -136,12 +145,12 @@ evening_chain_defers() {
         logger -t day-specific-shutdown "Evening chain ended (unit inactive after it was started) - entering lockdown"
         return 1
     else
-        if ! timeout "$PENDING_TIMEOUT" systemctl --user -M kuhy@ start "$CHAIN_UNIT"; then
+        if ! timeout "$PENDING_TIMEOUT" systemctl --user -M "$owner@" start "$CHAIN_UNIT"; then
             logger -t day-specific-shutdown "ERROR: evening chain unit $CHAIN_UNIT failed to start - entering lockdown"
             return 1
         fi
         : >"$stamp"
-        if ! systemctl --user -M kuhy@ is-active --quiet "$CHAIN_UNIT"; then
+        if ! systemctl --user -M "$owner@" is-active --quiet "$CHAIN_UNIT"; then
             : >"$CHAIN_STATE_DIR/chain_ended_$today"
             logger -t day-specific-shutdown "ERROR: evening chain unit $CHAIN_UNIT inactive right after start - entering lockdown"
             return 1

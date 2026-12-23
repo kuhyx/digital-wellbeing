@@ -59,7 +59,7 @@ grep -q 'FAKE_MIN' "$CHECK" || fail "clock seam did not apply"
 printf '#!/bin/bash\necho enter >>"%s"\n' "$CALLS" >"$TMP_DIR/enter.sh"
 printf '#!/bin/bash\necho unlock >>"%s"\n' "$CALLS" >"$TMP_DIR/unlock.sh"
 # Pending CLI stub: behaviour comes from files in $TMP_DIR, so each case only
-# writes the files it needs. HOME is recorded to prove the kuhy-compatible env.
+# writes the files it needs. HOME is recorded to prove it is the owner's.
 cat >"$TMP_DIR/pending.sh" <<STUB
 #!/bin/bash
 echo "pending home=\$HOME" >>"$CALLS"
@@ -84,6 +84,12 @@ case "\$*" in
 esac
 STUB
 printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"%s"\n' "$LOG" >"$TMP_DIR/bin/logger"
+# The owner's name comes from the user list, by number: "kuchy" as on the EliteBook.
+cat >"$TMP_DIR/bin/getent" <<STUB
+#!/bin/bash
+[[ -f "$TMP_DIR/no_owner" ]] && exit 2
+[[ "\$*" == "passwd 1000" ]] && echo "kuchy:x:1000:1000:K:/home/kuchy:/bin/zsh"
+STUB
 chmod +x "$TMP_DIR"/*.sh "$TMP_DIR"/bin/*
 export PATH="$TMP_DIR/bin:$PATH"
 
@@ -115,12 +121,25 @@ reset_case
 printf 'reading tutor\n' >"$TMP_DIR/pending_out"
 run_case $EVENING 0
 entered && fail "pending + unit started must defer, got: $(calls)"
-called 'pending home=/home/kuhy' || fail "pending CLI not run with HOME=/home/kuhy: $(calls)"
-called 'systemctl --user -M kuhy@ start evening-gates.service' || fail "unit not started: $(calls)"
+called 'pending home=/home/kuchy' || fail "pending CLI not run with HOME=/home/kuchy: $(calls)"
+called 'systemctl --user -M kuchy@ start evening-gates.service' || fail "unit not started: $(calls)"
 logged 'deferred: evening chain pending: reading tutor' || fail "no deferred log: $(cat "$LOG")"
 [[ -e "$STAMPS/chain_started_$TODAY" ]] || fail "no chain_started stamp"
 ok "pending rungs + unit started: deferred, no lockdown, started stamp written"
 
+# No user 1000: nobody to ask, so the evening ends (fail closed), and it says so.
+reset_case
+: >"$TMP_DIR/no_owner"
+run_case $EVENING 0
+rm -f "$TMP_DIR/no_owner"
+entered || fail "no owner must enter lockdown, got: $(calls)"
+called pending && fail "pending CLI run with no owner"
+logged 'no user with uid 1000' || fail "no owner: not logged: $(cat "$LOG")"
+ok "no user with uid 1000: lockdown, logged"
+
+reset_case
+printf 'reading tutor\n' >"$TMP_DIR/pending_out"
+run_case $EVENING 0
 # Unit already running: no second start, still deferred.
 run_case $EVENING 0
 entered && fail "active unit must keep deferring"
@@ -136,7 +155,7 @@ printf '3\n' >"$TMP_DIR/main_status"
 run_case $EVENING 0
 entered && fail "chain that exited 3 (no X) must defer, got: $(calls)"
 [[ -e "$STAMPS/chain_ended_$TODAY" ]] && fail "no-X exit must not write chain_ended"
-called 'systemctl --user -M kuhy@ start evening-gates.service' || fail "no-X chain not restarted: $(calls)"
+called 'systemctl --user -M kuchy@ start evening-gates.service' || fail "no-X chain not restarted: $(calls)"
 logged 'no X server' || fail "no-X restart not logged: $(cat "$LOG")"
 ok "chain exited 3 (no X): restarted, deferred, no chain_ended"
 
