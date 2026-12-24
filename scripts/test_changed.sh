@@ -2,7 +2,7 @@
 
 # ============================================================================
 # Run only the suites related to files changed vs HEAD (staged, unstaged and
-# untracked). A changed file maps to every tests/test_*.sh that mentions its
+# untracked; TEST_CHANGED_BASE names another commit to compare with). A changed file maps to every tests/test_*.sh that mentions its
 # basename; a changed test runs itself; a changed lib/ file runs the
 # lib/**/tests/run_all.sh beside it. Quiet: failures plus a one-line summary.
 # Falls back to tests/run_all.sh when nothing maps. Never touches vendor/.
@@ -14,7 +14,7 @@ cd "$(git rev-parse --show-toplevel)"
 changed=()
 while IFS= read -r f; do
     [[ -n "$f" && -e "$f" && "$f" != vendor/* ]] && changed+=("$f")
-done < <({ git diff --name-only HEAD 2>/dev/null || true; git ls-files --others --exclude-standard; } | sort -u)
+done < <({ git diff --name-only "${TEST_CHANGED_BASE:-HEAD}" 2>/dev/null || true; git ls-files --others --exclude-standard; } | sort -u)
 
 if [[ ${#changed[@]} -eq 0 ]]; then echo "no changes vs HEAD: nothing to test"; exit 0; fi
 
