@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Final
 
 import earned_time
 
-from daily_limits import _compat, _paths
+from daily_limits import _compat, _paths, _shared
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -63,8 +63,22 @@ def answer(item: Earner, day: date, moment: datetime) -> Answer:
 
 
 def answers_for(day: date, moment: datetime) -> dict[str, Answer]:
-    """Every registered earner's answer for ``day``; ``None`` means unknown."""
-    return {item.name: answer(item, day, moment) for item in _compat.earners(day)}
+    """Every registered earner's answer for ``day``; ``None`` means unknown.
+
+    The better of this PC's ledger and what another PC counted (``_shared``).
+    """
+    shared = _shared.units(day)
+    return {
+        item.name: _better(item, answer(item, day, moment), shared.get(item.name, 0))
+        for item in _compat.earners(day)
+    }
+
+
+def _better(item: Earner, own: Answer, shared: int) -> Answer:
+    """``own``, or another PC's result when that is more; it never takes away."""
+    if not shared or shared <= int(own or 0):
+        return own
+    return shared if item.kind == "counted" else True
 
 
 def first_credits(day: date) -> dict[str, date | None] | None:
@@ -79,12 +93,20 @@ def first_credits(day: date) -> dict[str, date | None] | None:
     maturity: Callable[..., Maturity] | None = getattr(earned_time, "maturity", None)
     if maturity is None:
         return None
-    return {
-        item.name: maturity(
-            item, _paths.HOME / item.ledger, _paths.KEY_FILE, day
-        ).first_credit
+    shared = _shared.first_credits(day)
+    found = {
+        item.name: (
+            maturity(
+                item, _paths.HOME / item.ledger, _paths.KEY_FILE, day
+            ).first_credit,
+            shared.get(item.name),
+        )
         for item in _compat.earners(day)
         if item.penalty_from is not None
         and item.ledger is not None
         and item.match is not None
+    }
+    return {
+        name: min((d for d in days if d is not None), default=None)
+        for name, days in found.items()
     }
