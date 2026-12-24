@@ -22,6 +22,7 @@
     "@fontsource/barlow-condensed": "5.3.1",
     "@fontsource/share-tech-mono": "5.3.1",
     "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.3.0&path:kuhy_credit/web",
+    "@kuhyx/ts-core": "github:kuhyx/utils#ts_core-v0.2.0&path:/ts_core",
     "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.6.4&path:/web_ui",
     "react": "19.3.1",
     "react-dom": "19.3.1"

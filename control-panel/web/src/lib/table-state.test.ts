@@ -93,6 +93,13 @@ describe("applyTableState", () => {
     expect(names(applyTableState(ROWS, COLUMNS, state))).toEqual(["bravo"]);
   });
 
+  it("forgives a typo and never empties the table", () => {
+    const found = (name: string) =>
+      names(applyTableState(ROWS, COLUMNS, { ...EMPTY_STATE, search: { name } }));
+    expect(found("brvao")).toEqual(["bravo"]);
+    expect(found("xqzwxqzw")).toHaveLength(1);
+  });
+
   it("ANDs columns and ORs the values within one filter", () => {
     const either = { ...EMPTY_STATE, filters: { kind: ["a", "b"] } };
     expect(applyTableState(ROWS, COLUMNS, either)).toHaveLength(3);

@@ -55,17 +55,14 @@ describe("UnitTable", () => {
     expect(screen.getByRole("img", { name: "preset disabled" })).toHaveTextContent("≠○");
   });
 
-  it("marks when a search matches no unit", async () => {
+  it("keeps the closest unit when a search matches none", async () => {
     const user = userEvent.setup();
     render(<UnitTable units={hosts!.units} />);
-    await user.type(screen.getByLabelText("Search Unit"), "no-such-unit");
+    await user.type(screen.getByLabelText("Search Unit"), "xqzwxqzw");
     expect(
-      screen.getByRole("cell", { name: "No rows match the current filters." }),
-    ).toHaveTextContent("∅");
-    expect(screen.getByRole("status")).toHaveAccessibleName(
-      `0 of ${String(hosts!.units.length)} shown`,
-    );
-    expect(screen.getByRole("status")).toHaveTextContent(`0/${String(hosts!.units.length)}`);
+      screen.queryByRole("cell", { name: "No rows match the current filters." }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("∅")).not.toBeInTheDocument();
   });
 
   it("marks an empty unit list instead of showing an empty table", () => {
