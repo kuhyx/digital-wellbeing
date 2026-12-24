@@ -11,7 +11,8 @@
 # resolves normally, which defeats the whole install.
 enable_resolved_reads_hosts() {
 	# Enable systemd-resolved
-	sudo systemctl enable systemd-resolved
+	# Only when it is not: an enable reloads systemd, 1.3 s on every browser start.
+	systemctl is-enabled --quiet systemd-resolved 2>/dev/null || sudo systemctl enable systemd-resolved
 
 	# ============================================================================
 	# ENSURE systemd-resolved READS /etc/hosts
