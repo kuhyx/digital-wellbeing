@@ -29,6 +29,18 @@ Every earner is read generically from its own signed ledger,
   day asked about. For a past gaming day the window ends at that day's last
   second.
 
+## Other PCs' gates (`gate_facts.json`, `_shared.py`)
+
+- The tutor and CS2 practice may run on another PC, and their ledgers are not
+  synced. screen-locker syncs each PC's *results* into
+  `~/.local/share/screen_locker/gate_facts.json` and moves the shutdown time by
+  them, so the units shown here must count them too.
+- The file is signed with this PC's key. One that fails its signature is
+  ignored with a warning; a missing one (one PC only) is silent.
+- An answer is the larger of this PC's ledger and the most units another PC
+  counted for that same day: never the sum, and never less than the own ledger.
+- It carries units, not minutes, and is as fresh as screen-locker's last sync.
+
 ## Gaming (`playtime_state.json`)
 
 - steam-backlog-enforcer's day runs 06:00 to 06:00. Before 06:00, `gaming.day`

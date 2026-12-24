@@ -45,6 +45,8 @@ Read README.md first, then DOCS-sources.md.
 - **Stdlib + earned_time + sickdays + crdt_sync only, and every earner is read generically** from its
   ledger (`_answers.py`). Never read another app's private files (nothing
   under `~/src/screen-locker`). An earner with no ledger is `unknown`.
+  One addition: `_shared.py` reads the other PCs' signed gate results that
+  screen-locker keeps (`_paths.GATE_FACTS_FILE`); they only ever add.
 - **Phase 2 is asked, never read.** `leisure_active` comes only from
   `earned_time.leisure_active(gaming_day, path=_paths.LEISURE_FROM_FILE)`;
   nothing here opens the switch file. Tests point it (and earned_time's own

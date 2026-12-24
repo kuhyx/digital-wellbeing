@@ -24,6 +24,9 @@ KEY_FILE: Final = Path("/etc/workout-locker/hmac.key")
 # screen-locker's applied schedule (root-owned, immutable, world-readable).
 SCHEDULE_FILE: Final = Path("/etc/shutdown-schedule.conf")
 
+# What the other PCs' gates earned: written and signed by screen-locker's sync.
+GATE_FACTS_FILE: Final = HOME / ".local/share/screen_locker/gate_facts.json"
+
 # steam-backlog-enforcer's day state (root-owned, 0644 on purpose).
 PLAYTIME_STATE: Final = HOME / ".config/steam_backlog_enforcer/playtime_state.json"
 
