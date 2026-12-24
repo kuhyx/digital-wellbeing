@@ -8,7 +8,6 @@
 #   sudo away-mode on 2026-12-23T20:00 2026-12-27T12:00
 #   away-mode status
 #   sudo away-mode off                  # end it now
-#   sudo away-mode stream 3             # desktop on for 3 hours, to stream from it
 
 set -euo pipefail
 

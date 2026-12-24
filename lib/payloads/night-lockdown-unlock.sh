@@ -5,11 +5,8 @@
 # Idempotent (safe to fire from the 5 staggered morning triggers and manual runs).
 set -euo pipefail
 
-# Away mode (nobody is home) keeps the lockdown; every trigger ends here then,
-# except while kuhy streams from the desktop. An away-mode that does not know
-# "streaming" yet answers no.
-AWAY_MODE="${AWAY_MODE:-/usr/local/bin/away-mode}"
-if "$AWAY_MODE" active 2>/dev/null && ! "$AWAY_MODE" streaming &>/dev/null; then exit 0; fi
+# Away mode (nobody is home) keeps the lockdown; every trigger ends here then.
+if "${AWAY_MODE:-/usr/local/bin/away-mode}" active 2>/dev/null; then exit 0; fi
 
 readonly CONF_FILE="/etc/night-lockdown.conf"
 readonly STATE_DIR="/var/lib/night-lockdown"
