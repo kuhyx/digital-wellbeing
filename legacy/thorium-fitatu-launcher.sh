@@ -44,13 +44,16 @@ wait_for_desktop() {
 
 # Function to launch browser
 launch_browser() {
-    echo "Launching Thorium browser with Fitatu..." >&2
+    # Thorium is on kuhy's ban list (2026-12-24): once it is removed, use the default browser.
+    local browser=thorium-browser
+    command -v "$browser" &>/dev/null || browser=xdg-open
+    echo "Launching Fitatu with ${browser}..." >&2
     
     # Try to launch browser as the original user
     if command -v sudo &>/dev/null && [[ -n "kuchy" ]]; then
-        sudo -u "kuchy" env DISPLAY=:0 HOME="/home/kuchy" "thorium-browser" "https://www.fitatu.com/app/planner" &
+        sudo -u "kuchy" env DISPLAY=:0 HOME="/home/kuchy" "$browser" "https://www.fitatu.com/app/planner" &
     else
-        "thorium-browser" "https://www.fitatu.com/app/planner" &
+        "$browser" "https://www.fitatu.com/app/planner" &
     fi
     
     local browser_pid=$!
@@ -64,7 +67,7 @@ echo "$(date): Starting Thorium-Fitatu launcher" >&2
 
 if wait_for_desktop; then
     launch_browser
-    echo "$(date): Thorium browser launch completed" >&2
+    echo "$(date): browser launch completed" >&2
 else
     echo "$(date): Failed to launch - desktop environment not ready" >&2
     exit 1
