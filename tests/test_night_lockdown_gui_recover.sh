@@ -71,6 +71,7 @@ case "$tool $1" in
 "systemctl start") [[ -e "$FLAGS_DIR/dm_startable" ]] && touch "$FLAGS_DIR/dm_active"; exit 0 ;;
 nvidia-smi*) [[ -e "$FLAGS_DIR/nvidia_ok" ]] ;;
 "modprobe -r") exit 0 ;;
+sudo*) [[ ! -e "$FLAGS_DIR/screens_hang" || $* != *autorandr* ]] || exec sleep 60 ;;
 modprobe*) [[ -e "$FLAGS_DIR/reload_fixes" ]] && touch "$FLAGS_DIR/nvidia_ok" "$FLAGS_DIR/dm_startable"; exit 0 ;;
 *) exit 0 ;;
 esac
@@ -148,5 +149,13 @@ called 'modprobe' && fail "a healthy driver must not be reloaded"
 called 'systemctl reboot' && fail "a healthy morning must not reboot"
 [[ -e "$FLAGS/dm_active" ]] || fail "lightdm must end active"
 ok "plain start, nothing else"
+
+printf '\nthe graphics card says nothing about the monitors: asked once, still unlocked\n'
+SECONDS=0
+LOCK_USER=me LOCK_UID=1 AUTORANDR_TIMEOUT=1 scenario LOCKED nvidia_ok dm_startable screens_hang
+[[ "$(cat "$STATE_DIR/state")" == "UNLOCKED" ]] || fail "state must be UNLOCKED"
+[[ "$(grep -c '^sudo .*autorandr' "$CALLS")" == 1 && $SECONDS -lt 20 ]] || fail "a hang must be tried once"
+grep -q 'no answer from the graphics card' "$OUT" || fail "the hang must be logged"
+ok "state UNLOCKED after one try"
 
 printf '\ntest_night_lockdown_gui_recover: %d passed, 0 failed\n' "$passed"

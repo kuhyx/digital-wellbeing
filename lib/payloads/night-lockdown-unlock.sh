@@ -25,6 +25,7 @@ LOCK_USER="${LOCK_USER:-}"
 LOCK_UID="${LOCK_UID:-}"
 MIN_WAKE_AFTER_LOCKDOWN_HOURS="${MIN_WAKE_AFTER_LOCKDOWN_HOURS:-8}"
 AUTORANDR_PROFILE="${AUTORANDR_PROFILE:-default}"
+AUTORANDR_TIMEOUT="${AUTORANDR_TIMEOUT:-30}"
 CONSOLE_TTY="${CONSOLE_TTY:-/dev/tty1}"
 RGB_ENABLE="${RGB_ENABLE:-1}"
 RGB_OFF_MODE="${RGB_OFF_MODE:-static}"
@@ -181,15 +182,25 @@ start_gui || need_reboot=1
 #     monitor disconnected until someone runs xrandr by hand. Retry autorandr
 #     for a bit while the session comes up instead. Requires a saved profile
 #     ('autorandr --save default' run once while all monitors are connected).
+#     No answer at all ends it: on 2026-12-24 one look at the monitors took 6
+#     minutes, systemd killed this script after 3, and with the state still
+#     LOCKED the next minute began the same again, without end.
 if [[ -n "$LOCK_USER" && -n "$LOCK_UID" ]] && command -v autorandr >/dev/null 2>&1; then
 	if [[ "$DRY_RUN" == "1" ]]; then
 		logg "DRY_RUN: would run autorandr --change as $LOCK_USER"
 	else
 		autorandr_ok=false
 		for ((i = 0; i < 15; i++)); do
-			if sudo -u "$LOCK_USER" env "XDG_RUNTIME_DIR=/run/user/$LOCK_UID" DISPLAY=:0 \
-				autorandr --change --default "$AUTORANDR_PROFILE" >/dev/null 2>&1; then
+			code=0
+			timeout --kill-after=3 "$AUTORANDR_TIMEOUT" \
+				sudo -u "$LOCK_USER" env "XDG_RUNTIME_DIR=/run/user/$LOCK_UID" DISPLAY=:0 \
+				autorandr --change --default "$AUTORANDR_PROFILE" >/dev/null 2>&1 || code=$?
+			if [[ $code -eq 0 ]]; then
 				autorandr_ok=true
+				break
+			fi
+			if [[ $code -eq 124 || $code -eq 137 ]]; then
+				logg "WARN: no answer from the graphics card about the monitors"
 				break
 			fi
 			sleep 1
