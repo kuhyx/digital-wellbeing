@@ -26,6 +26,9 @@ from quiet_hours import (
 
 NOTES = Path("/var/lib/away-mode/notes.json")
 LOCK_STATE = Path("/var/lib/night-lockdown/state")
+# When the desktop may be used from afar until: seconds since 1970. In /run, so
+# a reboot ends it.
+STREAM = Path("/run/away-mode/stream")
 ENTER = "/usr/local/bin/night-lockdown-enter.sh"
 UNLOCK = "/usr/local/bin/night-lockdown-unlock.sh"
 PARK = "/usr/local/bin/night-lockdown-park.sh"
@@ -74,6 +77,14 @@ def sh(*cmd: str, seconds: int = 20) -> tuple[int, str]:
         log(f"{cmd[0]} did not work: {err}")
         return -1, ""
     return done.returncode, done.stdout
+
+
+def streaming() -> bool:
+    """Whether kuhy uses the desktop from afar now (``away-mode stream``)."""
+    try:
+        return datetime.now().timestamp() < float(STREAM.read_text())
+    except (OSError, ValueError):
+        return False
 
 
 class FullFans(QuietHours):
@@ -248,7 +259,12 @@ class Away:
         self.sh("systemctl", "poweroff", "--force", "--force")
 
     def darken(self) -> None:
-        """Keep the desktop off: the night lockdown, all day."""
+        """Keep the desktop off: the night lockdown, all day.
+
+        Not while kuhy streams from it. The curfew still locks it at night.
+        """
+        if streaming():
+            return
         locked = self.lock_state.exists() and (
             self.lock_state.read_text().strip() == "LOCKED"
         )
