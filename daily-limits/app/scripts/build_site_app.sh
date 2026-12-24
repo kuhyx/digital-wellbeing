@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # The repo pins its SDK with fvm; the system flutter is older.
-sdk="$HOME/sdk/fvm/versions/3.50.2/bin"
+sdk="$HOME/sdk/fvm/versions/3.50.4/bin"
 if [ -d "$sdk" ]; then PATH="$sdk:$PATH"; fi
 flutter pub get
 flutter build web -t lib/main_site.dart --release --csp \
