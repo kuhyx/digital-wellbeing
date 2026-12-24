@@ -23,7 +23,7 @@ export function RollupTiles({
     <ul aria-label="Fleet summary" className="tiles">
       {present.map((state) => {
         return (
-        <li className="tile" key={state}>
+        <li className="card tile" key={state}>
           <span className="tile-count" style={{ color: toneFor(state) }}>
             {rollup[state]}
           </span>

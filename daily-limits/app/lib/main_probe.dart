@@ -28,7 +28,8 @@ Future<void> main() async {
   runApp(
     MaterialApp(
       title: kAppName,
-      theme: buildDarkTheme(),
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: HomeScreen(controller: controller),
     ),
   );

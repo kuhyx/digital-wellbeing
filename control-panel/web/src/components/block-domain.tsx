@@ -78,11 +78,11 @@ export function BlockDomain(): React.JSX.Element {
       </div>
 
       {confirming ? (
-        <p className="confirm">
+        <p className="card confirm">
           {BLOCK} <code>{domain}</code>
           <button
             aria-label="Yes, block it"
-            className="danger"
+            className="btn-danger"
             disabled={busy}
             onClick={() => void submit()}
             title="confirm"
@@ -92,6 +92,7 @@ export function BlockDomain(): React.JSX.Element {
           </button>
           <button
             aria-label="Cancel"
+            className="btn-quiet"
             onClick={() => {
               setConfirming(false);
             }}
@@ -104,6 +105,7 @@ export function BlockDomain(): React.JSX.Element {
       ) : (
         <button
           aria-label="Block domain"
+          className="btn-primary"
           disabled={busy || !isReady}
           onClick={() => {
             setConfirming(true);

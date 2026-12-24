@@ -30,6 +30,22 @@ export function toneFor(state: Arming): string {
   return TONE[state];
 }
 
+// The shared pill's tone class; a deliberate or unreadable state stays neutral.
+const PILL: Record<Arming, string> = {
+  ARMED: "is-success",
+  BAD: "is-danger",
+  DEGRADED: "is-warning",
+  DISARMED: "",
+  NOT_INSTALLED: "is-danger",
+  RETIRED: "",
+  UNARMED: "is-warning",
+  UNKNOWN: "is-info",
+};
+
+export function pillFor(state: Arming): string {
+  return PILL[state];
+}
+
 export function severityRank(state: Arming): number {
   return SEVERITY.indexOf(state);
 }

@@ -85,7 +85,8 @@ class _PreviewApp extends StatelessWidget {
       _fixture(now.subtract(const Duration(minutes: 40)), isoDay(yesterday)),
     );
     return MaterialApp(
-      theme: buildDarkTheme(),
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: Scaffold(
         appBar: AppBar(title: const Icon(Icons.preview)),
         body: ListView(

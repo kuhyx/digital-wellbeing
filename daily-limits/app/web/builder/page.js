@@ -16,7 +16,10 @@ function download(name, text) {
 function show() {
   const id = ['block', 'timer', 'day'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'block';
   for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id;
-  for (const a of document.querySelectorAll('nav a')) a.classList.toggle('current', a.hash === '#' + id);
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === '#' + id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
 }
 addEventListener('hashchange', show);
 show();

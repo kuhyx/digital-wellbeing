@@ -40,7 +40,7 @@ export function RestartButton({
           {/* Armed: the same glyph on the danger fill, plus a way out. */}
           <button
             aria-label={`Confirm restart ${name}`}
-            className="danger"
+            className="btn-danger btn-small"
             onClick={() => void submit()}
             title="confirm"
             type="button"
@@ -49,7 +49,7 @@ export function RestartButton({
           </button>
           <button
             aria-label="Cancel"
-            className="quiet"
+            className="btn-quiet btn-small"
             onClick={() => {
               setConfirming(false);
             }}
@@ -62,6 +62,7 @@ export function RestartButton({
       ) : (
         <button
           aria-label={`Restart ${name}`}
+          className="btn-small"
           disabled={busy}
           onClick={() => {
             setConfirming(true);

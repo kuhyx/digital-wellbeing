@@ -25,17 +25,13 @@
   --text-muted: rgb(244 232 220 / 0.62);
 
   --accent: #f08724;
+  --accent-text: #f08724;
   --info: #f08724;
   --success: #5ee39b;
   --warning: #ffc53d;
   --danger: #e31c18;
   --on-fill: #060405;
 
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --shadow-1: none;
-  --shadow-2: none;
   --focus-ring: #f08724;
 
   --font-sans: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -86,10 +82,6 @@
   text-shadow: var(--eva-glow);
 }
 
-:root[data-skin="eva"] .skin-toggle[aria-pressed="true"] {
-  text-shadow: var(--eva-glow);
-}
-
 :root[data-skin="eva"] main[data-alarm="on"]::before {
   animation: eva-blink calc(var(--eva-beat) * 2) steps(1, end) infinite;
   background: var(--eva-hazard);
@@ -104,8 +96,7 @@
 
 :root[data-skin="eva"] h1,
 :root[data-skin="eva"] h2,
-:root[data-skin="eva"] h3,
-:root[data-skin="eva"] .table thead th {
+:root[data-skin="eva"] h3 {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -116,32 +107,9 @@
   text-shadow: var(--eva-glow);
 }
 
-/* --- Panels: square plates with a notched corner and an amber spine ------ */
-
-:root[data-skin="eva"] .card,
-:root[data-skin="eva"] .tile {
-  border-left: 3px solid var(--accent);
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
-}
-
 :root[data-skin="eva"] .tile-count {
   font-family: var(--font-mono);
   text-shadow: 0 0 10px currentcolor;
-}
-
-:root[data-skin="eva"] .table {
-  background: rgb(11 6 7 / 0.88);
-}
-
-:root[data-skin="eva"] .table thead th {
-  background: var(--bg);
-  border-bottom: 1px solid var(--accent);
-  color: var(--accent);
-}
-
-:root[data-skin="eva"] .table tbody tr:hover th,
-:root[data-skin="eva"] .table tbody tr:hover td {
-  background: rgb(240 135 36 / 0.08);
 }
 
 :root[data-skin="eva"] .numeric,
@@ -154,37 +122,11 @@
   color: var(--accent);
 }
 
-/* --- States: lit lamps; the broken ones blink on the beat ---------------- */
+/* --- States: the broken ones blink on the beat --------------------------- */
 
-/* The badge's fill is an inline style, so the glow keys off the state the
-   badge speaks (aria-label) and takes that state's token. */
-:root[data-skin="eva"] .badge {
-  box-shadow: 0 0 8px var(--accent);
-}
-
-:root[data-skin="eva"] .badge[aria-label="ARMED"] {
-  box-shadow: 0 0 8px var(--success);
-}
-
-:root[data-skin="eva"] .badge[aria-label="DEGRADED"],
-:root[data-skin="eva"] .badge[aria-label="UNARMED"] {
-  box-shadow: 0 0 8px var(--warning);
-}
-
-:root[data-skin="eva"] .badge[aria-label="DISARMED"],
-:root[data-skin="eva"] .badge[aria-label="RETIRED"] {
-  box-shadow: none;
-}
-
-:root[data-skin="eva"] .badge[aria-label="BAD"],
-:root[data-skin="eva"] .badge[aria-label="NOT_INSTALLED"] {
+:root[data-skin="eva"] .state-mark[aria-label="BAD"],
+:root[data-skin="eva"] .state-mark[aria-label="NOT_INSTALLED"] {
   animation: eva-blink calc(var(--eva-beat) * 2) steps(1, end) infinite;
-  box-shadow: var(--eva-alert-glow);
-}
-
-:root[data-skin="eva"] button:not(.skin-toggle, .link-button, .sort-button) {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 @keyframes eva-blink {
@@ -195,8 +137,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root[data-skin="eva"] main[data-alarm="on"]::before,
-  :root[data-skin="eva"] .badge[aria-label="BAD"],
-  :root[data-skin="eva"] .badge[aria-label="NOT_INSTALLED"] {
+  :root[data-skin="eva"] .state-mark[aria-label="BAD"],
+  :root[data-skin="eva"] .state-mark[aria-label="NOT_INSTALLED"] {
     animation: none;
   }
 }

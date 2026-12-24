@@ -40,50 +40,48 @@ class ActionsCard extends StatelessWidget {
     final refresh = controller.latest(RequestKind.refresh);
     final restDay = controller.latest(RequestKind.restDay);
     final error = controller.actionError;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Tooltip(
-              message: 'Refresh',
-              child: FilledButton(
-                key: const Key('action-refresh'),
-                onPressed: signedIn && !(refresh?.isPending ?? false)
-                    ? controller.requestRefresh
-                    : null,
-                child: const Icon(Icons.refresh, semanticLabel: 'Refresh now'),
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Tooltip(
+            message: 'Refresh',
+            child: FilledButton(
+              key: const Key('action-refresh'),
+              onPressed: signedIn && !(refresh?.isPending ?? false)
+                  ? controller.requestRefresh
+                  : null,
+              child: const Icon(Icons.refresh, semanticLabel: 'Refresh now'),
+            ),
+          ),
+          if (refresh != null) _RequestLine(request: refresh),
+          const SizedBox(height: AppSpacing.md),
+          Tooltip(
+            message: 'Rest-day',
+            child: OutlinedButton(
+              key: const Key('action-rest'),
+              onPressed: signedIn && !(restDay?.isPending ?? false)
+                  ? () => _pickRestDay(context)
+                  : null,
+              child: const Icon(
+                Icons.beach_access,
+                semanticLabel: 'Declare rest day',
               ),
             ),
-            if (refresh != null) _RequestLine(request: refresh),
-            const SizedBox(height: AppSpacing.md),
-            Tooltip(
-              message: 'Rest-day',
-              child: OutlinedButton(
-                key: const Key('action-rest'),
-                onPressed: signedIn && !(restDay?.isPending ?? false)
-                    ? () => _pickRestDay(context)
-                    : null,
-                child: const Icon(
-                  Icons.beach_access,
-                  semanticLabel: 'Declare rest day',
-                ),
+          ),
+          if (restDay != null) _RequestLine(request: restDay),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Icon(
+                Icons.error_outline,
+                key: const Key('action-error'),
+                color: Theme.of(context).colorScheme.error,
+                semanticLabel: error,
               ),
             ),
-            if (restDay != null) _RequestLine(request: restDay),
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: Icon(
-                  Icons.error_outline,
-                  key: const Key('action-error'),
-                  color: Theme.of(context).colorScheme.error,
-                  semanticLabel: error,
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
