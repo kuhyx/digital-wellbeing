@@ -96,9 +96,9 @@ repos:
         pass_filenames: true
         files: >-
           (pubspec\.(yaml|lock)|pyproject\.toml|requirements.*\.txt
-          |\.fvmrc|\.github/workflows/.*\.ya?ml)$
+          |\.fvmrc)$
       - id: app-format
-        name: dart format (app, as CI checks it)
+        name: dart format (app, as the night run checks it)
         entry: bash -c 'cd app && $(command -v fvm >/dev/null && echo fvm) dart format --output=none --set-exit-if-changed lib test'
         language: system
         pass_filenames: false

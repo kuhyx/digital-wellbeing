@@ -48,9 +48,7 @@ It never skips the install step with no sign.
 The script runs the six top suites.
 It also finds each `lib/tests/run_all.sh` and runs it.
 No suite needs root, `pacman`, or an Arch user space.
-A bare Ubuntu CI host runs them all.
-So this repo has no `arch-tests` job.
-Yet the monorepo ran five of these suites in that job.
+The night run (`scripts/nightly.sh`) runs them all.
 
 ## The `vendor/common.sh` file holds the shared code
 
