@@ -39,31 +39,28 @@ class HomeTile extends StatelessWidget {
       button: true,
       label: spoken,
       excludeSemantics: true,
-      child: Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onOpen,
-          onLongPress: onOpen,
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 48),
-                    if (value != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(value!, style: theme.textTheme.headlineMedium),
-                    ],
-                    if (badge != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      badge!,
-                    ],
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        onTap: onOpen,
+        onLongPress: onOpen,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 48),
+                  if (value != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(value!, style: theme.textTheme.headlineMedium),
                   ],
-                ),
+                  if (badge != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    badge!,
+                  ],
+                ],
               ),
             ),
           ),

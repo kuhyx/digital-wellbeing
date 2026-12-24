@@ -21,7 +21,7 @@ export function ColumnHeader<T>({
     <th aria-sort={ARIA_SORT[active]} className="sortable" scope="col">
       <button
         aria-label={column.label}
-        className="sort-button"
+        className="sort-button btn-quiet btn-small"
         onClick={() => {
           view.toggleSort(column.id);
         }}
@@ -112,7 +112,7 @@ export function TableHint<T>({ view }: Readonly<{ view: TableView<T> }>): null |
       {view.rows.length}/{view.total}
       <button
         aria-label="Clear filters"
-        className="link-button"
+        className="btn-quiet btn-small"
         onClick={view.clear}
         type="button"
       >

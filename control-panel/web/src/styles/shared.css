@@ -28,16 +28,6 @@
   gap: var(--space-1);
 }
 
-.filter-bar input,
-.filter-bar select {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font: inherit;
-  padding: var(--space-1) var(--space-2);
-}
-
 .table-scroll {
   overflow-x: auto;
 }

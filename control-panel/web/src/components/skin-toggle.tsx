@@ -10,7 +10,7 @@ export function SkinToggle(): React.JSX.Element {
     <button
       aria-label="Evangelion theme"
       aria-pressed={skin === "eva"}
-      className="skin-toggle"
+      className="skin-toggle icon-btn"
       onClick={toggle}
       title="theme"
       type="button"

@@ -4,7 +4,6 @@ library;
 
 import 'package:daily_limits/model/status.dart';
 import 'package:daily_limits/screens/status_cards.dart';
-import 'package:daily_limits/screens/status_parts.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,18 +60,12 @@ class OfflineBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final at = hhmm(since);
-    return Card(
+    // Desktop with a slash + the last publish time.
+    return Semantics(
       key: const Key('status-offline'),
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        // Desktop with a slash + the last publish time.
-        child: GlyphValue(
-          icon: Icons.desktop_access_disabled,
-          value: at,
-          spoken: 'PC offline since $at, showing the last values it published',
-        ),
-      ),
+      label: 'PC offline since $at, showing the last values it published',
+      excludeSemantics: true,
+      child: AppBanner(at, icon: Icons.desktop_access_disabled),
     );
   }
 }

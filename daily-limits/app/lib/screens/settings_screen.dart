@@ -24,13 +24,12 @@ class SettingsScreen extends StatelessWidget {
         title: const Icon(Icons.settings, semanticLabel: 'Settings'),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         children: [
           Tooltip(
             message: 'Sync',
             child: ListTile(
               key: const Key('settings-sync'),
-              contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.sync, semanticLabel: 'Sync settings'),
               onTap: () => Navigator.of(context).push<void>(
                 MaterialPageRoute(builder: (_) => const _SyncScreen()),
@@ -41,7 +40,6 @@ class SettingsScreen extends StatelessWidget {
             message: 'Widget',
             child: ListTile(
               key: Key('settings-widget'),
-              contentPadding: EdgeInsets.zero,
               leading: Icon(
                 Icons.widgets,
                 semanticLabel: 'Add widget to home screen',
@@ -53,7 +51,6 @@ class SettingsScreen extends StatelessWidget {
             message: 'Notify',
             child: ListTile(
               key: const Key('settings-test-notify'),
-              contentPadding: EdgeInsets.zero,
               leading: const Icon(
                 Icons.notifications_active,
                 semanticLabel: 'Send a test notification',
@@ -69,7 +66,6 @@ class SettingsScreen extends StatelessWidget {
             message: 'Backup',
             child: ListTile(
               key: Key('settings-backup'),
-              contentPadding: EdgeInsets.zero,
               leading: Icon(
                 Icons.save_alt,
                 semanticLabel: 'Allow a backup that survives uninstall',

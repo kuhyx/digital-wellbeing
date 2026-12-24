@@ -14,7 +14,7 @@ export function LogsToggle({
     <button
       aria-expanded={open}
       aria-label={`${open ? "Hide" : "Show"} logs for ${name}`}
-      className="quiet"
+      className="btn-small"
       onClick={onToggle}
       title={open ? "close" : "logs"}
       type="button"

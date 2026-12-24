@@ -88,11 +88,11 @@ export function TightenCurfew(): React.JSX.Element {
       </div>
 
       {confirming ? (
-        <p className="confirm">
+        <p className="card confirm">
           {MON_WED} {monWed}:00 · {THU_SUN} {thuSun}:00 · {MORNING} {morningEnd}:00
           <button
             aria-label="Yes, tighten it"
-            className="danger"
+            className="btn-danger"
             disabled={busy}
             onClick={() => void submit()}
             title="confirm"
@@ -102,6 +102,7 @@ export function TightenCurfew(): React.JSX.Element {
           </button>
           <button
             aria-label="Cancel"
+            className="btn-quiet"
             onClick={() => {
               setConfirming(false);
             }}
@@ -114,6 +115,7 @@ export function TightenCurfew(): React.JSX.Element {
       ) : (
         <button
           aria-label="Tighten curfew"
+          className="btn-primary"
           disabled={busy}
           onClick={() => {
             setConfirming(true);

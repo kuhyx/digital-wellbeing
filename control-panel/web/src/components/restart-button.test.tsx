@@ -20,7 +20,7 @@ describe("RestartButton", () => {
     expect(spy).not.toHaveBeenCalled();
     expect(
       screen.getByRole("button", { name: "Confirm restart signal-bot.service" }),
-    ).toHaveClass("danger");
+    ).toHaveClass("btn-danger");
   });
 
   it("can be cancelled", async () => {

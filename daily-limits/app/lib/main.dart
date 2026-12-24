@@ -39,7 +39,8 @@ class DailyLimitsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Daily limits',
-    theme: buildDarkTheme(),
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
     home: const HomeScreen(),
   );
 }
