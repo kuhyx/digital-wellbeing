@@ -358,3 +358,8 @@
 :: cdn.loverslab.com
 0.0.0.0 static.loverslab.com
 :: static.loverslab.com
+
+# Not a block: kuhy's Pixel by its adb serial. phone_link (phone-focus-mode)
+# connects adb to it as 23181JEGR08034:15555 on loopback, and thanks to this
+# name `adb -s 23181JEGR08034` means the phone with and without a cable.
+127.0.0.1 23181JEGR08034
