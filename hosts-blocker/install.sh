@@ -45,6 +45,15 @@ done
 # keeps the flag parsing, the protection-check gates and the order the
 # phases run in.
 LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib"
+# shellcheck source=lib/hosts_current.sh
+. "$LIB_DIR/hosts_current.sh"
+
+# Set here, not inherited (sudo -E): what a --cached-only run compares.
+HOSTS_FILE="/etc/hosts"
+HOSTS_STAMP_FILE="/etc/hosts.install-stamp"
+# Before the libs and lists are read; see hosts_source_hashes. Empty = never skip.
+SOURCE_HASHES="$(hosts_source_hashes "$(dirname "$LIB_DIR")")" || SOURCE_HASHES=""
+
 # shellcheck source=lib/hosts_protect_custom.sh
 . "$LIB_DIR/hosts_protect_custom.sh"
 # shellcheck source=lib/hosts_protect_unblock.sh
@@ -159,27 +168,35 @@ if ! refresh_upstream_cache; then
 	echo "install.sh: no StevenBlack list available; /etc/hosts left as is" >&2
 	exit 1
 fi
-# Both gates are hard stops: a write while /etc/hosts is still a mountpoint,
-# or one whose unblock seds did not take, must not reach setup_hosts_guards --
-# that is the step which snapshots whatever is on disk as the canonical copy.
-if ! stop_hosts_guard; then
-	echo "install.sh: could not take the hosts guard down; nothing written" >&2
+# A browser start (--cached-only) that would write the same bytes under a guard
+# that is up leaves both alone: no 11 s rebuild, no moment without the guard.
+if ((CACHED_ONLY && !FLUSH_DNS)) && hosts_install_is_current "$SOURCE_HASHES"; then
+	echo "install.sh: /etc/hosts is current and guarded; nothing to rebuild"
+else
+	CACHE_HASH="$(sha256sum -- "$LOCAL_CACHE" 2>/dev/null)" || CACHE_HASH=""
+	# Both gates are hard stops: a write while /etc/hosts is still a mountpoint,
+	# or one whose unblock seds did not take, must not reach setup_hosts_guards --
+	# that is the step which snapshots whatever is on disk as the canonical copy.
+	if ! stop_hosts_guard; then
+		echo "install.sh: could not take the hosts guard down; nothing written" >&2
+		restart_hosts_guard
+		exit 1
+	fi
+	if ! write_hosts_file; then
+		echo "install.sh: /etc/hosts write failed verification; guard restarted, canonical NOT updated" >&2
+		restart_hosts_guard
+		exit 1
+	fi
+	# Register the file-guard instances only AFTER the write: the instance
+	# snapshots a canonical copy of the target and pins it with a bind mount, so
+	# registering earlier would canonicalise the pre-write file. A failure here is
+	# loud but non-fatal -- the hosts file is already written and chattr +i'd, and
+	# aborting would leave the box less protected than finishing does.
+	setup_hosts_guards || echo "WARNING: hosts guard registration failed - see above" >&2
 	restart_hosts_guard
-	exit 1
+	save_protection_state
+	save_hosts_stamp "$SOURCE_HASHES" "$CACHE_HASH"
 fi
-if ! write_hosts_file; then
-	echo "install.sh: /etc/hosts write failed verification; guard restarted, canonical NOT updated" >&2
-	restart_hosts_guard
-	exit 1
-fi
-# Register the file-guard instances only AFTER the write: the instance
-# snapshots a canonical copy of the target and pins it with a bind mount, so
-# registering earlier would canonicalise the pre-write file. A failure here is
-# loud but non-fatal -- the hosts file is already written and chattr +i'd, and
-# aborting would leave the box less protected than finishing does.
-setup_hosts_guards || echo "WARNING: hosts guard registration failed - see above" >&2
-restart_hosts_guard
-save_protection_state
 disable_browser_doh
 apply_browser_urlfilter
 restart_browsers

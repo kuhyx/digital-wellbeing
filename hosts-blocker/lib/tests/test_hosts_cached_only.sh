@@ -134,7 +134,7 @@ stage_install_copy() {
 	cp "${REPO_DIR}/lib/hosts_cache.sh" "$root/lib/"
 	local lib
 	for lib in hosts_protect_custom hosts_protect_unblock hosts_guard hosts_write \
-		hosts_browser_doh hosts_browser_urlfilter hosts_guard_setup; do
+		hosts_browser_doh hosts_browser_urlfilter hosts_guard_setup hosts_current; do
 		: >"$root/lib/${lib}.sh"
 	done
 	# Every phase install.sh calls, as a stub that records its own name.
@@ -152,6 +152,9 @@ save_protection_state() { _stub save_protection_state; }
 disable_browser_doh() { _stub disable_browser_doh; }
 apply_browser_urlfilter() { _stub apply_browser_urlfilter; }
 restart_browsers() { _stub restart_browsers; }
+hosts_source_hashes() { echo sources; }
+hosts_install_is_current() { [[ ${TEST_IS_CURRENT:-0} -eq 1 ]]; }
+save_hosts_stamp() { _stub save_hosts_stamp; }
 STUBS
 	INSTALL_COPY="$root/install.sh"
 }
@@ -170,6 +173,25 @@ assert_fast "install.sh --cached-only does not wait on the network"
 assert_no_curl "install.sh --cached-only makes no curl call"
 assert_called write_hosts_file "it still writes /etc/hosts from the cache"
 assert_called setup_hosts_guards "it still re-arms the hosts guard"
+assert_called save_hosts_stamp "it records the finished install"
+
+echo "== install.sh --cached-only, /etc/hosts already current =="
+reset_state
+stage_install_copy
+run_timed 6 env TEST_IS_CURRENT=1 bash "${INSTALL_COPY}" --skip-if-busy --cached-only
+_t_eq "0" "$RC" "install.sh succeeds"
+assert_called check_custom_entries_protection "the custom-entries check still runs"
+assert_called check_unblock_entries_protection "the unblock check still runs"
+assert_not_called stop_hosts_guard "the guard is never taken down"
+assert_not_called write_hosts_file "/etc/hosts is not rebuilt"
+assert_called disable_browser_doh "the DoH policy is still checked"
+assert_called apply_browser_urlfilter "the URL filter is still checked"
+
+echo "== install.sh --cached-only --flush-dns, /etc/hosts already current =="
+reset_state
+stage_install_copy
+run_timed 6 env TEST_IS_CURRENT=1 bash "${INSTALL_COPY}" --cached-only --flush-dns
+assert_called write_hosts_file "an asked-for DNS flush gets the full run"
 
 echo "== install.sh --cached-only, no cache =="
 reset_state

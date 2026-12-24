@@ -19,6 +19,9 @@ It makes no call to the network.
 With no cache, it exits with 1 and leaves `/etc/hosts` as it was.
 The `browser-preexec` script sets that flag.
 So a slow network can't hold up the start of a browser.
+With that flag, it also skips the build when nothing changed and the guard is up.
+It finds this out from the hashes in `/etc/hosts.install-stamp`.
+Each full run writes them.
 Two tasks skip that flag: the clock task for each hour and `hosts-file-monitor`.
 They keep the cache fresh.
 
