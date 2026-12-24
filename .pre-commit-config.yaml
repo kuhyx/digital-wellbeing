@@ -30,8 +30,8 @@ repos:
         files: \.(md|markdown|mdx|rst)$
 
       - id: unit-tests
-        name: digital-wellbeing tests
-        entry: tests/run_all.sh
+        name: tests of the pushed commits (CI runs all)
+        entry: scripts/pre_push_tests.sh
         language: system
         pass_filenames: false
         stages: [pre-push]
