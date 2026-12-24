@@ -47,6 +47,8 @@ The app hands them to the splash, with `DISPLAY`.
 `install.sh` puts the package in the user `site-packages` of `/usr/bin/python3`.
 It sets `daily-limits.timer` to start at boot.
 That timer runs `--sync` each `60 s`.
+On the standby PC it runs `--write-cache`, so only the main PC writes to Firebase.
+The file `~/.config/failover/role` holds the role of the PC.
 The `i3blocks` block reads the cache that this run writes first.
 `daily-limits-focus.path` writes the cache again when the files of `focus_project` change.
 `install.sh --dry-run` prints each step and runs none of them.
