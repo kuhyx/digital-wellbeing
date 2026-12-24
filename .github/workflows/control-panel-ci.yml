@@ -69,7 +69,7 @@ jobs:
         with:
           cache: pnpm
           cache-dependency-path: control-panel/web/pnpm-lock.yaml
-          node-version: "26.15.0"
+          node-version: "26.15.1"
 
       # --frozen-lockfile: CI must fail on a lockfile that does not match
       # package.json rather than silently resolving something else.
@@ -84,9 +84,10 @@ jobs:
       - name: Palette must not fork
         # The design tokens are CI-compared across four files in ~/utils. This
         # repo consumes them and must never introduce a colour of its own.
+        # eva.css is the one exception: an optional skin that is off by default.
         working-directory: control-panel
         run: |
-          if grep -rnE '#[0-9a-fA-F]{3,8}\b' web/src; then
+          if grep -rnE --exclude=eva.css '#[0-9a-fA-F]{3,8}\b' web/src; then
             echo "::error::hex colour literal found; use a --token from @kuhyx/web-ui"
             exit 1
           fi
