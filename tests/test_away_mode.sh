@@ -77,27 +77,6 @@ assert pc.called(guard.ENTER) == 2 and pc.away.summary().startswith("Desktop off
 pc.parked = False
 pc.up.clear()
 
-# Streaming: the desktop may be on, everything else stays. Then off again.
-assert away_mode.main(["", "streaming"]) == 1
-for bad in ("0", "-1", "13", "nan", "inf", "soon"):
-    assert fails(lambda: away_mode.stream(bad), SystemExit), bad
-away_mode.stream("2")
-assert away_mode.main(["", "streaming"]) == 0
-pc.up |= {"lightdm.service", "wake-alarm-trigger.timer"}
-pc.run(130)
-assert pc.called(guard.ENTER) == 2 and pc.up == {"lightdm.service"}, pc.up
-assert val(pc.hw / "hwmon2/pwm1") == "255" and val(card / "power1_max") == "100000000"
-guard.STREAM.write_text(f"{time.time() - 1:.0f}")  # the time is over
-pc.run(66)
-assert pc.called(guard.ENTER) == 3 and pc.up == set()
-away_mode.stream("2")
-away_mode.stream("off")
-assert not guard.streaming()
-window_text = conf.read_text()
-conf.write_text("")
-assert fails(lambda: away_mode.stream("2"), SystemExit)
-conf.write_text(window_text)
-
 # Its programs keep their sound; it goes when the desktop is really gone.
 pc.parked = True
 pc.up |= {"lightdm.service", "pipewire.socket", "wake-alarm-trigger.timer"}
@@ -213,24 +192,9 @@ print("away mode: all checks passed")
 PY
 
 # The unlock script ends at once while away mode is on, and says nothing.
-cat >"$TMP_DIR/away-mode" <<'EOF'
-#!/bin/bash
-[[ $1 == active || ($1 == streaming && -n ${STREAMS:-}) ]]
-EOF
-chmod +x "$TMP_DIR/away-mode"
-export AWAY_MODE="$TMP_DIR/away-mode"
-unlock() { DRY_RUN=1 bash "$REPO_DIR/lib/payloads/night-lockdown-unlock.sh" 2>&1; }
-out="$(unlock)"
+out="$(AWAY_MODE=/bin/true DRY_RUN=1 bash "$REPO_DIR/lib/payloads/night-lockdown-unlock.sh" 2>&1)"
 [[ -z $out ]] || {
 	printf 'FAIL: the unlock ran in away mode: %s\n' "$out" >&2
 	exit 1
 }
 echo "away mode: the unlock waits"
-
-# While kuhy streams from the desktop it goes on.
-out="$(STREAMS=1 unlock || true)"
-[[ $out == *"DRY_RUN NOTE"* ]] || {
-	printf 'FAIL: the unlock did not run while streaming: %s\n' "$out" >&2
-	exit 1
-}
-echo "away mode: streaming unlocks"

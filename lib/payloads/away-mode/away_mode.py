@@ -19,14 +19,8 @@ inside the window comes back into the mode. At the end everything returns.
 
     away-mode on 2026-12-23T20:00 2026-12-27T12:00
     away-mode off           # end it now
-    away-mode stream 3      # the desktop is on for 3 hours, to stream from it
-    away-mode stream off    # locked again within a minute
     away-mode resume        # what paused for heat goes on (when the service stops)
-    away-mode status | active | streaming | test-alert
-
-``stream`` changes only the desktop: the fans, the lower clocks and the guard
-against heat stay, and so does the curfew at night. Programs that draw with
-OpenGL, Steam too, hang while the desktop is locked.
+    away-mode status | active | test-alert
 """
 
 from __future__ import annotations
@@ -36,11 +30,10 @@ import os
 import socket
 import sys
 import time
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
-import guard
-from guard import CTL, TICK_S, Away, full_fans, sh, streaming
+from guard import CTL, TICK_S, Away, full_fans, sh
 from heat import CRAWL_C, EASE_C, LIMITS_C
 from phone_push import Outbox, push
 from quiet_hours import AWAY_CONF as CONF
@@ -122,31 +115,6 @@ def arm(start: str, end: str) -> str:
     return f"away mode: {first:%a %d %b %H:%M} to {last:%a %d %b %H:%M}"
 
 
-def stream(hours: str) -> str:
-    """Turn the desktop on for some hours; "off": lock it again."""
-    if hours == "off":
-        guard.STREAM.unlink(missing_ok=True)
-        return "streaming: off, the desktop locks within a minute"
-    try:
-        end = datetime.now() + timedelta(hours=float(hours))
-    except (ValueError, OverflowError):
-        end = datetime.min
-    if not datetime.now() < end <= datetime.now() + timedelta(hours=12):
-        msg = "need a number of hours, 12 at most, or: off"
-        raise SystemExit(msg)
-    if not in_away_window(CONF):
-        msg = "away mode is not on, so nothing holds the desktop"
-        raise SystemExit(msg)
-    guard.STREAM.parent.mkdir(parents=True, exist_ok=True)
-    fresh = guard.STREAM.with_suffix(".new")
-    fresh.write_text(f"{end.timestamp():.0f}\n")
-    fresh.replace(guard.STREAM)
-    return (
-        f"streaming: until {end:%H:%M}. The desktop is on within a minute, "
-        "but never in the curfew."
-    )
-
-
 def status() -> str:
     """The window, the service, and the readings."""
     service = sh("systemctl", "is-active", "away-mode.service")[1].strip()
@@ -154,7 +122,6 @@ def status() -> str:
     if SHARED.exists():  # the step is known only to the guard that runs
         away.heat.level = json.loads(SHARED.read_text())["level"]
     now = "ON" if in_away_window() else "not now"
-    now += ", streaming" if streaming() else ""
     held = [unit for scope in CTL for unit in away.notes().get(scope, [])]
     return (
         f"window: {window() or 'not set'} ({now}); service: {service}\n{away.summary()}\n"
@@ -174,10 +141,6 @@ def main(argv: list[str]) -> int:
         case ["off"]:
             CONF.unlink(missing_ok=True)
             print("away mode: off, everything is back in a minute")
-        case ["stream", hours]:
-            print(stream(hours))
-        case ["streaming"]:
-            return 0 if streaming() else 1
         case ["resume"]:
             Away(knobs=full_fans(), outbox=Outbox()).heat.release()
         case ["status"]:
