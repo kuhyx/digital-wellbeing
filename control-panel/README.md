@@ -243,7 +243,7 @@ pre-commit run --all-files
 The front end takes its looks from the `@kuhyx/web-ui` keys.
 It adds **no hex codes for shades** of its own.
 A hook in `pre-commit` fails the commit if a hex code shows up.
-CI checks that four files in `~/src/utils` hold the same shades.
+A test in `~/src/utils` checks that four files share shades.
 
 The tests swap out two parts, and just two:
 
