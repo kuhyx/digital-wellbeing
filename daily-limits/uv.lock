@@ -384,7 +384,7 @@ wheels = [
 [[package]]
 name = "crdt-sync"
 version = "0.11.1"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=crdt-sync&rev=crdt-sync-v0.11.1#317448062419e3faf48aee8a50452c5572d244f9" }
+source = { git = "https://github.com/kuhyx/utils?subdirectory=crdt-sync&rev=crdt-sync-v0.11.1#49a26e71ce8ec6a3508e986f5e6e6c8b32f585a4" }
 dependencies = [
     { name = "argon2-cffi" },
     { name = "pynacl" },
@@ -451,12 +451,12 @@ wheels = [
 [[package]]
 name = "earned-time"
 version = "0.24.0"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=earned_time&rev=earned-time-v0.24.0#c06f2daa9a2649243cb8b68aa3df007250432f1c" }
+source = { git = "https://github.com/kuhyx/utils?subdirectory=earned_time&rev=earned-time-v0.24.0#0f1863e19c50fef0a32eb16df67eca252408262f" }
 
 [[package]]
 name = "focus-project"
 version = "0.10.1"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=focus_project&rev=focus-project-v0.10.1#783934a376823f5d48571827043232cbb88bb1ea" }
+source = { git = "https://github.com/kuhyx/utils?subdirectory=focus_project&rev=focus-project-v0.10.1#cef9ab653c3f2acc2c9a3aa51603e3a7b5b5c224" }
 dependencies = [
     { name = "earned-time" },
 ]
@@ -464,7 +464,7 @@ dependencies = [
 [[package]]
 name = "freedays"
 version = "0.4.5"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=freedays&rev=freedays-v0.4.5#241f84c131e6d46fcc2acc6eab0e257e63714d83" }
+source = { git = "https://github.com/kuhyx/utils?subdirectory=freedays&rev=freedays-v0.4.5#b2cade56d54fd81323ba778963b02601a94992bf" }
 dependencies = [
     { name = "crdt-sync" },
     { name = "kuhy-credit" },
@@ -521,7 +521,7 @@ wheels = [
 [[package]]
 name = "kuhy-credit"
 version = "0.3.4"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.4#d616604568b0499eeed8568fe9b707f76d6e34b3" }
+source = { git = "https://github.com/kuhyx/utils?subdirectory=kuhy_credit&rev=kuhy-credit-v0.3.4#4c4d94e1616dc3e07158dac8ba10f12ce0f97962" }
 
 [[package]]
 name = "librt"
@@ -811,7 +811,7 @@ wheels = [
 [[package]]
 name = "sickdays"
 version = "0.5.11"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=sickdays&rev=sickdays-v0.5.11#241f84c131e6d46fcc2acc6eab0e257e63714d83" }
+source = { git = "https://github.com/kuhyx/utils?subdirectory=sickdays&rev=sickdays-v0.5.11#b2cade56d54fd81323ba778963b02601a94992bf" }
 dependencies = [
     { name = "crdt-sync" },
     { name = "freedays" },
