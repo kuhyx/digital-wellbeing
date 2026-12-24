@@ -98,4 +98,24 @@ fi
 ensure_state_dir
 _t_pass "calling it again on an existing directory is harmless"
 
+printf '\nensure_state_dir: as root (pacman hook) it hands the state to the user\n'
+# id and chown are stubbed: the suite runs unprivileged, so only the decision
+# and the chown arguments are checked.
+chown() { printf '%s\n' "$*" >>"$TEST_TMPDIR/chown_calls"; }
+: >"$TEST_TMPDIR/chown_calls"
+id() { echo 1000; }
+ensure_state_dir
+_t_eq "" "$(cat "$TEST_TMPDIR/chown_calls")" "as the user, ownership is left alone"
+
+rm -rf "$STATE_DIR"
+id() { echo 0; }
+ensure_state_dir
+_t_eq "-hR --reference=$HOME -- $STATE_DIR" "$(cat "$TEST_TMPDIR/chown_calls")" "as root, the state goes to the owner of HOME"
+if [[ -f $LOG_FILE ]]; then
+	_t_pass "as root, the log exists before the chown"
+else
+	_t_fail "as root, the log exists before the chown"
+fi
+unset -f id chown
+
 _t_report "test_cco_state"

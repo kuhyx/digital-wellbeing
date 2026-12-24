@@ -3,9 +3,16 @@
 # Sourced by the entry script; inherits its strict mode, its notify() helper
 # and the STATE_DIR/LOG_FILE/APPS/REAL_BINARIES globals it defines.
 
-# Ensure state directory exists
+# Ensure state directory exists and the user can write to it.
+# The pacman hook gets here as root with the user's $HOME. Whatever root creates
+# must go back to the user, or record_opening fails in the wrapper and the app
+# can never launch. The log is created first so log_message only appends to it.
 ensure_state_dir() {
 	mkdir -p "$STATE_DIR" 2>/dev/null || true
+	if [[ $(id -u) -eq 0 ]]; then
+		touch "$LOG_FILE" 2>/dev/null || true
+		chown -hR --reference="$HOME" -- "$STATE_DIR" 2>/dev/null || true
+	fi
 }
 
 # Log message with timestamp
