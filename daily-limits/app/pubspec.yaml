@@ -1,7 +1,7 @@
 name: daily_limits
 description: "Daily limits: today's shutdown time and gaming budget, read from the PC over Firebase."
 publish_to: 'none'
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ^3.13.5
@@ -25,7 +25,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.6.5
+      ref: design_system-v0.6.7
       path: design_system
   flutter:
     sdk: flutter
@@ -47,7 +47,7 @@ dependencies:
   sync_settings_ui:
     git:
       url: https://github.com/kuhyx/utils
-      ref: sync_settings_ui-v0.8.9
+      ref: sync_settings_ui-v0.8.10
       path: sync_settings_ui
   timezone: 0.11.2
   uuid: 4.7.0
