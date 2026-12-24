@@ -178,14 +178,21 @@ describe("TableHint", () => {
     const user = userEvent.setup();
     render(<Harness />);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    await user.type(screen.getByLabelText("Search Name"), "zzz");
-    expect(screen.getByRole("status", { name: "0 of 3 shown" })).toHaveTextContent("0/3");
-    expect(
-      screen.getByRole("cell", { name: "No rows match the current filters." }),
-    ).toHaveTextContent("∅");
+    await user.type(screen.getByLabelText("Search Name"), "alhpa");
+    expect(rowNames()).toEqual(["alpha"]);
+    expect(screen.getByRole("status", { name: "1 of 3 shown" })).toHaveTextContent("1/3");
     await user.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(rowNames()).toHaveLength(3);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Search Name")).toHaveValue("");
+  });
+
+  it("marks a table that the filters, not a search, left empty", () => {
+    globalThis.history.replaceState(null, "", "#?t.f.kind=socket");
+    render(<Harness />);
+    expect(screen.getByRole("status", { name: "0 of 3 shown" })).toHaveTextContent("0/3");
+    expect(
+      screen.getByRole("cell", { name: "No rows match the current filters." }),
+    ).toHaveTextContent("∅");
   });
 });

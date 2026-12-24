@@ -77,7 +77,7 @@ describe("UnknownSection", () => {
     }
   });
 
-  it("marks when a search matches no listener or user unit", async () => {
+  it("keeps the closest listener and user unit when a search matches none", async () => {
     vi.spyOn(api, "fetchUnknown").mockResolvedValue({
       listeners: [{ address: "0.0.0.0", port: 8798, process: "a" }],
       units: [{ name: "x.timer", scope: "user" }],
@@ -87,11 +87,8 @@ describe("UnknownSection", () => {
     await screen.findByText("x.timer");
     await user.type(screen.getByLabelText("Search Listener"), "zzz");
     await user.type(screen.getByLabelText("Search Unit"), "zzz");
-    expect(
-      screen.getAllByRole("cell", { name: "No rows match the current filters." }),
-    ).toHaveLength(2);
-    expect(screen.queryByText("0.0.0.0:8798")).not.toBeInTheDocument();
-    expect(screen.queryByText("x.timer")).not.toBeInTheDocument();
+    expect(screen.getByText("0.0.0.0:8798")).toBeInTheDocument();
+    expect(screen.getByText("x.timer")).toBeInTheDocument();
   });
 
   it("marks everything declared when nothing is left over", async () => {

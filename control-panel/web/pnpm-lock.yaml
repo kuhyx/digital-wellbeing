@@ -194,6 +194,9 @@ importers:
       '@kuhyx/kuhy-credit':
         specifier: github:kuhyx/utils#kuhy-credit-v0.3.0&path:kuhy_credit/web
         version: https://codeload.github.com/kuhyx/utils/tar.gz/de2312429cdf1b94db318be698a7b9dc3a009f3e#path:kuhy_credit/web
+      '@kuhyx/ts-core':
+        specifier: github:kuhyx/utils#ts_core-v0.2.0&path:/ts_core
+        version: https://codeload.github.com/kuhyx/utils/tar.gz/3a10d879f43694e64fb3554a86197ba17463f7e0#path:/ts_core
       '@kuhyx/web-ui':
         specifier: github:kuhyx/utils#web_ui-v0.6.4&path:/web_ui
         version: https://codeload.github.com/kuhyx/utils/tar.gz/c5c776e71bfe4bdebe03d71e8ff53879b5018d1e#path:/web_ui(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(yaml@2.9.1))
@@ -807,6 +810,11 @@ packages:
   '@kuhyx/kuhy-credit@https://codeload.github.com/kuhyx/utils/tar.gz/de2312429cdf1b94db318be698a7b9dc3a009f3e#path:kuhy_credit/web':
     resolution: {gitHosted: true, integrity: sha512-PVCfbjgdrx7i6qx95E8tkAR5pZqJit/5IL1HmuVf0v8NH+zcl6PvKlV5UMigt0A81G2T9Fb828nxGZuCkje/WQ==, path: kuhy_credit/web, tarball: https://codeload.github.com/kuhyx/utils/tar.gz/de2312429cdf1b94db318be698a7b9dc3a009f3e}
     version: 0.3.0
+    engines: {node: '>=24', pnpm: '>=10'}
+
+  '@kuhyx/ts-core@https://codeload.github.com/kuhyx/utils/tar.gz/3a10d879f43694e64fb3554a86197ba17463f7e0#path:/ts_core':
+    resolution: {gitHosted: true, integrity: sha512-n5y8GKSqFlWD11OXHbVD6CwJCg3NDni6/sYShWZGuRkgSNiniGGeqgOoPDVdDsyE2r5qEW2eGz/VH24b1vuZ3Q==, path: /ts_core, tarball: https://codeload.github.com/kuhyx/utils/tar.gz/3a10d879f43694e64fb3554a86197ba17463f7e0}
+    version: 0.2.0
     engines: {node: '>=24', pnpm: '>=10'}
 
   '@kuhyx/web-ui@https://codeload.github.com/kuhyx/utils/tar.gz/c5c776e71bfe4bdebe03d71e8ff53879b5018d1e#path:/web_ui':
@@ -1913,10 +1921,6 @@ packages:
   lodash.merge@4.6.2:
     resolution: {integrity: sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==}
 
-  lru-cache@11.5.3:
-    resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
-    engines: {node: 20 || >=22}
-
   lru-cache@11.6.6:
     resolution: {integrity: sha512-Heyr7jU6mBSH7OHibrSrq9YqnGbWmIoYpJgGwhht+5bKBRHK1yPNf/OFk+1MnWTewID1IoALBqctcte5zvu/Kw==}
     engines: {node: 20 || >=22}
@@ -2370,10 +2374,6 @@ packages:
 
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
-
-  undici@8.12.4:
-    resolution: {integrity: sha512-8Mx+uNKKER2bA4AdtedkqRbwUCIJFr2nJckXRe5yrDqzePqwLP7VNcctN8/XdmDSbF7mS+jJKIszlL+vbam1VA==}
-    engines: {node: '>=22.19.0'}
 
   undici@8.14.1:
     resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
@@ -3164,6 +3164,8 @@ snapshots:
   '@keyv/serialize@1.1.1': {}
 
   '@kuhyx/kuhy-credit@https://codeload.github.com/kuhyx/utils/tar.gz/de2312429cdf1b94db318be698a7b9dc3a009f3e#path:kuhy_credit/web': {}
+
+  '@kuhyx/ts-core@https://codeload.github.com/kuhyx/utils/tar.gz/3a10d879f43694e64fb3554a86197ba17463f7e0#path:/ts_core': {}
 
   '@kuhyx/web-ui@https://codeload.github.com/kuhyx/utils/tar.gz/c5c776e71bfe4bdebe03d71e8ff53879b5018d1e#path:/web_ui(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(yaml@2.9.1))':
     dependencies:
@@ -4308,8 +4310,6 @@ snapshots:
 
   lodash.merge@4.6.2: {}
 
-  lru-cache@11.5.3: {}
-
   lru-cache@11.6.6: {}
 
   lru-cache@5.1.1:
@@ -4767,8 +4767,6 @@ snapshots:
 
   undici-types@8.9.0: {}
 
-  undici@8.12.4: {}
-
   undici@8.14.1: {}
 
   unified@11.0.5:
@@ -4785,7 +4783,7 @@ snapshots:
     dependencies:
       css-tree: 3.2.1
       fnv1a-64: 0.1.2
-      undici: 8.12.4
+      undici: 8.14.1
 
   unist-util-is@6.0.1:
     dependencies:
@@ -4816,7 +4814,7 @@ snapshots:
       chokidar: 5.0.0
       destr: 2.0.5
       h3: 1.15.11
-      lru-cache: 11.5.3
+      lru-cache: 11.6.6
       node-fetch-native: 1.6.7
       ofetch: 1.5.1
       ufo: 1.6.4

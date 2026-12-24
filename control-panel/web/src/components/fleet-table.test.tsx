@@ -71,14 +71,17 @@ describe("FleetTable sorting", () => {
   });
 });
 
-it("says so when a search matches no subsystem", async () => {
+it("finds a subsystem despite a typo and is never empty", async () => {
   const user = userEvent.setup();
   render(<FleetTable subsystems={STATUS.subsystems} />);
-  await user.type(screen.getByLabelText("Search Subsystem"), "zzz-nothing");
+  const search = screen.getByLabelText("Search Subsystem");
+  await user.type(search, "hosst");
+  expect(screen.getByRole("link", { name: "Hosts / DNS blocking" })).toBeInTheDocument();
+  await user.clear(search);
+  await user.type(search, "zzz-nothing");
   expect(
-    screen.getByRole("cell", { name: "No rows match the current filters." }),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: "Hosts / DNS blocking" })).not.toBeInTheDocument();
+    screen.queryByRole("cell", { name: "No rows match the current filters." }),
+  ).not.toBeInTheDocument();
 });
 
 it("shows each category as a spoken glyph and drops the Why sentence", () => {

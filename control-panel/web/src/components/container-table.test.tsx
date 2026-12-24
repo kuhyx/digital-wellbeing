@@ -30,14 +30,14 @@ describe("ContainerTable", () => {
     expect(within(ghost).getByRole("img", { name: "docker" })).toBeInTheDocument();
   });
 
-  it("says so when a search matches no container", async () => {
+  it("keeps the closest container when a search matches none", async () => {
     const user = userEvent.setup();
     render(<ContainerTable containers={SERVER.containers} />);
     await user.type(screen.getByLabelText("Search Container"), "nonexistent");
     expect(
-      screen.getByRole("cell", { name: "No rows match the current filters." }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Restart signal-api" })).not.toBeInTheDocument();
+      screen.queryByRole("cell", { name: "No rows match the current filters." }),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Show logs for / })).toHaveLength(1);
   });
 
   it("opens and closes the container's log in a row of its own", async () => {

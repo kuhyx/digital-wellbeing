@@ -1,3 +1,5 @@
+import { fuzzyFilter } from "@kuhyx/ts-core";
+
 import type {
   ColumnSpec,
   SortDirection,
@@ -27,18 +29,17 @@ export function applyTableState<T>(
   columns: readonly ColumnSpec<T>[],
   state: TableState,
 ): T[] {
-  const kept = rows.filter((row) => {
+  let kept = rows.filter((row) => {
     return columns.every((column) => {
-      const needle = (state.search[column.id] ?? "").trim().toLowerCase();
       const chosen = state.filters[column.id] ?? [];
-      const text = column.text(row);
-      return (
-        (needle === "" || text.toLowerCase().includes(needle)) &&
-        (chosen.length === 0 || chosen.includes(text))
-      );
+      return chosen.length === 0 || chosen.includes(column.text(row));
     });
-  },
-  );
+  });
+  // One column after another, so no search ever empties the table: with no
+  // match, the closest of the rows still there stays.
+  for (const column of columns) {
+    kept = fuzzyFilter(state.search[column.id] ?? "", kept, (row) => [column.text(row)]);
+  }
   const sorted = columns.find((column) => column.id === state.sort?.column);
   if (sorted === undefined || state.sort === null) return kept;
   const { direction } = state.sort;
