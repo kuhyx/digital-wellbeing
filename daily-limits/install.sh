@@ -7,6 +7,9 @@
 # through the pinned git URLs in pyproject.toml (the pins the other consumers
 # use). Then verifies the imports with that exact interpreter and enables the
 # timer.
+# On the standby PC (~/.config/failover/role says so) the timer runs
+# `--write-cache`, not `--sync`: Firebase holds ONE status and one queue of
+# phone requests, so a second PC would overwrite the main PC's numbers.
 # Idempotent. `--dry-run` prints every step instead of running it.
 # ============================================================================
 
@@ -20,7 +23,11 @@ readonly BIN="${HOME}/.local/bin/daily-limits"
 # The shared libraries, with crdt_sync's end-to-end API and its crypto deps.
 readonly RUNTIME_PROBE='import earned_time, sickdays, focus_project, nacl, argon2; from crdt_sync import open_encrypted_client'
 readonly UNITS=(daily-limits.service daily-limits.timer daily-limits-focus.service daily-limits-focus.path)
+readonly ROLE_FILE="${HOME}/.config/failover/role"
+readonly LOCAL_ONLY="${UNIT_DIR}/daily-limits.service.d/local-only.conf"
 DRY_RUN=0
+
+is_standby() { [[ "$(cat "$ROLE_FILE" 2>/dev/null)" == standby ]]; }
 
 log() { printf 'install: %s\n' "$1" >&2; }
 fail() {
@@ -70,7 +77,9 @@ verify_runtime() {
     fi
     # A run that cannot write the cache is the timer's failure; catch it now.
     # (--sync exits 0 when only Firebase failed; that is a logged warning.)
-    run "$BIN" --sync || fail "daily-limits --sync"
+    local mode=--sync
+    if is_standby; then mode=--write-cache; fi
+    run "$BIN" "$mode" || fail "daily-limits $mode"
 }
 
 install_units() {
@@ -80,6 +89,13 @@ install_units() {
     for unit in "${UNITS[@]}"; do
         run install -m 644 "$REPO_DIR/systemd/$unit" "$UNIT_DIR/"
     done
+    if is_standby; then
+        log "standby PC: the timer writes the local cache only, no Firebase"
+        run mkdir -p "${LOCAL_ONLY%/*}"
+        run install -m 644 "$REPO_DIR/systemd/local-only.conf" "$LOCAL_ONLY"
+    else
+        run rm -f "$LOCAL_ONLY"
+    fi
     run systemctl --user daemon-reload
     run systemctl --user enable --now daily-limits.timer daily-limits-focus.path
 }
