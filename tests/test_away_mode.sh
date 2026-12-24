@@ -31,6 +31,10 @@ def fails(work, kind=BaseException):
     return False
 
 
+# A PC up for hours: a fresh CI runner, up for a minute, read as a reboot.
+read_text = Path.read_text
+Path.read_text = lambda self, *a, **k: "9000.0 1.0" if str(self) == "/proc/uptime" else read_text(self, *a, **k)
+
 # --- the window ---
 now = datetime.now()
 stamp = lambda hours: f"{now + timedelta(hours=hours):%Y-%m-%dT%H:%M}"
