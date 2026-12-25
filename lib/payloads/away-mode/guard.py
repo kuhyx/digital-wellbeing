@@ -39,6 +39,7 @@ DISK_FULL = 0.95
 
 # Stopped in the window, started again after it. In the order of starting. The
 # automatic update is not here: its unit asks ``away-mode active`` itself.
+# pkgsync.timer is not here either: the package lists stay in step while away.
 HOLD = {
     "system": ["cups.socket", "cups.path", "cups.service"],
     "user": [
@@ -54,7 +55,6 @@ HOLD = {
         "wake-alarm-fallback.timer",
         "wake-alarm-rtc.timer",
         "omniroute-update.timer",
-        "pkgsync.timer",
         "wallpaper-rotator.timer",
     ],
 }
