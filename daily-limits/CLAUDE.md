@@ -13,7 +13,7 @@ Read README.md first, then DOCS-sources.md.
   sickdays picker (`_sick_picker.py`: `sickdays gui`, detached, a subprocess,
   never an import); that program owns its own writes. Two rows open their work
   the same way: `focus` (`_focus_open.py`: `focus_project.open`) and `leetcode`
-  (`_leetcode_open.py`: `leetcode_guard.open_cli`, the first suggested problem
+  (`_leetcode_open.py`: `leetcode-guard open`, the first suggested problem
   in the browser; its exit status is read, so a failed open shows the warning).
 - **The shadow week only shows.** `_alerts` may run `notify-send` and launch
   the splash through `systemd-run --user` (unit `daily-limits-shadow-splash`);
