@@ -57,9 +57,6 @@
 }
 
 /* Collapsed findings card: the heading stays on the disclosure marker's line. */
-details.card > summary {
-  cursor: pointer;
-}
 
 details.card > summary h2 {
   display: inline;

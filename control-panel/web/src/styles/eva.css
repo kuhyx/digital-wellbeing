@@ -39,7 +39,6 @@
 
   --eva-beat: 500ms;
   --eva-glow: 0 0 12px rgb(240 135 36 / 0.42);
-  --eva-alert-glow: 0 0 14px rgb(227 28 24 / 0.55);
   --eva-hazard: repeating-linear-gradient(-45deg, #e31c18 0 12px, #060405 12px 24px);
 
   color-scheme: dark;
@@ -72,7 +71,6 @@
 
 :root[data-skin="eva"] .masthead {
   border-bottom: 2px solid var(--accent);
-  box-shadow: 0 4px 0 -2px var(--bg), 0 5px 0 -2px var(--border);
 }
 
 :root[data-skin="eva"] .masthead-nav a:hover,
@@ -85,7 +83,6 @@
 :root[data-skin="eva"] main[data-alarm="on"]::before {
   animation: eva-blink calc(var(--eva-beat) * 2) steps(1, end) infinite;
   background: var(--eva-hazard);
-  box-shadow: var(--eva-alert-glow);
   content: "";
   display: block;
   height: 10px;

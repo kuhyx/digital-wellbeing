@@ -64,5 +64,5 @@ it("renders a dot that speaks the label and paints no tooltip", () => {
   render(<ProbeDot probe={probe({ status: 200 })} />);
   const dot = screen.getByRole("img", { name: "up 200" });
   expect(dot).not.toHaveAttribute("title");
-  expect(dot.style.backgroundColor).toBe("var(--success)");
+  expect(dot.style.getPropertyValue("--tone")).toBe("var(--success)");
 });

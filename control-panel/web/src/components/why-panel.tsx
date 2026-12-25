@@ -52,10 +52,10 @@ export function WhyPanel({ id }: Readonly<{ id: string }>): React.JSX.Element {
     <section aria-label="Why this is enforced">
       {why.signals.map((signal) => {
         return (
-          <p aria-label={signal.message} className="empty" key={signal.code} role="note">
+          <p aria-label={signal.message} className="signal" key={signal.code} role="note">
             <span
               className="dot"
-              style={{ backgroundColor: levelTone(signal.level) }}
+              style={{ "--tone": levelTone(signal.level) } as React.CSSProperties}
             />
             <span
               aria-hidden="true"
