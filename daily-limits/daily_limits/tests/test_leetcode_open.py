@@ -1,9 +1,10 @@
 # Copyright (c) 2026 Krzysztof Rudnicki
-"""Running ``leetcode_guard.open_cli``: system python, exit status, never a crash."""
+"""Running ``leetcode-guard open``: the built guard, exit status, never a crash."""
 
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 import subprocess
 from typing import TYPE_CHECKING
 
@@ -18,7 +19,10 @@ if TYPE_CHECKING:
     from daily_limits import _report
     from daily_limits.tests._fake_tk import FakeWidget
 
-ARGV = ["/usr/bin/python3", "-m", "leetcode_guard.open_cli"]
+ARGV = [
+    f"{Path.home()}/.local/lib/leetcode-guard/current/bin/leetcode-guard",
+    "open",
+]
 
 
 def _exits(monkeypatch: pytest.MonkeyPatch, code: int) -> list[tuple[object, ...]]:
@@ -58,10 +62,10 @@ def test_a_nonzero_exit_is_a_failed_open(
     _exits(monkeypatch, 1)
     with caplog.at_level(logging.WARNING):
         assert _leetcode_open.launch() == "could not open a LeetCode problem"
-    assert "leetcode_guard.open_cli exited 1" in caplog.text
+    assert "leetcode-guard open exited 1" in caplog.text
 
 
-def test_launch_survives_a_missing_python_and_a_hang(
+def test_launch_survives_a_missing_guard_and_a_hang(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     for error in (OSError("no such file"), subprocess.TimeoutExpired(ARGV, 1)):
@@ -74,7 +78,7 @@ def test_launch_survives_a_missing_python_and_a_hang(
         monkeypatch.setattr("daily_limits._leetcode_open.subprocess.run", broken)
         with caplog.at_level(logging.WARNING):
             assert _leetcode_open.launch() == _leetcode_open.FAILED
-    assert caplog.text.count("could not run leetcode_guard.open_cli") == 2
+    assert caplog.text.count("could not run leetcode-guard open") == 2
 
 
 def _leetcode_report() -> _report.Report:
