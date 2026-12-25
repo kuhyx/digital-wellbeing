@@ -35,7 +35,7 @@ export function ProbeDot({
       aria-label={probeLabel(probe)}
       className="dot probe-dot"
       role="img"
-      style={{ backgroundColor: probeTone(probe) }}
+      style={{ "--tone": probeTone(probe) } as React.CSSProperties}
     />
   );
 }

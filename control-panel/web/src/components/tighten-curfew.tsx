@@ -161,7 +161,7 @@ export function MutationOutcome({
   return (
     <div aria-label={result.summary} className="outcome" role="status">
       <p>
-        <span className="dot" style={{ backgroundColor: tone }} />
+        <span className="dot" style={{ "--tone": tone } as React.CSSProperties} />
         <span aria-hidden="true" title={label}>{glyph}</span>
       </p>
       {result.stderr !== "" && <pre className="log">{result.stderr}</pre>}

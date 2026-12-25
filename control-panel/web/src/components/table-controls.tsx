@@ -128,8 +128,8 @@ Body row shown when every row is filtered out.
 export function NoMatchRow({ colSpan }: Readonly<{ colSpan: number }>): React.JSX.Element {
   return (
     <tr>
-      <td aria-label="No rows match the current filters." className="empty" colSpan={colSpan}>
-        {GLYPH.none}
+      <td aria-label="No rows match the current filters." colSpan={colSpan}>
+        <div className="empty">{GLYPH.none}</div>
       </td>
     </tr>
   );

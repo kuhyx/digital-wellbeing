@@ -38,7 +38,7 @@ export function AnomalyBanner({
             >
               <span
                 className="dot"
-                style={{ backgroundColor: levelTone(anomaly.severity) }}
+                style={{ "--tone": levelTone(anomaly.severity) } as React.CSSProperties}
               />
               <a href={`#/s/${anomaly.subsystem}`}>
                 <code>{anomaly.subsystem}</code>

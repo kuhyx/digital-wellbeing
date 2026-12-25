@@ -28,7 +28,7 @@ describe("MutationOutcome", () => {
       />,
     );
     const dot = container.querySelector<HTMLElement>(".dot")!;
-    expect(dot.style.backgroundColor).toBe("var(--warning)");
+    expect(dot.style.getPropertyValue("--tone")).toBe("var(--warning)");
     expect(screen.getByRole("status", { name: "no" })).toHaveTextContent("⊘");
     // The script's own output, verbatim.
     expect(container.querySelector("pre")).toHaveTextContent("not stricter");
@@ -39,14 +39,14 @@ describe("MutationOutcome", () => {
       <MutationOutcome result={outcome({ ok: true, summary: "done" })} />,
     );
     expect(
-      (good.querySelector<HTMLElement>(".dot")!).style.backgroundColor,
+      (good.querySelector<HTMLElement>(".dot")!).style.getPropertyValue("--tone"),
     ).toBe("var(--success)");
     expect(screen.getByRole("status", { name: "done" })).toHaveTextContent("✓");
     const { container: bad } = render(
       <MutationOutcome result={outcome({ summary: "broken" })} />,
     );
     expect(
-      (bad.querySelector<HTMLElement>(".dot")!).style.backgroundColor,
+      (bad.querySelector<HTMLElement>(".dot")!).style.getPropertyValue("--tone"),
     ).toBe("var(--danger)");
     expect(screen.getByRole("status", { name: "broken" })).toHaveTextContent("✕");
   });

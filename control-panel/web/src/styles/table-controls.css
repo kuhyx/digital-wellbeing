@@ -34,10 +34,6 @@
   text-transform: none;
 }
 
-.column-filter summary {
-  cursor: pointer;
-}
-
 .column-filter summary:focus-visible {
   outline: var(--focus-ring);
 }

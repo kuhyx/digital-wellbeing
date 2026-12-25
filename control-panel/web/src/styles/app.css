@@ -140,11 +140,7 @@ a:focus-visible {
 }
 
 .dot {
-  border-radius: 50%;
-  flex: none;
-  height: 10px;
-  margin-top: 6px;
-  width: 10px;
+  margin-top: 8px;
 }
 
 .anomaly-title {
@@ -196,21 +192,9 @@ a:focus-visible {
 }
 
 .log {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
   max-height: 60vh;
-  overflow: auto;
-  padding: var(--space-3);
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.empty {
-  color: var(--text-muted);
-  padding: var(--space-3) 0;
 }
 
 .sr-only {
@@ -255,10 +239,6 @@ a:focus-visible {
 .artifact {
   border-top: 1px solid var(--border);
   padding: var(--space-2) 0;
-}
-
-.artifact summary {
-  cursor: pointer;
 }
 
 .artifact .log {
@@ -319,4 +299,10 @@ a:focus-visible {
   display: flex;
   justify-content: flex-end;
   padding: var(--space-4, 16px) 0;
+}
+
+/* One reason of the why panel: a dot, a glyph and the number, in a muted line. */
+.signal {
+  color: var(--text-muted);
+  padding: var(--space-3) 0;
 }
