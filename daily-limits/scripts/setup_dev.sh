@@ -12,9 +12,10 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly REPO_DIR
 readonly VENV="${REPO_DIR}/.venv"
 
+# uv, not `python -m pip`: a venv that `uv sync` made here (the night run does)
+# has no pip.
 if [[ ! -x "${VENV}/bin/python" ]]; then
-    python3 -m venv "$VENV"
+    uv venv --quiet "$VENV"
 fi
-"${VENV}/bin/python" -m pip install --quiet --upgrade pip
-"${VENV}/bin/python" -m pip install --quiet -e "${REPO_DIR}[dev]"
+uv pip install --quiet --python "${VENV}/bin/python" -e "${REPO_DIR}[dev]"
 "${VENV}/bin/python" -c "import daily_limits, earned_time, crdt_sync, pytest, mypy, pylint; print('dev venv OK')"
