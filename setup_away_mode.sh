@@ -8,6 +8,7 @@
 #   sudo away-mode on 2026-12-23T20:00 2026-12-27T12:00
 #   away-mode status
 #   sudo away-mode off                  # end it now
+#   sudo away-mode heat on [END] | off  # only the heat guard, at any time
 
 set -euo pipefail
 

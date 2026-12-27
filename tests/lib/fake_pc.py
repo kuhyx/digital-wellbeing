@@ -14,6 +14,7 @@ import heat
 tmp = Path(sys.argv[1])
 conf = tmp / "away-mode.conf"
 guard.AWAY_CONF = away_mode.CONF = conf
+switch = away_mode.SWITCH = tmp / "away-mode-heat.conf"
 
 
 def put(path, value):

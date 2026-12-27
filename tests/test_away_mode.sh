@@ -124,8 +124,8 @@ assert not again.knobs.state.exists() and not again.notes_file.exists()
 
 # --- no reading, or a graphics card fan stands still: told once, stays on ---
 for file, value, title in [
-    ("hwmon1/temp1_input", "x", "Away mode: no reading from: CPU"),
-    ("hwmon3/fan2_input", 0, "Away mode: a graphics card fan stands still"),
+    ("hwmon1/temp1_input", "x", "Heat guard: no reading from: CPU"),
+    ("hwmon3/fan2_input", 0, "Heat guard: a graphics card fan stands still"),
 ]:
     pc = Pc(f"told-{value}")
     put(pc.hw / file, value)

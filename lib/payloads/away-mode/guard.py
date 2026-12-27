@@ -1,4 +1,9 @@
-"""The guard of away mode: what it holds, what it watches, what it does."""
+"""The guard of away mode: what it holds, what it watches, what it does.
+
+Two duties. The heat (fans, clock, less and less work) is on in the window, and
+whenever kuhy switches it on. The rest (no desktop, no sound) is on only in the
+window.
+"""
 
 from __future__ import annotations
 
@@ -12,7 +17,17 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from heat import CPU_FAN, GPU_FAN, LIMITS_C, PAUSE, STOPPED_RPM, Heat, excess
+from heat import (
+    CPU_FAN,
+    GPU_FAN,
+    LIMITS_C,
+    PAUSE,
+    STOPPED_RPM,
+    Heat,
+    Readings,
+    excess,
+    read_sensors,
+)
 from phone_push import Outbox
 from quiet_hours import (
     AWAY_CONF,
@@ -116,6 +131,7 @@ class Away:
     alerted: dict[str, float] = field(default_factory=dict)
     entered: float | None = None
     greeted: bool = False
+    waited: int = 0  # rounds in which quiet hours still had the fans
     next_minute: float = 0.0
     next_smart: float = 0.0
     last_report: datetime = field(default_factory=datetime.now)
@@ -127,34 +143,9 @@ class Away:
 
     # --- what the machine says ---
 
-    def readings(self) -> dict[str, float | None]:
+    def readings(self) -> Readings:
         """Every watched value; None where a sensor does not answer."""
-        hwmon = self.knobs.sys_root / "class/hwmon"
-
-        def read(driver: str, name: str, scale: int = 1000) -> list[float] | None:
-            try:
-                return [
-                    int((path / name).read_text()) / scale
-                    for path in hwmon.glob("hwmon*")
-                    if (path / "name").read_text().strip().startswith(driver)
-                ] or None
-            except (OSError, ValueError):
-                return None
-
-        temps = {
-            "CPU": read("k10temp", "temp1_input"),
-            "graphics card": read("gpufan", "temp1_input"),
-            "graphics memory": read("gpufan", "temp3_input"),
-            "SSD": read("nvme", "temp1_input"),
-            "memory": read("spd5118", "temp1_input"),
-            "mainboard": read("nct6", "temp1_input"),
-        }
-        found = {name: max(got) if got else None for name, got in temps.items()}
-        cpu_fan = read("nct6", "fan2_input", 1)
-        card = [read("gpufan", f"fan{i}_input", 1) for i in (1, 2)]
-        found[CPU_FAN] = cpu_fan[0] if cpu_fan else None
-        found[GPU_FAN] = min(c[0] for c in card) if all(card) else None
-        return found
+        return read_sensors(self.knobs.sys_root)
 
     def desktop_on(self) -> bool:
         """Whether a graphical login or session can be used."""
@@ -219,13 +210,13 @@ class Away:
             elif value is None:
                 self.alert(
                     f"no {name}",
-                    f"Away mode: no reading from: {name}",
+                    f"Heat guard: no reading from: {name}",
                     "The other sensors still work. The PC stays on.",
                 )
             else:
                 self.alert(
                     name,
-                    "Away mode: a graphics card fan stands still",
+                    "Heat guard: a graphics card fan stands still",
                     "The PC stays on, and works less if the card gets hot.",
                 )
         why = self.heat.step(seen, now)
@@ -332,21 +323,35 @@ class Away:
                 fine = "The PC needs a look"
             self.outbox.put(fine, self.summary(), "state")
 
-    # --- the window ---
+    # --- the window, and the heat ---
 
-    def tick(self) -> None:
-        """One round inside the window."""
-        if self.entered is None:
+    def arrive(self) -> None:
+        """Note that the window began: a crash past its end still gives all back."""
+        self.note(away=True)
+
+    def tick(self, *, gone: bool = True, heat: bool = True, fans: bool = True) -> None:
+        """One round. ``gone``: in the window. ``fans``: they are free to take."""
+        if gone and self.entered is None:
             self.entered = time.monotonic()
             self.greeted, self.last_report = False, datetime.now()
             log("away: the guard starts")
-        why = self.part(self.danger)
-        if why:
-            self.power_off(why)
-        if not self.knobs.state.exists():
-            self.part(self.knobs.enter)
-        self.part(self.knobs.step)
-        if time.monotonic() >= self.next_minute:
+            self.part(self.arrive)
+        if heat:
+            why = self.part(self.danger)
+            if why:
+                self.power_off(why)
+        else:
+            self.since.clear()
+            if self.heat.level or self.heat.since:
+                self.part(self.heat.release)
+        if heat and fans:
+            if not self.knobs.state.exists():
+                self.part(self.knobs.enter)
+            self.part(self.knobs.step)
+        elif self.knobs.state.exists():
+            self.part(self.knobs.release)
+            log("the fans and the clock are as before")
+        if gone and time.monotonic() >= self.next_minute:
             self.next_minute = time.monotonic() + 60
             chores = [self.disks, self.report]
             if self.heat.level < PAUSE:  # in a pause the user's systemd may hang
@@ -354,11 +359,15 @@ class Away:
             for chore in chores:
                 self.part(chore)
 
-    def leave(self) -> None:
-        """Give everything back. Also after a crash or a reboot past the end."""
+    def leave(self, *, heat: bool = False) -> None:
+        """Give everything back. Also after a crash or a reboot past the end.
+
+        ``heat``: the heat guard stays on, so the fans and the steps do too.
+        """
         log("away mode ends")
-        self.part(self.heat.release)
-        self.part(self.knobs.release)
+        if not heat:
+            self.part(self.heat.release)
+            self.part(self.knobs.release)
         notes = self.notes()
         for scope, ctl in CTL.items():
             if notes.get(scope):

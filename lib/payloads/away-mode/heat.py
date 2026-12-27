@@ -1,4 +1,4 @@
-"""Heat in away mode: less work long before a part gets too hot.
+"""Heat, in away mode and when kuhy asks: less work long before a part gets too hot.
 
 The steps, each only when the one before was not enough:
 
@@ -64,6 +64,35 @@ MANAGER = "user.slice/user-1000.slice/user@1000.service"
 JOBS = [f"{MANAGER}/{name}.slice" for name in ("capped", "todoimpl", "app")]
 
 Readings = dict[str, float | None]
+
+
+def read_sensors(sys_root: Path) -> Readings:
+    """Every watched value; None where a sensor does not answer."""
+
+    def read(driver: str, name: str, scale: int = 1000) -> list[float] | None:
+        try:
+            return [
+                int((path / name).read_text()) / scale
+                for path in (sys_root / "class/hwmon").glob("hwmon*")
+                if (path / "name").read_text().strip().startswith(driver)
+            ] or None
+        except (OSError, ValueError):
+            return None
+
+    temps = {
+        "CPU": read("k10temp", "temp1_input"),
+        "graphics card": read("gpufan", "temp1_input"),
+        "graphics memory": read("gpufan", "temp3_input"),
+        "SSD": read("nvme", "temp1_input"),
+        "memory": read("spd5118", "temp1_input"),
+        "mainboard": read("nct6", "temp1_input"),
+    }
+    found: Readings = {name: max(got) if got else None for name, got in temps.items()}
+    cpu_fan = read("nct6", "fan2_input", 1)
+    card = [read("gpufan", f"fan{i}_input", 1) for i in (1, 2)]
+    found[CPU_FAN] = cpu_fan[0] if cpu_fan else None
+    found[GPU_FAN] = min(c[0] for c in card) if all(card) else None
+    return found
 
 
 def over(readings: Readings, table: dict[str, int]) -> list[str]:
