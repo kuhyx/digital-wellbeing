@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from fans import FullFans
 from heat import (
     CPU_FAN,
     GPU_FAN,
@@ -29,15 +30,7 @@ from heat import (
     read_sensors,
 )
 from phone_push import Outbox
-from quiet_hours import (
-    AWAY_CONF,
-    AWAY_STATE,
-    MIN_KHZ,
-    USER,
-    QuietHours,
-    log,
-    next_khz,
-)
+from quiet_hours import AWAY_CONF, USER, log
 
 NOTES = Path("/var/lib/away-mode/notes.json")
 LOCK_STATE = Path("/var/lib/night-lockdown/state")
@@ -46,7 +39,6 @@ UNLOCK = "/usr/local/bin/night-lockdown-unlock.sh"
 PARK = "/usr/local/bin/night-lockdown-park.sh"
 DESKTOP = "lightdm.service"
 
-FULL_DUTY, GPU_FAST_DUTY = 255, 200
 TICK_S, PATIENCE_S, HELLO_S = 3, 30, 120
 ALERT_AGAIN_S = 6 * 3600
 REPORT_HOURS = 9, 20
@@ -89,30 +81,6 @@ def sh(*cmd: str, seconds: int = 20) -> tuple[int, str]:
         log(f"{cmd[0]} did not work: {err}")
         return -1, ""
     return done.returncode, done.stdout
-
-
-class FullFans(QuietHours):
-    """The same knobs as in quiet hours, turned the other way."""
-
-    # How far the worst part is past its ease mark. None: the lowest clock.
-    past: float | None = None
-
-    def step(self) -> None:
-        """One tick: hold the fans, and slow the CPU down when a part is warm."""
-        known = self.past is not None
-        self.khz = next_khz(self.khz, self.past, 0, 0) if known else MIN_KHZ
-        self.apply()
-
-
-def full_fans(sys_root: Path = Path("/sys"), run: Path = Path("/run")) -> FullFans:
-    """The real machine's knobs."""
-    return FullFans(
-        sys_root=sys_root,
-        state=run / AWAY_STATE.name,
-        start_duty=FULL_DUTY,
-        duty=FULL_DUTY,  # a restart after a crash goes on without ``enter``
-        gpu_duty=GPU_FAST_DUTY,
-    )
 
 
 @dataclass
@@ -350,7 +318,6 @@ class Away:
             self.part(self.knobs.step)
         elif self.knobs.state.exists():
             self.part(self.knobs.release)
-            log("the fans and the clock are as before")
         if gone and time.monotonic() >= self.next_minute:
             self.next_minute = time.monotonic() + 60
             chores = [self.disks, self.report]

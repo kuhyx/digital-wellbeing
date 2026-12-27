@@ -29,7 +29,7 @@ readonly BANNER="# Managed by setup_away_mode.sh -- do not edit by hand."
 install -m 755 "$PAYLOADS/night-lockdown-unlock.sh" /usr/local/bin/night-lockdown-unlock.sh
 
 install -Dm 755 -t "$PROGRAM_DIR" "$PAYLOADS/away-mode/away_mode.py"
-install -m 644 -t "$PROGRAM_DIR" "$PAYLOADS"/away-mode/{guard,heat,phone_push}.py
+install -m 644 -t "$PROGRAM_DIR" "$PAYLOADS"/away-mode/{fans,guard,heat,phone_push}.py
 ln -sfn /usr/local/bin/quiet-hours.py "$PROGRAM_DIR/quiet_hours.py"
 ln -sfn "$PROGRAM_DIR/away_mode.py" "$COMMAND"
 

@@ -41,7 +41,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from guard import CTL, TICK_S, Away, full_fans, sh
+from fans import full_fans
+from guard import CTL, TICK_S, Away, sh
 from heat import CRAWL_C, EASE_C, LIMITS_C
 from phone_push import Outbox, push
 from quiet_hours import AWAY_CONF as CONF

@@ -178,11 +178,19 @@ class QuietHours:
     def hold_gpu(self) -> None:
         """Keep the card's fans constant and its power limit low."""
         card = self.gpu()
+        if not card:
+            return
+        mode, power = card / "pwm1_enable", card / "power1_max"
+        if str(mode) not in self.saved:  # it may answer only after ``enter``
+            self._load()
+            self.saved.setdefault(str(power), power.read_text().strip())
+            self.saved[str(mode)] = "2"  # automatic
+            self._save()
         # Written only when lost (suspend): each write makes the fans hunt.
-        if not card or (card / "pwm1_enable").read_text().strip() == "1":
+        if mode.read_text().strip() == "1":
             return
         try:
-            (card / "power1_max").write_text(str(GPU_POWER_UW))
+            power.write_text(str(GPU_POWER_UW))
             for fan in ("pwm1", "pwm2"):
                 (card / fan).write_text(str(self.gpu_duty))
         except OSError as err:  # the other fans must stay quiet
@@ -193,12 +201,6 @@ class QuietHours:
         self._load()
         touched = [Path(f"{h}_enable") for h in self.headers()]
         touched += self.policies("scaling_min_freq") + self.policies("scaling_max_freq")
-        card = self.gpu()
-        if card:
-            touched.append(card / "power1_max")
-            self.saved[str(card / "pwm1_enable")] = "2"  # automatic
-        else:
-            log("no gpu-fan module: the graphics card's fans stay automatic")
         for path in touched:
             self.saved.setdefault(str(path), path.read_text().strip())
         self._save()

@@ -18,6 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from fans import on_card
 from quiet_hours import log
 
 # Full load reached CPU 74, card 63, its memory 76, SSD 75, memory 50, board 51.
@@ -79,19 +80,28 @@ def read_sensors(sys_root: Path) -> Readings:
         except (OSError, ValueError):
             return None
 
+    def card() -> list[list[float] | None]:
+        files = {"temp1_input": 1000, "temp3_input": 1000, "fan1_input": 1}
+        files["fan2_input"] = 1
+        return [read("gpufan", name, scale) for name, scale in files.items()]
+
+    try:
+        temp, memory, *card_fans = on_card(card)
+    except TimeoutError:  # the other parts must stay watched
+        temp = memory = None
+        card_fans = [None]
     temps = {
         "CPU": read("k10temp", "temp1_input"),
-        "graphics card": read("gpufan", "temp1_input"),
-        "graphics memory": read("gpufan", "temp3_input"),
+        "graphics card": temp,
+        "graphics memory": memory,
         "SSD": read("nvme", "temp1_input"),
         "memory": read("spd5118", "temp1_input"),
         "mainboard": read("nct6", "temp1_input"),
     }
     found: Readings = {name: max(got) if got else None for name, got in temps.items()}
     cpu_fan = read("nct6", "fan2_input", 1)
-    card = [read("gpufan", f"fan{i}_input", 1) for i in (1, 2)]
     found[CPU_FAN] = cpu_fan[0] if cpu_fan else None
-    found[GPU_FAN] = min(c[0] for c in card) if all(card) else None
+    found[GPU_FAN] = min(f[0] for f in card_fans) if all(card_fans) else None
     return found
 
 

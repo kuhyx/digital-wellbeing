@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 import away_mode
+import fans
 import guard
 import heat
 
@@ -108,7 +109,7 @@ class Pc:
         """A new process of the guard."""
         (self.root / "run").mkdir(exist_ok=True)
         return guard.Away(
-            knobs=guard.full_fans(self.root / "sys", self.root / "run"),
+            knobs=fans.full_fans(self.root / "sys", self.root / "run"),
             outbox=Phone(), sh=self.sh, sleep=lambda seconds: None,
             notes_file=self.root / "var/notes.json",
             lock_state=self.root / "lock", **more,
