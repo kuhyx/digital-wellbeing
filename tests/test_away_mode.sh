@@ -11,7 +11,11 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$REPO_DIR/lib/payloads/away-mode:$REPO_DIR/tests/lib" \
 	python3 - "$TMP_DIR" <<'PY'
+import http.server
 import json
+import sys
+import tempfile
+import threading
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -188,6 +192,40 @@ box.flush(0.3)
 box.put("two", "", "")
 box.flush(5)
 assert [title for title, *_ in tries] == ["one", "one", "two"] and not box.queue
+
+# --- the message itself: a login, then one write that app-store understands ---
+seen = []
+
+
+class Google(http.server.BaseHTTPRequestHandler):
+    def answer(self):
+        sent = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        seen.append((self.command, self.path, sent))
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b'{"id_token": "T"}')
+
+    do_POST = do_PUT = answer
+
+    def log_message(self, *_):
+        pass
+
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Google)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}"
+folder = Path(tempfile.mkdtemp(dir=sys.argv[1]))
+phone_push.DATABASE_FILE, phone_push.LOGIN_FILE = folder / "database", folder / "login"
+phone_push.TOKEN_URL = f"{url}/token"
+phone_push.DATABASE_FILE.write_text(json.dumps({"apiKey": "K", "databaseUrl": f"{url}/"}))
+phone_push.LOGIN_FILE.write_text(json.dumps({"refresh_token": "R"}))
+phone_push.push("Hot", "CPU 95", "too-hot: CPU")
+(_, login, form), (method, path, sent) = seen
+assert (login, form) == ("/token?key=K", "grant_type=refresh_token&refresh_token=R")
+assert (method, path) == ("PUT", "/wake/v1/com-kuhy-app_store-note-too_hot_CPU.json?auth=T")
+event = json.loads(sent)
+assert event["data"] == {"title": "Hot", "body": "CPU 95"} and event["id"] == str(event["at"])
+assert abs(event["at"] / 1000 - time.time()) < 60
 print("away mode: all checks passed")
 PY
 

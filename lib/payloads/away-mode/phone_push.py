@@ -1,11 +1,15 @@
-"""Messages from the PC to kuhy's phone, through his own app store app."""
+"""Messages from the PC to kuhy's phone, through his own app store app.
+
+One small write to his Realtime Database for each message. The store on the
+phone holds a stream open on it and shows the message with a sound (app-store:
+WakeStream.kt, TapNote.kt). A phone that was offline reads the last message of
+each kind when it is back, for four days.
+"""
 
 from __future__ import annotations
 
-import base64
 import json
-import subprocess
-import tempfile
+import re
 import threading
 import time
 import urllib.parse
@@ -17,71 +21,38 @@ from typing import Any
 
 from quiet_hours import USER, log
 
-TOPIC_FILE = Path(f"/home/{USER}/data/cloud/apps/push.json")
-KEY_FILE = Path(f"/home/{USER}/.config/todoImplementer/fcm-service-account.json")
-SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
-GRANT = "urn:ietf:params:oauth:grant-type:jwt-bearer"
-SEND_URL = "https://fcm.googleapis.com/v1/projects/{}/messages:send"
+CONFIG = Path(f"/home/{USER}/.config")
+# Both belong to other programs and are only read here.
+DATABASE_FILE = CONFIG / "crdt-sync/firebase.json"
+LOGIN_FILE = CONFIG / "todoImplementer/firebase_auth.json"
+TOKEN_URL = "https://securetoken.googleapis.com/v1/token"
+NODE = "wake/v1/com-kuhy-app_store-note-"
 
 
-def _post(url: str, body: bytes, headers: dict[str, str]) -> dict[str, Any]:
-    request = urllib.request.Request(url, body, headers)
+def _send(method: str, url: str, query: dict[str, str], body: bytes) -> dict[str, Any]:
+    full = f"{url}?{urllib.parse.urlencode(query)}"
+    request = urllib.request.Request(full, body, method=method)
     with urllib.request.urlopen(request, timeout=10) as answer:
         return json.load(answer)
 
 
-def _token(key: dict[str, str]) -> str:
-    """Google's access token for the key: a JWT, signed RS256 by openssl."""
-
-    def b64(raw: bytes) -> str:
-        return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
-
-    now = int(time.time())
-    claims = {
-        "iss": key["client_email"],
-        "scope": SCOPE,
-        "aud": key["token_uri"],
-        "iat": now,
-        "exp": now + 3600,
-    }
-    head = {"alg": "RS256", "typ": "JWT"}
-    text = ".".join(b64(json.dumps(part).encode()) for part in (head, claims))
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8") as pem:  # mode 0600
-        pem.write(key["private_key"])
-        pem.flush()
-        signed = subprocess.run(
-            ["openssl", "dgst", "-sha256", "-sign", pem.name],
-            input=text.encode(),
-            capture_output=True,
-            check=True,
-            timeout=10,
-        )
-    form = {"grant_type": GRANT, "assertion": f"{text}.{b64(signed.stdout)}"}
-    body = urllib.parse.urlencode(form).encode()
-    return _post(key["token_uri"], body, {})["access_token"]
-
-
 def push(title: str, body: str, tag: str) -> None:
     """Show a message on the phone. Raises when it was not taken."""
-    key = json.loads(KEY_FILE.read_text())
-    message = {
-        "topic": json.loads(TOPIC_FILE.read_text())["topic"],
-        "notification": {"title": title, "body": body},
-        "android": {
-            "priority": "HIGH",
-            "ttl": "345600s",  # four days: the phone may be offline
-            "notification": {
-                "tag": f"away-{tag}",  # a new one replaces the old one
-                "notification_priority": "PRIORITY_MAX",
-                "default_sound": True,
-            },
-        },
-    }
-    _post(
-        SEND_URL.format(key["project_id"]),
-        json.dumps({"message": message}).encode(),
-        {"Authorization": f"Bearer {_token(key)}", "Content-Type": "application/json"},
-    )
+    database = json.loads(DATABASE_FILE.read_text())
+    login = json.loads(LOGIN_FILE.read_text())
+    form = {"grant_type": "refresh_token", "refresh_token": login["refresh_token"]}
+    token = _send(
+        "POST",
+        TOKEN_URL,
+        {"key": database["apiKey"]},
+        urllib.parse.urlencode(form).encode(),
+    )["id_token"]
+    now = time.time_ns() // 1_000_000
+    event = {"id": str(now), "at": now, "data": {"title": title, "body": body}}
+    # A new one replaces the old one with the same tag.
+    node = NODE + (re.sub(r"[^A-Za-z0-9]+", "_", tag) or "pc")
+    url = f"{database['databaseUrl'].rstrip('/')}/{node}.json"
+    _send("PUT", url, {"auth": token}, json.dumps(event).encode())
 
 
 class Outbox:
@@ -112,6 +83,8 @@ class Outbox:
                 try:
                     self.send(*self.queue[0])
                 except Exception as err:  # noqa: BLE001 - whatever it was: again
-                    log(f"phone not reached, again in a minute: {err}")
+                    # Not its text: that can hold the address, and so the token.
+                    why = f"{type(err).__name__} {getattr(err, 'code', '')}".strip()
+                    log(f"phone not reached, again in a minute: {why}")
                     break
                 self.queue.popleft()
