@@ -309,6 +309,58 @@
 0.0.0.0 www.takeaway.com
 0.0.0.0 api.takeaway.com
 
+# Added 2026-12-29 with the ban of the apps on the phone (phone-focus-mode,
+# focus_policy/banned.py): the sites its DNS block has and this list lacked.
+0.0.0.0 foodango.pl
+0.0.0.0 www.foodango.pl
+0.0.0.0 mamyito.pl
+0.0.0.0 www.mamyito.pl
+0.0.0.0 api.mamyito.pl
+0.0.0.0 dominospizza.pl
+0.0.0.0 www.dominospizza.pl
+0.0.0.0 m.kfc.pl
+0.0.0.0 static.kfc.pl
+0.0.0.0 dagrasso.pl
+0.0.0.0 www.dagrasso.pl
+0.0.0.0 api.dagrasso.pl
+0.0.0.0 zamow.dagrasso.pl
+0.0.0.0 cdn.dagrasso.pl
+0.0.0.0 pasibus.pl
+0.0.0.0 www.pasibus.pl
+0.0.0.0 app.pasibus.pl
+0.0.0.0 upmenu.com
+0.0.0.0 www.upmenu.com
+0.0.0.0 restaumatic.com
+0.0.0.0 www.restaumatic.com
+0.0.0.0 app.restaumatic.com
+0.0.0.0 lieferando.de
+0.0.0.0 www.lieferando.de
+0.0.0.0 just-eat.com
+0.0.0.0 www.just-eat.com
+0.0.0.0 just-eat.co.uk
+0.0.0.0 www.just-eat.co.uk
+0.0.0.0 thuisbezorgd.nl
+0.0.0.0 www.thuisbezorgd.nl
+0.0.0.0 app.doordash.com
+0.0.0.0 cdn.doordash.com
+0.0.0.0 foodora.com
+0.0.0.0 www.foodora.com
+0.0.0.0 static.foodora.com
+0.0.0.0 foodora.se
+0.0.0.0 www.foodora.se
+0.0.0.0 api.foodora.se
+0.0.0.0 talabat.com
+0.0.0.0 www.talabat.com
+0.0.0.0 m.talabat.com
+0.0.0.0 api.talabat.com
+0.0.0.0 zomato.com
+0.0.0.0 www.zomato.com
+0.0.0.0 m.zomato.com
+0.0.0.0 api.zomato.com
+0.0.0.0 goflink.com
+0.0.0.0 www.goflink.com
+0.0.0.0 api.goflink.com
+
 # Fast food chain apps and websites
 0.0.0.0 mcdonalds.com
 0.0.0.0 www.mcdonalds.com
