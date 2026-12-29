@@ -10,6 +10,7 @@ const Map<String, String> _icons = {
   'tutor': '⚙',
   // The focus project's earner; labels are spoken only, so it needs a glyph.
   'focus': '🎯',
+  'cs2': '🔫',
 };
 
 /// The icon for earner [name], or a bullet for one the phone does not know.

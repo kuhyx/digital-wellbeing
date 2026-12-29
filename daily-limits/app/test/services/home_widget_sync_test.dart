@@ -54,6 +54,7 @@ void main() {
     expect(earnerIcon('reading'), '📖');
     expect(earnerIcon('tutor'), '⚙');
     expect(earnerIcon('focus'), '🎯');
+    expect(earnerIcon('cs2'), '🔫');
     expect(earnerIcon('unknown-earner'), '•');
   });
 
