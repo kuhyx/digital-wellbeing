@@ -44,3 +44,21 @@ telepizza.pl
 burgerking.pl
 dagrasso.pl
 mcdonalds.pl
+
+# Added 2026-12-29 with the ban of the apps on the phone (phone-focus-mode).
+# Every entry resolved on that day.
+foodango.pl
+mamyito.pl
+pasibus.pl
+upmenu.com
+restaumatic.com
+lieferando.de
+just-eat.co.uk
+thuisbezorgd.nl
+doordash.com
+grubhub.com
+foodora.com
+foodora.se
+talabat.com
+zomato.com
+goflink.com
