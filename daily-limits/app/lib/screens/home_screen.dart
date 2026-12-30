@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart';
 import 'package:daily_limits/model/status.dart';
 import 'package:daily_limits/screens/home_footer.dart';
+import 'package:daily_limits/screens/home_grid.dart';
 import 'package:daily_limits/screens/home_sheets.dart';
 import 'package:daily_limits/screens/home_tile.dart';
 import 'package:daily_limits/screens/settings_screen.dart';
@@ -105,26 +106,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final status = outcome.status;
     final error = outcome.parseError ?? outcome.cache.lastError;
     final offline = status?.isOffline(DateTime.now()) ?? false;
-    Widget grid = LayoutBuilder(
-      builder: (context, box) => RefreshIndicator(
-        onRefresh: _controller.refresh,
-        // Zero scroll extent: the pull gesture survives, nothing scrolls.
-        // No overscroll indicator: Android's stretch would move the tiles.
-        child: ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: SizedBox(
-              height: box.maxHeight,
-              child: FitGrid(
-                columns: 2,
-                itemCount: (status?.gamingEnforced ?? true) ? 4 : 3,
-                itemBuilder: (context, i) => _tile(context, outcome, i),
-              ),
-            ),
-          ),
-        ),
-      ),
+    Widget grid = HomeGrid(
+      onRefresh: _controller.refresh,
+      itemCount: (status?.gamingEnforced ?? true) ? 4 : 3,
+      itemBuilder: (context, i) => _tile(context, outcome, i),
     );
     if (offline) grid = GreyedOut(child: grid);
     return Column(

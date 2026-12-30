@@ -136,6 +136,29 @@ void main() {
     expectNoVerticalScroll(tester);
   });
 
+  testWidgets('4K browser window: the tiles stay small, in the middle', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final controller = FakeController(
+      outcomeWith(published: now, status: fourEarners(now), fetchedAt: now),
+    );
+    await pump(tester, controller);
+    tester.view.physicalSize = const Size(3830, 2050);
+    tester.view.devicePixelRatio = 1;
+    await tester.pump();
+    final tiles = [
+      for (final k in ['shutdown', 'gaming', 'earners', 'ask'])
+        tester.getRect(find.byKey(Key('tile-$k'))),
+    ];
+    for (final t in tiles) {
+      expect(t.width, lessThanOrEqualTo(FitGrid.maxCell));
+      expect(t.height, lessThanOrEqualTo(FitGrid.maxCell));
+    }
+    expect((tiles.first.left + tiles.last.right) / 2, closeTo(3830 / 2, 1));
+    await expectReachable(tester);
+  });
+
   testWidgets(
     'Android drag: tiles stay put, pull still refreshes',
     variant: TargetPlatformVariant.only(TargetPlatform.android),
