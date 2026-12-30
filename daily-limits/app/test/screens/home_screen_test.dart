@@ -35,7 +35,7 @@ void main() {
     final controller = FakeController(null);
     await pump(tester, HomeScreen(controller: controller));
     expect(controller.starts, 1);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     expect(find.byKey(const Key('tile-ask')), findsNothing);
   });
 

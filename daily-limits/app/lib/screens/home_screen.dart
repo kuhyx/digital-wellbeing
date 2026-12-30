@@ -100,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _body(BuildContext context, SyncOutcome? outcome) {
     if (outcome == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppProgress());
     }
     final status = outcome.status;
     final error = outcome.parseError ?? outcome.cache.lastError;
@@ -230,10 +230,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _controller.latest(RequestKind.restDay),
     ].whereType<SentRequest>();
     if (reqs.any((r) => r.isPending)) {
-      return const SizedBox.square(
-        dimension: AppSpacing.lg,
-        child: CircularProgressIndicator(strokeWidth: 2),
-      );
+      return const AppProgress.small();
     }
     if (reqs.any((r) => r.timedOut && r.result == null)) {
       return Icon(

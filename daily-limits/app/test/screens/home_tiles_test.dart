@@ -85,7 +85,7 @@ void main() {
       outcomeWith(published: now, requests: [req(RequestKind.refresh)]),
     );
     await pump(tester, HomeScreen(controller: controller));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     controller.show(
       outcomeWith(
         published: now,

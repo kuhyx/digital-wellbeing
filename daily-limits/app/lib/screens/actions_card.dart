@@ -128,13 +128,7 @@ class _RequestLine extends StatelessWidget {
           key: Key('request-${request.kind.wire}'),
           children: [
             if (request.isPending)
-              Semantics(
-                label: spoken,
-                child: const SizedBox.square(
-                  dimension: AppSpacing.md,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
+              AppProgress.small(semanticsLabel: spoken),
             if (icon != null) Icon(icon, color: color, semanticLabel: spoken),
             if (date != null) ...[
               const SizedBox(width: AppSpacing.sm),

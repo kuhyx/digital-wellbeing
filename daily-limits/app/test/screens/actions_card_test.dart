@@ -79,7 +79,7 @@ void main() {
       find.bySemanticsLabel('Refresh: waiting for the PC'),
       findsOneWidget,
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
 
     await pump(
       tester,
@@ -114,7 +114,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgress), findsNothing);
     expect(enabled(tester, 'Refresh now'), isTrue);
     expect(enabled(tester, 'Declare rest day'), isTrue);
   });

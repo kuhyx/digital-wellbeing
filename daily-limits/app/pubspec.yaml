@@ -19,13 +19,13 @@ dependencies:
   crdt_sync_flutter:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_flutter-v0.10.2
+      ref: crdt_sync_flutter-v0.10.4
       path: crdt_sync_flutter
   # The shared palette, scales and theme. No local theme file to drift.
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.7.6
+      ref: design_system-v0.10.0
       path: design_system
   flutter:
     sdk: flutter
@@ -35,7 +35,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.3
+      ref: kuhy-credit-v0.4.8
       path: kuhy_credit/flutter
   # Flutter 3.50 deprecates package:flutter/material.dart; Material lives here.
   material_ui: 1.14.0
@@ -47,19 +47,11 @@ dependencies:
   sync_settings_ui:
     git:
       url: https://github.com/kuhyx/utils
-      ref: sync_settings_ui-v0.8.10
+      ref: sync_settings_ui-v0.8.11
       path: sync_settings_ui
   timezone: 0.11.2
   uuid: 4.7.0
   workmanager: 0.10.11
-
-# kuhy_credit pins an older design_system; the app decides.
-dependency_overrides:
-  design_system:
-    git:
-      url: https://github.com/kuhyx/utils
-      ref: design_system-v0.7.6
-      path: design_system
 
 dev_dependencies:
   # Generates the Android launcher icons from assets/icon/ (see
