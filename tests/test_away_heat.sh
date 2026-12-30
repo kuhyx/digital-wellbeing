@@ -57,7 +57,7 @@ for index, file, bad, name in [
     assert pc.work() == "paused", name
     pc.run(540)
     assert pc.work() == "paused" and pc.called("poweroff") == 0, name
-    assert pc.away.summary().startswith("All work is paused. ")
+    assert pc.away.summary().startswith("⏸ ")
     # That helped: one step at a time, and the clock starts low.
     put(sensor, good)
     pc.run(180)
@@ -70,9 +70,9 @@ for index, file, bad, name in [
     pc.run(120)
     assert val(pc.cpu0 / "scaling_max_freq") == "4200000", name
     told = [(t, tag) for t, _, tag in pc.away.outbox.sent if tag == "heat"]
-    assert told == [("The PC works very slowly now", "heat"),
-                    ("All work on the PC is paused", "heat"),
-                    ("The PC is cool again", "heat")], told
+    assert told == [("🐢 Slow", "heat"),
+                    ("⏸ Paused", "heat"),
+                    ("✅ Cool", "heat")], told
     # That did not help. The phone first, then no switch-on by the wake alarm.
     put(sensor, bad)
     pc.run(627)
@@ -82,7 +82,7 @@ for index, file, bad, name in [
     assert last[:3] == ["rtcwake -m disable", "systemctl poweroff -i",
                         "systemctl poweroff --force --force"], (name, last)
     title, body, _ = [m for m in pc.away.outbox.sent if m[0] != "flush"][-1]
-    assert title == "The PC switched itself off" and name in body, body
+    assert title == "⏻ Off" and name in body, body
     assert ("flush", 20, "") in pc.away.outbox.sent
 
 # Under the limit, but one slow core is still too much: paused, never off.
@@ -123,7 +123,7 @@ for _ in range(5):
     pc.run(200)
     assert pc.work() == "normal"
 told = [title for title, _, tag in pc.away.outbox.sent if tag == "heat"]
-assert told == ["The PC works very slowly now", "The PC is cool again"], told
+assert told == ["🐢 Slow", "✅ Cool"], told
 
 # The CPU fan stands still: slow for as long as it does, the heat decides more.
 pc = Pc("fan")

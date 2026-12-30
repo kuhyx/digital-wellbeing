@@ -9,3 +9,12 @@ kind = "tool"
 build = "daily-limits/app/scripts/build_site_app.sh"
 dist = "daily-limits/app/build/site"
 limits = "The day in the app is invented; no sync with a PC or phone, no widget or alerts. The shutdown timer is for Linux with systemd. The control panel and the pacman wrapper are not here."
+
+[one_word]
+names = ["Daily limits"]
+content = [
+  "daily-limits/app/web/builder/config.js",
+  "control-panel/control_panel/_anomalies.py",
+  "control-panel/control_panel/_rationale.py",
+]
+reason = "config.js writes the scripts and hosts lines the visitor downloads; the two Python files name findings that the web page gives only to the screen reader (aria-label) and paints as a glyph"

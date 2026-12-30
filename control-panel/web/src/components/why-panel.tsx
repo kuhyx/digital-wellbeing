@@ -94,7 +94,7 @@ export function WhyPanel({ id }: Readonly<{ id: string }>): React.JSX.Element {
           <summary>
             {artifact.label}
             <span className="category">
-              <Glyph glyph="📄" label={artifact.kind} title="doc" />
+              <Glyph glyph="📄" spoken={artifact.kind} title="doc" />
             </span>
           </summary>
           {artifact.excerpt === NO_ENTRIES ? (

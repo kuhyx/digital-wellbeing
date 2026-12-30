@@ -65,8 +65,8 @@ assert pc.up == set(), pc.up
 assert pc.called(guard.ENTER) == 1
 assert pc.called("poweroff") == 0
 (title, body, _), = pc.away.outbox.sent
-assert title == f"Away mode is on until {stamp(1).replace('T', ' ')}", title
-assert body.startswith("Desktop off. ") and "CPU 57," in body and "memory 49" in body
+assert title == f"✈ Away → {stamp(1).replace('T', ' ')}", title
+assert body.startswith("🖥 ✕ · ") and "CPU 57," in body and "memory 49" in body
 
 # The desktop or the sound comes back by itself: off again within a minute.
 pc.up |= {"lightdm.service", "wake-alarm-trigger.timer"}
@@ -77,7 +77,7 @@ assert pc.up == set() and pc.called(guard.ENTER) == 2
 pc.parked = True
 pc.up |= {"lightdm.service"}
 pc.run(66)
-assert pc.called(guard.ENTER) == 2 and pc.away.summary().startswith("Desktop off. ")
+assert pc.called(guard.ENTER) == 2 and pc.away.summary().startswith("🖥 ✕ · ")
 pc.parked = False
 pc.up.clear()
 
@@ -95,7 +95,7 @@ assert pc.up == set(), pc.up
 again = pc.away = pc.start()
 pc.run(180)
 assert val(pc.hw / "hwmon2/pwm1") == "255"
-assert again.outbox.titles() == ["Away mode's guard restarted, and works again"]
+assert again.outbox.titles() == ["↻ Guard"]
 
 # Warm, but the cooling works: only a lower clock.
 put(pc.hw / "hwmon1/temp1_input", 76000)
@@ -123,13 +123,13 @@ assert val(pc.cpu0 / "scaling_max_freq") == "5663303"
 assert val(pc.cpu0 / "scaling_min_freq") == "3002233"
 assert pc.up == {"lightdm.service", "cups.socket", "pipewire.socket",
                  "wake-alarm-trigger.timer"}, pc.up
-assert again.outbox.titles()[-1] == "Away mode ended"
+assert again.outbox.titles()[-1] == "🏠 Back"
 assert not again.knobs.state.exists() and not again.notes_file.exists()
 
 # --- no reading, or a graphics card fan stands still: told once, stays on ---
 for file, value, title in [
-    ("hwmon1/temp1_input", "x", "Heat guard: no reading from: CPU"),
-    ("hwmon3/fan2_input", 0, "Heat guard: a graphics card fan stands still"),
+    ("hwmon1/temp1_input", "x", "❓ Sensor: CPU"),
+    ("hwmon3/fan2_input", 0, "🛑 GPU"),
 ]:
     pc = Pc(f"told-{value}")
     put(pc.hw / file, value)
@@ -144,7 +144,7 @@ for file, value, title in [
 pc = Pc("broken")
 pc.away.notes_file = Path("/proc/nothing/notes.json")
 pc.run(90)
-assert "Away mode: a part does not work" in pc.away.outbox.titles()
+assert "⚠ Failed" in pc.away.outbox.titles()
 assert val(pc.hw / "hwmon2/pwm1") == "255" and pc.called(guard.ENTER)
 
 # --- the daily message ---
@@ -167,7 +167,7 @@ pc.away.outbox.sent.clear()
 for minute in range(3):
     At.at = real(2026, 12, 24, 9, minute, 20)
     pc.away.report()
-assert pc.away.outbox.titles() == ["The PC is fine"]
+assert pc.away.outbox.titles() == ["✅ PC"]
 guard.datetime = real
 
 # The test hook leaves the desktop and the sound alone.

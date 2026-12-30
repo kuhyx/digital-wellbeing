@@ -95,7 +95,7 @@ assert pc.away.outbox.sent == [], "no message about away mode"
 # Hot: it slows down as in a window. Switched off: all work goes on at once.
 put(pc.hw / "hwmon1/temp1_input", 81000)
 rounds(pc, 30)
-assert pc.work() == "slow" and pc.away.outbox.titles() == ["The PC works very slowly now"]
+assert pc.work() == "slow" and pc.away.outbox.titles() == ["🐢 Slow"]
 turn_off()
 rounds(pc, 3)
 assert pc.work() == "normal" and not pc.away.heat.since
@@ -149,7 +149,7 @@ assert val(fan) == "255" and pc.up == set()
 conf.unlink()
 rounds(pc, 90)
 assert "lightdm.service" in pc.up and "cups.socket" in pc.up, pc.up
-assert val(fan) == "255" and pc.away.outbox.titles().count("Away mode ended") == 1
+assert val(fan) == "255" and pc.away.outbox.titles().count("🏠 Back") == 1
 assert pc.away.entered is None and not pc.away.notes_file.exists()
 
 # A restart past the end of a window, with the guard off, gives all back.

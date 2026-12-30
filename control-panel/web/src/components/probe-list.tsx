@@ -17,7 +17,7 @@ export function ProbeList({
             <ProbeDot probe={probe} />
             <code>{probe.target}</code>
             <span className="category">
-              <Glyph glyph={KIND_GLYPH[probe.kind] ?? "•"} label={probe.kind} />{" "}
+              <Glyph glyph={KIND_GLYPH[probe.kind] ?? "•"} spoken={probe.kind} />{" "}
               {probeNumbers(probe)}
             </span>
           </li>

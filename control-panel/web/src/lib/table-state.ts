@@ -35,14 +35,14 @@ export interface ColumnSpec<T> {
   */
   filter?: boolean;
   /**
-  What the header paints; `label` is its spoken name only.
+  What the header paints; `spoken` is its spoken name only.
   */
   glyph: string;
   /**
   Stable, URL-safe id (no dots or colons).
   */
   id: string;
-  label: string;
+  spoken: string;
   /**
   Paints a filter option (an enum word) as a glyph; the value is spoken.
   */

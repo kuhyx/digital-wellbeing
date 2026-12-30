@@ -14,5 +14,6 @@ code{overflow-wrap:anywhere}
 /* A preview of the powered-off PC: .viewer covers the whole screen. */
 #lock{padding:24px;text-align:center}
 dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cmds{list-style:none;padding:0}
 .day{display:flex;justify-content:space-between;gap:8px}
 footer{color:var(--text-muted);font-size:14px}

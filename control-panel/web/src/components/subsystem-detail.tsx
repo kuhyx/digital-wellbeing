@@ -17,14 +17,14 @@ import { WhyPanel } from "./why-panel.tsx";
 const DISARM_PREFIX = "disarmed on purpose: ";
 
 function LogSize({ log }: Readonly<{ log: LogReference }>): React.JSX.Element {
-  if (log.kind !== "file") return <Glyph glyph="📓" label="journal" title="journal" />;
+  if (log.kind !== "file") return <Glyph glyph="📓" spoken="journal" title="journal" />;
   return (
     <>
       {formatBytes(log.bytes)}
       {log.rotated === false && (
         <>
           {" "}
-          <Glyph glyph={GLYPH.error} label="no logrotate entry" title="logrotate" />
+          <Glyph glyph={GLYPH.error} spoken="no logrotate entry" title="logrotate" />
         </>
       )}
     </>
@@ -33,11 +33,11 @@ function LogSize({ log }: Readonly<{ log: LogReference }>): React.JSX.Element {
 
 function Heading({
   glyph,
-  label,
+  spoken,
   tooltip,
-}: Readonly<{ glyph: string; label: string; tooltip: string }>): React.JSX.Element {
+}: Readonly<{ glyph: string; spoken: string; tooltip: string }>): React.JSX.Element {
   return (
-    <h3 aria-label={label} title={tooltip}>
+    <h3 aria-label={spoken} title={tooltip}>
       <span aria-hidden="true">{glyph}</span>
     </h3>
   );
@@ -51,7 +51,7 @@ function DisarmNote({
   if (!subsystem.reason.startsWith(DISARM_PREFIX)) return null;
   return (
     <p className="reason">
-      <Glyph glyph="⏸" label="disarmed on purpose" title="disarmed" />{" "}
+      <Glyph glyph="⏸" spoken="disarmed on purpose" title="disarmed" />{" "}
       {subsystem.reason.slice(DISARM_PREFIX.length)}
     </p>
   );
@@ -73,48 +73,48 @@ export function SubsystemDetail({
 
       {subsystem.dashboards.length > 0 && (
         <>
-          <Heading glyph={GLYPH.dashboards} label="Dashboards" tooltip="dashboards" />
+          <Heading glyph={GLYPH.dashboards} spoken="Dashboards" tooltip="dashboards" />
           <DashboardLinks dashboards={subsystem.dashboards} detailed />
         </>
       )}
 
       {subsystem.containers.length > 0 && (
         <>
-          <Heading glyph={GLYPH.containers} label="Containers" tooltip="containers" />
+          <Heading glyph={GLYPH.containers} spoken="Containers" tooltip="containers" />
           <ContainerTable containers={subsystem.containers} />
         </>
       )}
 
       {subsystem.probes.length > 0 && (
         <>
-          <Heading glyph={GLYPH.probes} label="Probes" tooltip="probes" />
+          <Heading glyph={GLYPH.probes} spoken="Probes" tooltip="probes" />
           <ProbeList probes={subsystem.probes} />
         </>
       )}
 
-      <Heading glyph={GLYPH.units} label="Units" tooltip="units" />
+      <Heading glyph={GLYPH.units} spoken="Units" tooltip="units" />
       <UnitTable units={subsystem.units} />
 
-      <Heading glyph={GLYPH.why} label="Why this is enforced" tooltip="why" />
+      <Heading glyph={GLYPH.why} spoken="Why this is enforced" tooltip="why" />
       <WhyPanel id={subsystem.id} />
 
       {/* Only two subsystems have a writable knob, and both only tighten. */}
       {subsystem.id === "shutdown" && (
         <>
-          <Heading glyph={GLYPH.stricter} label="Make it stricter" tooltip="stricter" />
+          <Heading glyph={GLYPH.stricter} spoken="Make it stricter" tooltip="stricter" />
           <TightenCurfew />
         </>
       )}
       {subsystem.id === "hosts" && (
         <>
-          <Heading glyph={GLYPH.stricter} label="Make it stricter" tooltip="stricter" />
+          <Heading glyph={GLYPH.stricter} spoken="Make it stricter" tooltip="stricter" />
           <BlockDomain />
         </>
       )}
 
       {facts.length > 0 && (
         <>
-          <Heading glyph={GLYPH.notes} label="Notes" tooltip="notes" />
+          <Heading glyph={GLYPH.notes} spoken="Notes" tooltip="notes" />
           <dl className="facts">
             {facts.map(([key, value]) => {
               return (
@@ -130,7 +130,7 @@ export function SubsystemDetail({
 
       {subsystem.logs.length > 0 && (
         <>
-          <Heading glyph={GLYPH.logs} label="Logs" tooltip="logs" />
+          <Heading glyph={GLYPH.logs} spoken="Logs" tooltip="logs" />
           <ul className="logs">
             {subsystem.logs.map((log) => {
               return (

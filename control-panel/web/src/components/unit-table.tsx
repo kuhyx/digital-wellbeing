@@ -39,7 +39,7 @@ const COLUMNS: readonly ColumnSpec<UnitRecord>[] = [
   {
     glyph: GLYPH.units,
     id: "unit",
-    label: "Unit",
+    spoken: "Unit",
     search: true,
     text: (u) => `${u.name} ${u.scope}`,
     tooltip: "unit",
@@ -48,7 +48,7 @@ const COLUMNS: readonly ColumnSpec<UnitRecord>[] = [
     filter: true,
     glyph: GLYPH.state,
     id: "state",
-    label: "State",
+    spoken: "State",
     optionGlyph: armingGlyph,
     sortKey: (u) => severityRank(u.arming),
     text: (u) => u.arming,
@@ -58,7 +58,7 @@ const COLUMNS: readonly ColumnSpec<UnitRecord>[] = [
     filter: true,
     glyph: "📄",
     id: "file",
-    label: "Unit file",
+    spoken: "Unit file",
     optionGlyph: fileGlyph,
     text: fileState,
     tooltip: "file",
@@ -66,7 +66,7 @@ const COLUMNS: readonly ColumnSpec<UnitRecord>[] = [
   {
     glyph: GLYPH.age,
     id: "next",
-    label: "Next run",
+    spoken: "Next run",
     search: true,
     sortKey: nextRunKey,
     text: (u) => formatEpochMicros(u.state.next_elapse),
@@ -117,10 +117,10 @@ function UnitFile({ unit }: Readonly<{ unit: UnitRecord }>): React.JSX.Element {
   const { preset } = unit.state;
   return (
     <>
-      <Glyph glyph={fileGlyph(value)} label={value} />
+      <Glyph glyph={fileGlyph(value)} spoken={value} />
       {preset !== null && preset !== unit.state.unit_file_state && (
         <span className="category">
-          <Glyph glyph={`≠${unitFileGlyph(preset)}`} label={`preset ${preset}`} />
+          <Glyph glyph={`≠${unitFileGlyph(preset)}`} spoken={`preset ${preset}`} />
         </span>
       )}
     </>
@@ -135,7 +135,7 @@ function UnitRow({ unit }: Readonly<{ unit: UnitRecord }>): React.JSX.Element {
         <th scope="row">
           {unit.name}
           <span className="category">
-            <Glyph glyph={SCOPE_GLYPH[unit.scope]} label={unit.scope} />
+            <Glyph glyph={SCOPE_GLYPH[unit.scope]} spoken={unit.scope} />
           </span>
         </th>
         <td>

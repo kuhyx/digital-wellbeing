@@ -76,7 +76,7 @@ assert [k for k, v in seen.items() if v is None] == [
 ]
 assert val(fan) == "255" and pc.work() == "normal"
 assert sorted(pc.away.outbox.titles()) == [
-    f"Heat guard: no reading from: {part}"
+    f"❓ Sensor: {part}"
     for part in ("graphics card", "graphics card fan", "graphics memory")
 ], pc.away.outbox.titles()
 put(pc.hw / "hwmon1/temp1_input", 81000)

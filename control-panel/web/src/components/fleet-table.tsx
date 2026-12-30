@@ -13,7 +13,7 @@ const COLUMNS: readonly ColumnSpec<SubsystemStatus>[] = [
   {
     glyph: GLYPH.subsystem,
     id: "subsystem",
-    label: "Subsystem",
+    spoken: "Subsystem",
     search: true,
     sortKey: (s) => s.title.toLowerCase(),
     text: (s) => `${s.title} ${s.category}`,
@@ -23,7 +23,7 @@ const COLUMNS: readonly ColumnSpec<SubsystemStatus>[] = [
     filter: true,
     glyph: GLYPH.state,
     id: "state",
-    label: "State",
+    spoken: "State",
     optionGlyph: armingGlyph,
     sortKey: (s) => severityRank(s.state),
     text: (s) => s.state,
@@ -32,7 +32,7 @@ const COLUMNS: readonly ColumnSpec<SubsystemStatus>[] = [
   {
     glyph: GLYPH.units,
     id: "units",
-    label: "Units",
+    spoken: "Units",
     search: true,
     sortKey: (s) => s.units.length,
     text: (s) => String(s.units.length),
@@ -44,7 +44,7 @@ const COLUMNS: readonly ColumnSpec<SubsystemStatus>[] = [
   {
     glyph: GLYPH.dashboards,
     id: "dashboards",
-    label: "Dashboards",
+    spoken: "Dashboards",
     search: true,
     text: (s) => s.dashboards.map((d) => d.label).join(" "),
     tooltip: "dashboards",
@@ -86,7 +86,7 @@ export function FleetTable({
                   <span className="category">
                     <Glyph
                       glyph={CATEGORY_GLYPH[subsystem.category]}
-                      label={subsystem.category}
+                      spoken={subsystem.category}
                     />
                   </span>
                 </th>

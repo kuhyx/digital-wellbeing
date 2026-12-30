@@ -126,10 +126,10 @@ class Away:
         now = {k: "?" if v is None else f"{v:.0f}" for k, v in self.readings().items()}
         temps = ", ".join(f"{name} {now[name]}" for name in LIMITS_C)
         return (
-            f"{['', 'Work is very slow. ', 'All work is paused. '][self.heat.level]}"
-            f"Desktop {'ON' if self.desktop_on() else 'off'}. "
-            f"Temperatures in C: {temps}. "
-            f"Fans: CPU {now[CPU_FAN]}, graphics card {now[GPU_FAN]} rpm."
+            f"{['', '🐢 ', '⏸ '][self.heat.level]}"
+            f"🖥 {'✓' if self.desktop_on() else '✕'} · "
+            f"🌡 {temps} C · "
+            f"🌀 CPU {now[CPU_FAN]}, {now[GPU_FAN]} rpm"
         )
 
     # --- telling kuhy ---
@@ -157,8 +157,8 @@ class Away:
             log(f"{work.__name__} failed: {type(err).__name__}: {err}")
             self.alert(
                 f"failed {work.__name__}",
-                "Away mode: a part does not work",
-                f"{work.__name__}: {err}. The rest goes on.",
+                "⚠ Failed",
+                f"{work.__name__}: {err}",
             )
             return None
 
@@ -178,14 +178,14 @@ class Away:
             elif value is None:
                 self.alert(
                     f"no {name}",
-                    f"Heat guard: no reading from: {name}",
-                    "The other sensors still work. The PC stays on.",
+                    f"❓ Sensor: {name}",
+                    "✅ PC",
                 )
             else:
                 self.alert(
                     name,
-                    "Heat guard: a graphics card fan stands still",
-                    "The PC stays on, and works less if the card gets hot.",
+                    "🛑 GPU",
+                    "🌀 0 rpm · ✅ PC",
                 )
         why = self.heat.step(seen, now)
         self.knobs.past = None if self.heat.level else excess(seen)
@@ -194,9 +194,8 @@ class Away:
     def power_off(self, why: str) -> None:
         """Tell the phone, then switch off so that nothing switches it on."""
         self.outbox.put(
-            "The PC switched itself off",
-            f"{why} It stays off until you press the power button. "
-            "Look at it before you use it.",
+            "⏻ Off",
+            f"{why} · 👀 Check",
             "power-off",
         )
         self.outbox.flush(20)
@@ -255,16 +254,16 @@ class Away:
         """Tell when the disk is nearly full or reports that it fails."""
         disk = shutil.disk_usage("/")
         if disk.used >= DISK_FULL * (disk.used + disk.free):
-            free = f"{disk.free / 1e9:.0f} GB are free."
-            self.alert("disk-full", "Away mode: the disk is nearly full", free)
+            free = f"{disk.free / 1e9:.0f} GB"
+            self.alert("disk-full", "💾 Full", free)
         if time.monotonic() >= self.next_smart:
             self.next_smart = time.monotonic() + 3600
             code, _ = self.sh("smartctl", "-H", "/dev/nvme0")
             if code > 0 and code & 8:  # bit 3: the disk says it is failing
                 self.alert(
                     "disk-bad",
-                    "Away mode: the SSD reports that it fails",
-                    "Backups first when you are back.",
+                    "💀 SSD",
+                    "💾 Backup!",
                 )
 
     def report(self) -> None:
@@ -279,16 +278,16 @@ class Away:
             uptime = float(Path("/proc/uptime").read_text().split()[0])
             if self.notes().get("told") != window:
                 self.note(told=window)
-                title = f"Away mode is on until {window[-16:].replace('T', ' ')}"
+                title = f"✈ Away → {window[-16:].replace('T', ' ')}"
             elif uptime < 600:
-                title = "The PC restarted by itself, away mode is on again"
+                title = "↻ Rebooted"
             else:
-                title = "Away mode's guard restarted, and works again"
+                title = "↻ Guard"
             self.outbox.put(title, self.summary(), "state")
         elif due:
-            fine = "The PC is fine"
+            fine = "✅ PC"
             if self.since or self.heat.level:
-                fine = "The PC needs a look"
+                fine = "⚠ PC"
             self.outbox.put(fine, self.summary(), "state")
 
     # --- the window, and the heat ---
@@ -345,4 +344,4 @@ class Away:
         self.since.clear()
         self.alerted.clear()
         self.sleep(45)  # so that the message tells what really came back
-        self.outbox.put("Away mode ended", self.summary(), "state")
+        self.outbox.put("🏠 Back", self.summary(), "state")

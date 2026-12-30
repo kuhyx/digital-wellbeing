@@ -221,7 +221,7 @@ def main(argv: list[str]) -> int:
         case ["status"]:
             print(status())
         case ["test-alert"]:
-            push("Away mode: test", "Messages from the PC arrive.", "test")
+            push("📨 Test", "✅ PC", "test")
         case _:
             print(__doc__)
             return 1

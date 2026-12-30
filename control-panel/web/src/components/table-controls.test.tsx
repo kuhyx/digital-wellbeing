@@ -19,8 +19,8 @@ const ROWS: Row[] = [
 ];
 
 const COLUMNS: ColumnSpec<Row>[] = [
-  { glyph: "#", id: "name", label: "Name", search: true, text: (r) => r.name },
-  { filter: true, glyph: "◆", id: "kind", label: "Kind", text: (r) => r.kind },
+  { glyph: "#", id: "name", spoken: "Name", search: true, text: (r) => r.name },
+  { filter: true, glyph: "◆", id: "kind", spoken: "Kind", text: (r) => r.kind },
 ];
 
 function Harness(): React.JSX.Element {
@@ -130,7 +130,7 @@ describe("ColumnHeader", () => {
       filter: true,
       glyph: "◆",
       id: "kind",
-      label: "Kind",
+      spoken: "Kind",
       optionGlyph: (value) => (value === "timer" ? "⏱" : "⚙"),
       text: (r) => r.kind,
     };

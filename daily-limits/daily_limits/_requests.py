@@ -71,11 +71,11 @@ def evaluate(
     except ValueError as exc:
         _logger.warning("request %s is not JSON: %s", request_id, exc)
         return _result(
-            request_id, ok=False, message=f"malformed JSON: {exc}", now=now
+            request_id, ok=False, message=f"JSON: {exc}", now=now
         ), False
     if not isinstance(body, dict):
         return _result(
-            request_id, ok=False, message="malformed: not a JSON object", now=now
+            request_id, ok=False, message="Malformed", now=now
         ), False
     created_at = _created_at(body)
     if created_at is None:

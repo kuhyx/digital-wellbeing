@@ -14,7 +14,7 @@ const LISTENER_COLUMNS: readonly ColumnSpec<Listener>[] = [
   {
     glyph: "🌐",
     id: "listener",
-    label: "Listener",
+    spoken: "Listener",
     search: true,
     sortKey: (l) => l.port,
     text: (l) => `${l.address}:${String(l.port)}`,
@@ -22,19 +22,19 @@ const LISTENER_COLUMNS: readonly ColumnSpec<Listener>[] = [
   {
     glyph: "⚙",
     id: "process",
-    label: "Process",
+    spoken: "Process",
     search: true,
     text: (l) => (l.process === "" ? NO_PROCESS : l.process),
   },
 ];
 
 const UNIT_COLUMNS: readonly ColumnSpec<UndeclaredUnit>[] = [
-  { glyph: GLYPH.units, id: "unit", label: "Unit", search: true, text: (u) => u.name },
+  { glyph: GLYPH.units, id: "unit", spoken: "Unit", search: true, text: (u) => u.name },
   {
     filter: true,
     glyph: "👤",
     id: "scope",
-    label: "Scope",
+    spoken: "Scope",
     optionGlyph: scopeGlyph,
     text: (u) => u.scope,
   },
@@ -69,7 +69,7 @@ export function ListenerTable({
               </th>
               <td className="reason">
                 {listener.process === "" ? (
-                  <Glyph glyph="🙈" label={NO_PROCESS} />
+                  <Glyph glyph="🙈" spoken={NO_PROCESS} />
                 ) : (
                   listener.process
                 )}
@@ -109,7 +109,7 @@ export function UserUnitTable({
                 <code>{unit.name}</code>
               </th>
               <td className="reason">
-                <Glyph glyph={scopeGlyph(unit.scope)} label={unit.scope} />
+                <Glyph glyph={scopeGlyph(unit.scope)} spoken={unit.scope} />
               </td>
             </tr>
             );

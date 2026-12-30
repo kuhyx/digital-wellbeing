@@ -35,9 +35,9 @@ void main() => runApp(
       ),
       siteActions: [
         for (final (icon, label, page) in const [
-          (Icons.edit_calendar, 'Edit the demo day', 'day'),
-          (Icons.block, 'Block list builder', 'block'),
-          (Icons.power_settings_new, 'Shutdown timer builder', 'timer'),
+          (Icons.edit_calendar, 'Edit', 'day'),
+          (Icons.block, 'Block', 'block'),
+          (Icons.power_settings_new, 'Shutdown', 'timer'),
         ])
           IconButton(
             tooltip: label,

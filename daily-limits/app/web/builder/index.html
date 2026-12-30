@@ -11,61 +11,67 @@
 <header>
   <a class="btn" href="../">← App</a>
   <nav class="tabs">
-    <a href="#block">Block list</a>
-    <a href="#timer">Shutdown timer</a>
-    <a href="#day">Demo day</a>
+    <a href="#block">⛔ Block</a>
+    <a href="#timer">⏻ Shutdown</a>
+    <a href="#day">📅 Demo</a>
   </nav>
 </header>
 <main>
   <section id="block">
-    <h1>Block list for your PC</h1>
-    <p>Type the sites to block, one per line. Full links and hosts file lines work too.</p>
-    <textarea id="domains" rows="8" placeholder="example.com&#10;videos.example.org" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-    <label><input type="checkbox" id="www" checked> Also block the <code>www.</code> name</label>
-    <label class="btn file">Add from a file<input type="file" id="import" accept=".txt,.hosts,text/plain"></label>
+    <h1>⛔ Block</h1>
+    <textarea id="domains" rows="8" aria-label="Sites to block, one per line" placeholder="example.com&#10;https://videos.example.org/page&#10;0.0.0.0 ads.example.net" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    <label><input type="checkbox" id="www" checked aria-label="Also block the www. name"> + <code>www.</code></label>
+    <label class="btn file">📂 Import<input type="file" id="import" accept=".txt,.hosts,text/plain"></label>
     <p id="count" role="status"></p>
     <pre id="hosts"></pre>
     <div class="row">
-      <button class="btn-primary" id="dl-block">Download Linux/macOS script</button>
-      <button id="dl-lines">Download hosts lines</button>
+      <button class="btn-primary" id="dl-block">⬇ Script</button>
+      <button id="dl-lines">⬇ Hosts</button>
     </div>
-    <p><code>sudo sh block-sites.sh</code> adds your list to <code>/etc/hosts</code>. <code>sudo sh block-sites.sh remove</code> takes it out. On Windows, paste the hosts lines at the end of <code>C:\Windows\System32\drivers\etc\hosts</code> as administrator.</p>
-    <p>A hosts file blocks whole names, not single pages. A browser with its own secure DNS can skip it: turn that setting off.</p>
+    <ul class="cmds">
+      <li>➕ <code>sudo sh block-sites.sh</code> → <code>/etc/hosts</code></li>
+      <li>🗑 <code>sudo sh block-sites.sh remove</code></li>
+      <li>🪟 ⬇ Hosts → 🛡 <code>C:\Windows\System32\drivers\etc\hosts</code></li>
+      <li>⚠ DoH ✕ <code>chrome://settings/security</code></li>
+    </ul>
   </section>
 
   <section id="timer">
-    <h1>Shutdown timer for your PC</h1>
-    <p>For Linux with systemd. From the time you set until the wake time, the PC powers off. Untick a day to leave it free.</p>
+    <h1>⏻ Shutdown</h1>
+    <p>🐧 <code>systemd</code></p>
     <div id="days"></div>
-    <label class="time">Wake time <input type="time" id="wake" value="06:00"></label>
+    <label class="time">☀ Wake <input type="time" id="wake" value="06:00"></label>
     <p id="timer-note" role="status"></p>
     <pre id="script"></pre>
     <div class="row">
-      <button class="btn-primary" id="dl-timer">Download installer</button>
-      <button id="show-lock">Show the lock</button>
+      <button class="btn-primary" id="dl-timer">⬇ Installer</button>
+      <button id="show-lock">🔍 Preview</button>
     </div>
-    <p><code>sudo bash bedtime-shutdown.sh</code> installs it. <code>sudo bash bedtime-shutdown.sh remove</code> removes it. <code>bash bedtime-shutdown.sh preview</code> only says what it would do right now.</p>
-    <p><strong>Save your work:</strong> it powers off with one minute of warning. After a boot you get five minutes to change or remove it.</p>
+    <ul class="cmds">
+      <li>➕ <code>sudo bash bedtime-shutdown.sh</code></li>
+      <li>🗑 <code>sudo bash bedtime-shutdown.sh remove</code></li>
+      <li>🔍 <code>bash bedtime-shutdown.sh preview</code></li>
+    </ul>
+    <p><strong>💾 1 min → ⏻</strong> · ↻ 5 min → 🗑</p>
   </section>
 
   <section id="day">
-    <h1>Your demo day</h1>
-    <p>The app shows an invented day. Tick what you did and see the limits move.</p>
+    <h1>📅 Demo</h1>
     <div id="tasks"></div>
-    <label class="time">Gaming minutes used <input type="number" id="used" min="0" max="600" step="5"></label>
+    <label class="time">🎮 Minutes <input type="number" id="used" min="0" max="600" step="5"></label>
     <div class="row">
-      <button class="btn-primary" id="save-day">Save and open the app</button>
-      <button class="btn-quiet" id="reset-day">Reset the demo</button>
+      <button class="btn-primary" id="save-day">✓ Open</button>
+      <button class="btn-quiet" id="reset-day">↺ Reset</button>
     </div>
   </section>
 </main>
 <dialog class="viewer" id="lock" aria-labelledby="lock-title">
   <h2 id="lock-title"></h2>
   <p id="lock-text"></p>
-  <p>This is a demo: nothing on your device is locked or shut down.</p>
-  <button id="lock-close" autofocus>Close the demo</button>
+  <p>🧪 Demo</p>
+  <button id="lock-close" autofocus>✕ Close</button>
 </dialog>
-<footer>Everything you type stays in this browser. Nothing is sent anywhere.</footer>
+<footer>🔒 Local</footer>
 <script src="config.js"></script>
 <script src="page.js"></script>
 </body>

@@ -21,7 +21,7 @@ const COLUMNS: readonly ColumnSpec<ContainerRecord>[] = [
   {
     glyph: GLYPH.containers,
     id: "container",
-    label: "Container",
+    spoken: "Container",
     search: true,
     text: (c) => c.name,
     tooltip: "container",
@@ -30,7 +30,7 @@ const COLUMNS: readonly ColumnSpec<ContainerRecord>[] = [
     filter: true,
     glyph: GLYPH.state,
     id: "state",
-    label: "State",
+    spoken: "State",
     optionGlyph: armingGlyph,
     sortKey: (c) => severityRank(c.arming),
     text: (c) => c.arming,
@@ -77,7 +77,7 @@ function ContainerRow({
         <th scope="row">
           {container.name}
           <span className="category">
-            <Glyph glyph={SCOPE_GLYPH.docker} label="docker" />
+            <Glyph glyph={SCOPE_GLYPH.docker} spoken="docker" />
           </span>
         </th>
         <td>

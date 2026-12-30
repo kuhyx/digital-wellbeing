@@ -51,9 +51,9 @@ CPU_FAN, GPU_FAN, STOPPED_RPM = "CPU fan", "graphics card fan", 200
 NORMAL, CRAWL, PAUSE = 0, 1, 2
 CRAWL_S, PAUSE_S, NO_HELP_S, COOL_S, OFF_S = 9, 30, 180, 180, 600
 TEXT = {
-    NORMAL: ("The PC is cool again", "All work goes on at normal speed."),
-    CRAWL: ("The PC works very slowly now", "It speeds up when it is cool."),
-    PAUSE: ("All work on the PC is paused", "It goes on when the PC is cool."),
+    NORMAL: ("✅ Cool", "▶ 100%"),
+    CRAWL: ("🐢 Slow", "❄ → ▶"),
+    PAUSE: ("⏸ Paused", "❄ → ▶"),
 }
 
 # cpu.max is "microseconds of work, in each so many": 100000 is one core. The
@@ -165,7 +165,7 @@ class Heat:
         self.apply()
         broken = self.level == PAUSE and bool(limit)
         if self.held("off", OFF_S, now, bad=broken):
-            return f"{', '.join(limit)}, with all work paused for 10 minutes."
+            return f"{', '.join(limit)} · ⏸ 10 min"
         return None
 
     def go(self, level: int, why: list[str]) -> None:

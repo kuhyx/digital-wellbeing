@@ -2,11 +2,11 @@
 // (a title attribute paints the one-word name on hover; max 20 chars, no punctuation).
 export function Glyph({
   glyph,
-  label,
+  spoken,
   title,
-}: Readonly<{ glyph: string; label: string; title?: string }>): React.JSX.Element {
+}: Readonly<{ glyph: string; spoken: string; title?: string }>): React.JSX.Element {
   return (
-    <span aria-label={label} className="glyph" role="img" title={title}>
+    <span aria-label={spoken} className="glyph" role="img" title={title}>
       {glyph}
     </span>
   );

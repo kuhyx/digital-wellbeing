@@ -32,7 +32,7 @@ function block() {
   const { domains, rejected } = config.parseDomains($('domains').value);
   const www = $('www').checked;
   put('block', { text: $('domains').value, www });
-  $('count').textContent = `${domains.length} site(s)` + (rejected ? `, ${rejected} entry(ies) not understood` : '');
+  $('count').textContent = `⛔ ${domains.length}` + (rejected ? ` · ⚠ ${rejected}` : '');
   $('hosts').textContent = config.hostsLines(domains, www);
   $('dl-block').disabled = $('dl-lines').disabled = !domains.length;
   return { domains, www };
@@ -73,10 +73,10 @@ function timerInput() {
   const wake = $('wake').value;
   put('timer', { times: all, on, wake });
   const problem = config.minutes(wake) === null || config.DAYS.some((d) => on[d] && config.minutes(times[d]) === null)
-    ? 'Fill in every ticked time and the wake time.'
-    : !config.DAYS.some((d) => on[d]) ? 'Tick at least one day.' : '';
+    ? '⚠ Time?'
+    : !config.DAYS.some((d) => on[d]) ? '⚠ Day?' : '';
   $('timer-note').textContent = problem ||
-    (config.minutes(wake) > 12 * 60 ? 'The wake time is after noon: the PC stays off for long. Check it.' : '');
+    (config.minutes(wake) > 12 * 60 ? `⚠ ☀ ${wake} > 12:00` : '');
   $('dl-timer').disabled = !!problem;
   $('script').textContent = problem ? '' : config.timerConfig(times, wake);
   return { times, wake };
@@ -92,16 +92,16 @@ $('show-lock').onclick = () => {
   const at = i < 0 ? '23:00' : $('at-' + config.DAYS[i]).value;
   let left = 5;
   const warn = () => {
-    $('lock-title').textContent = 'Bedtime: the PC powers off in one minute.';
-    $('lock-text').textContent = `${NAMES[Math.max(i, 0)]} ${at}. Save your work. Demo countdown: ${left}`;
+    $('lock-title').textContent = '⏻ 1 min';
+    $('lock-text').textContent = `💾 ${NAMES[Math.max(i, 0)]} ${at} · ${left} s`;
   };
   warn();
   $('lock').showModal();
   lockTick = setInterval(() => {
     if (--left > 0) return warn();
     clearInterval(lockTick);
-    $('lock-title').textContent = 'The PC is off.';
-    $('lock-text').textContent = `Turned on again before ${$('wake').value || '06:00'}, it gets five minutes, then powers off again.`;
+    $('lock-title').textContent = '⏻ Off';
+    $('lock-text').textContent = `↻ < ${$('wake').value || '06:00'} → 5 min → ⏻`;
   }, 1000);
 };
 $('lock-close').onclick = () => $('lock').close();

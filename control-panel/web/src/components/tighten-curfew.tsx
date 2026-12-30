@@ -14,12 +14,12 @@ const MORNING = "☀";
 
 function HourField({
   glyph,
-  label,
+  spoken,
   onChange,
   value,
 }: Readonly<{
   glyph: string;
-  label: string;
+  spoken: string;
   onChange: (value: string) => void;
   value: string;
 }>): React.JSX.Element {
@@ -27,7 +27,7 @@ function HourField({
     <label>
       <span aria-hidden="true">{glyph}</span>
       <input
-        aria-label={label}
+        aria-label={spoken}
         max="23"
         min="0"
         onChange={(event) => {
@@ -77,11 +77,11 @@ export function TightenCurfew(): React.JSX.Element {
   return (
     <section aria-label="Tighten the curfew" className="mutate">
       <div className="fields">
-        <HourField glyph={MON_WED} label="Mon–Wed" onChange={setMonWed} value={monWed} />
-        <HourField glyph={THU_SUN} label="Thu–Sun" onChange={setThuSun} value={thuSun} />
+        <HourField glyph={MON_WED} spoken="Mon–Wed" onChange={setMonWed} value={monWed} />
+        <HourField glyph={THU_SUN} spoken="Thu–Sun" onChange={setThuSun} value={thuSun} />
         <HourField
           glyph={MORNING}
-          label="Morning end"
+          spoken="Morning end"
           onChange={setMorningEnd}
           value={morningEnd}
         />

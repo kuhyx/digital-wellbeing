@@ -242,7 +242,7 @@ class QuietHours:
         """One line of readings."""
         cpu, nvme = self.temp("k10temp"), self.temp("nvme")
         top = int(self.policies("scaling_max_freq")[0].read_text()) / 1e6
-        text = f"{self.rpm()} rpm, CPU {cpu:.0f} C, SSD {nvme:.0f} C, top {top:.2f} GHz"
+        text = f"{self.rpm()} rpm, CPU {cpu:.0f} C, 💾 {nvme:.0f} C, ⚡ {top:.2f} GHz"
         card = self.gpu()
         if card:
             fans = " and ".join(

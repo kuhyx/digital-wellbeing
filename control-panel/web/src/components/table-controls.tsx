@@ -20,7 +20,7 @@ export function ColumnHeader<T>({
   return (
     <th aria-sort={ARIA_SORT[active]} className="sortable" scope="col">
       <button
-        aria-label={column.label}
+        aria-label={column.spoken}
         className="sort-button btn-quiet btn-small"
         onClick={() => {
           view.toggleSort(column.id);
@@ -35,7 +35,7 @@ export function ColumnHeader<T>({
       </button>
       {column.search === true && (
         <input
-          aria-label={`Search ${column.label}`}
+          aria-label={`Search ${column.spoken}`}
           className="column-search"
           onChange={(event) => {
             view.setSearch(column.id, event.target.value);
@@ -66,10 +66,10 @@ function FilterMenu<T>({
   return (
     <details className="column-filter">
       {/* ▾ alone = no filter; a count = that many values picked. */}
-      <summary aria-label={`Filter ${column.label}`}>
+      <summary aria-label={`Filter ${column.spoken}`}>
         {selected.length === 0 ? "▾" : `▾ ${String(selected.length)}`}
       </summary>
-      <div aria-label={`${column.label} values`} className="filter-menu" role="group">
+      <div aria-label={`${column.spoken} values`} className="filter-menu" role="group">
         {view.options(column).map((value) => {
           return (
           <label key={value}>
@@ -95,7 +95,7 @@ function OptionLabel<T>({
 }: Readonly<{ column: ColumnSpec<T>; value: string }>): React.JSX.Element {
   if (value === "") return <span aria-label="(empty)">—</span>;
   if (column.optionGlyph === undefined) return <span>{value}</span>;
-  return <Glyph glyph={column.optionGlyph(value)} label={value} />;
+  return <Glyph glyph={column.optionGlyph(value)} spoken={value} />;
 }
 
 /**

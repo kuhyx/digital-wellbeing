@@ -96,28 +96,35 @@ class _RequestLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.statusColors;
-    final what = request.kind == RequestKind.restDay
-        ? 'Rest day ${request.date}'
-        : 'Refresh';
+    final (semanticLabel: semanticWhat) = switch (request.kind) {
+      RequestKind.restDay => (semanticLabel: 'Rest day ${request.date}'),
+      _ => (semanticLabel: 'Refresh'),
+    };
     final result = request.result;
     // Glyph + colour per state; the old sentence (with the PC's message) is
     // spoken only. A pending request also spins.
-    final (icon, color, spoken) = switch ((result, request.timedOut)) {
+    final (:icon, :color, :spoken) = switch ((result, request.timedOut)) {
       (null, true) => (
-        Icons.schedule,
-        colors.warning,
-        '$what: no answer yet (PC may be off)',
+        icon: Icons.schedule,
+        color: colors.warning,
+        spoken: '$semanticWhat: no answer yet (PC may be off)',
       ),
-      (null, false) => (null, null, '$what: waiting for the PC'),
+      (null, false) => (
+        icon: null,
+        color: null,
+        spoken: '$semanticWhat: waiting for the PC',
+      ),
       (final r?, _) when r.ok => (
-        Icons.check_circle,
-        colors.success,
-        '$what: ${_or(r.message, 'done')}',
+        icon: Icons.check_circle,
+        color: colors.success,
+        spoken: '$semanticWhat: ${_or(r.message, 'done')}',
       ),
       (final r?, _) => (
-        Icons.block,
-        colors.danger,
-        '$what refused: ${_or(_withoutVerdict(r.message), 'no reason')}',
+        icon: Icons.block,
+        color: colors.danger,
+        spoken:
+            '$semanticWhat refused: '
+            '${_or(_withoutVerdict(r.message), 'no reason')}',
       ),
     };
     final date = request.date;
@@ -127,8 +134,7 @@ class _RequestLine extends StatelessWidget {
         child: Row(
           key: Key('request-${request.kind.wire}'),
           children: [
-            if (request.isPending)
-              AppProgress.small(semanticsLabel: spoken),
+            if (request.isPending) AppProgress.small(semanticsLabel: spoken),
             if (icon != null) Icon(icon, color: color, semanticLabel: spoken),
             if (date != null) ...[
               const SizedBox(width: AppSpacing.sm),
