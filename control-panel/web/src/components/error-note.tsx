@@ -6,8 +6,10 @@ export function ErrorNote({
   error,
 }: Readonly<{ error: string }>): React.JSX.Element {
   return (
-    <span aria-label={error} className="banner is-danger" role="alert" title="error">
-      {GLYPH.error}
-    </span>
+    <div className="card">
+      <div aria-label={error} className="list-row is-danger" role="alert" title="error">
+        <span style={{ color: "var(--tone)" }}>{GLYPH.error}</span>
+      </div>
+    </div>
   );
 }

@@ -6,7 +6,7 @@ import { GLYPH } from "../lib/glyphs.ts";
 // Each finding is a server-built sentence ("x.timer is NOT_INSTALLED"): the
 // row paints a severity dot and a link to the subsystem it is about; the
 // title and detail are its spoken name.
-export function AnomalyBanner({
+export function AnomalyList({
   anomalies,
 }: Readonly<{
   anomalies: readonly Anomaly[];

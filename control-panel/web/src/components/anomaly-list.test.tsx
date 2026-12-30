@@ -2,11 +2,11 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { STATUS } from "../test/fixture.ts";
-import { AnomalyBanner } from "./anomaly-banner.tsx";
+import { AnomalyList } from "./anomaly-list.tsx";
 
-describe("AnomalyBanner", () => {
+describe("AnomalyList", () => {
   it("speaks each real finding and counts them in the heading", () => {
-    render(<AnomalyBanner anomalies={STATUS.anomalies} />);
+    render(<AnomalyList anomalies={STATUS.anomalies} />);
     expect(
       screen.getByRole("listitem", {
         name: /^phone-auto-sync\.timer is NOT_INSTALLED: /u,
@@ -19,7 +19,7 @@ describe("AnomalyBanner", () => {
   });
 
   it("links each finding to the subsystem it is about", () => {
-    render(<AnomalyBanner anomalies={STATUS.anomalies} />);
+    render(<AnomalyList anomalies={STATUS.anomalies} />);
     const [first, second] = within(screen.getByRole("list")).getAllByRole("listitem");
     if (first === undefined || second === undefined) throw new Error("two findings expected");
     expect(within(first).getByRole("link")).toHaveAttribute(
@@ -33,7 +33,7 @@ describe("AnomalyBanner", () => {
   });
 
   it("shows a check when nothing needs attention", () => {
-    render(<AnomalyBanner anomalies={[]} />);
+    render(<AnomalyList anomalies={[]} />);
     expect(screen.getByRole("status")).toHaveAccessibleName("Nothing needs attention");
   });
 });

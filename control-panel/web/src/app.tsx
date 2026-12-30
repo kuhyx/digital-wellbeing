@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import type { FleetStatus } from "./lib/types.ts";
 
-import { AnomalyBanner } from "./components/anomaly-banner.tsx";
+import { AnomalyList } from "./components/anomaly-list.tsx";
 import { ErrorNote } from "./components/error-note.tsx";
 import { FleetTable } from "./components/fleet-table.tsx";
 import { Freshness } from "./components/freshness.tsx";
@@ -157,7 +157,7 @@ function Body({
           long findings list above it pushed it off the first screen. */}
       <FleetTable subsystems={status.subsystems} />
       <UnknownSection />
-      <AnomalyBanner anomalies={status.anomalies} />
+      <AnomalyList anomalies={status.anomalies} />
     </>
   );
 }

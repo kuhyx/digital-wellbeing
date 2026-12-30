@@ -41,7 +41,7 @@ class StatusView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OfflineBanner(since: status.publishedAt),
+        OfflineCard(since: status.publishedAt),
         const SizedBox(height: AppSpacing.md),
         GreyedOut(child: body),
       ],
@@ -50,8 +50,8 @@ class StatusView extends StatelessWidget {
 }
 
 /// The "PC is off, these are its last values" card.
-class OfflineBanner extends StatelessWidget {
-  /// Creates the banner.
+class OfflineCard extends StatelessWidget {
+  /// Creates the card.
   const new({required this.since, super.key});
 
   /// When the PC last published.
@@ -65,7 +65,13 @@ class OfflineBanner extends StatelessWidget {
       key: const Key('status-offline'),
       label: 'PC offline since $at, showing the last values it published',
       excludeSemantics: true,
-      child: AppBanner(at, icon: Icons.desktop_access_disabled),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          leading: const Icon(Icons.desktop_access_disabled),
+          title: Text(at),
+        ),
+      ),
     );
   }
 }

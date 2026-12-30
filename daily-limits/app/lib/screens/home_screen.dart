@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (offline && status != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: OfflineBanner(since: status.publishedAt),
+            child: OfflineCard(since: status.publishedAt),
           ),
         if (error != null)
           Padding(
