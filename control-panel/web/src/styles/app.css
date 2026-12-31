@@ -9,22 +9,6 @@ main {
   padding: var(--space-4);
 }
 
-.masthead {
-  align-items: baseline;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  gap: var(--space-3);
-  justify-content: space-between;
-  margin-bottom: var(--space-4);
-  padding-bottom: var(--space-3);
-}
-
-.masthead h1 {
-  font-size: var(--text-title);
-  letter-spacing: var(--tracking-title);
-  margin: 0;
-}
-
 /* Every link inherits: the default browser blue is not in the palette, and a
    link is not a semantic state. */
 a {
@@ -35,6 +19,10 @@ a {
 a:hover,
 a:focus-visible {
   text-decoration: underline;
+}
+
+.masthead-nav a {
+  padding: var(--space-2) var(--space-3);
 }
 
 .category {

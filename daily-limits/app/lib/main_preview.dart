@@ -87,8 +87,8 @@ class _PreviewApp extends StatelessWidget {
     return MaterialApp(
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
-      home: Scaffold(
-        appBar: AppBar(title: const Icon(Icons.preview)),
+      home: AppPage(
+        name: 'Preview',
         body: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [

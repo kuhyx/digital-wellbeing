@@ -68,30 +68,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        actions: [
-          // The shared crdt-sync passphrase: closed lock while sync is locked.
-          if (siteApp)
-            ...widget.siteActions
-          else ...[
-            ListenableBuilder(
-              listenable: _controller,
-              builder: (context, _) => E2ePassphraseButton(
-                key: const Key('home-e2e'),
-                locked: _controller.outcome?.locked ?? false,
-                onSaved: () => unawaited(_controller.refresh()),
-              ),
-            ),
-            IconButton(
-              key: const Key('home-settings'),
-              tooltip: 'Settings',
-              icon: const Icon(Icons.settings, semanticLabel: 'Settings'),
-              onPressed: _openSettings,
-            ),
-          ],
-        ],
-      ),
+    return AppPage(
+      name: 'Daily limits',
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) => _body(context, _controller.outcome),
@@ -99,9 +77,45 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// The page's buttons, beside the footer: the tiles fill one screen and
+  /// never scroll, so nothing may float over them.
+  List<Widget> get _buttons => [
+    // The shared crdt-sync passphrase: closed lock while sync is locked.
+    if (siteApp)
+      ...widget.siteActions
+    else ...[
+      ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) => E2ePassphraseButton(
+          key: const Key('home-e2e'),
+          locked: _controller.outcome?.locked ?? false,
+          onSaved: () => unawaited(_controller.refresh()),
+        ),
+      ),
+      IconButton(
+        key: const Key('home-settings'),
+        tooltip: 'Settings',
+        icon: const Icon(Icons.settings, semanticLabel: 'Settings'),
+        onPressed: _openSettings,
+      ),
+    ],
+  ];
+
   Widget _body(BuildContext context, SyncOutcome? outcome) {
     if (outcome == null) {
-      return const Center(child: AppProgress());
+      // Settings stays reachable while the first read runs.
+      return Column(
+        children: [
+          const Expanded(child: Center(child: AppProgress())),
+          SafeArea(
+            top: false,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: _buttons,
+            ),
+          ),
+        ],
+      );
     }
     final status = outcome.status;
     final error = outcome.parseError ?? outcome.cache.lastError;
@@ -157,7 +171,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           top: false,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.sm),
-            child: HomeFooter(outcome: outcome, status: status),
+            child: Row(
+              children: [
+                Expanded(
+                  child: HomeFooter(outcome: outcome, status: status),
+                ),
+                ..._buttons,
+              ],
+            ),
           ),
         ),
       ],

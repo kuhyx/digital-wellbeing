@@ -179,7 +179,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(controller.refreshes, 0);
-    await tester.pageBack();
+    await tester.binding.handlePopRoute(); // the system back
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsNothing);
     expect(controller.refreshes, 1);

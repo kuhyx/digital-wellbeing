@@ -56,29 +56,26 @@ export function App(): React.JSX.Element {
     // data-alarm is a hook for the Evangelion skin's hazard band; the default
     // skin has no rule for it and paints nothing extra.
     <main data-alarm={hasAlarm(status) ? "on" : undefined}>
-      <header className="masthead">
-        {/* The app's proper noun stays, spoken only; the nav glyphs are the
-            visible masthead. */}
-        <h1 className="sr-only">control-panel</h1>
-        <nav className="masthead-nav">
-          <a aria-label="fleet" href="#/" title="home">
-            <span aria-hidden="true">{GLYPH.home}</span>
-          </a>
-          <a aria-label="Sessions" href={SESSIONS_URL} title="sessions">
-            <span aria-hidden="true">{GLYPH.sessions}</span>
-          </a>
-          <a aria-label="Usage" href={USAGE_URL} title="usage">
-            <span aria-hidden="true">{GLYPH.usage}</span>
-          </a>
-          <SkinToggle />
-        </nav>
-        {status !== null && (
-          <p className="category">
-            {status.host} · {formatTimestamp(status.generated_at)} ·{" "}
-            {status.collector.duration_ms} ms · <Freshness at={status.collected_at} />
-          </p>
-        )}
-      </header>
+      {/* The app's proper noun stays, spoken only. */}
+      <h1 className="sr-only">control-panel</h1>
+      {status !== null && (
+        <p className="category">
+          {status.host} · {formatTimestamp(status.generated_at)} ·{" "}
+          {status.collector.duration_ms} ms · <Freshness at={status.collected_at} />
+        </p>
+      )}
+      <nav aria-label="pages" className="page-actions masthead-nav">
+        <a aria-label="fleet" href="#/" title="home">
+          <span aria-hidden="true">{GLYPH.home}</span>
+        </a>
+        <a aria-label="Sessions" href={SESSIONS_URL} title="sessions">
+          <span aria-hidden="true">{GLYPH.sessions}</span>
+        </a>
+        <a aria-label="Usage" href={USAGE_URL} title="usage">
+          <span aria-hidden="true">{GLYPH.usage}</span>
+        </a>
+        <SkinToggle />
+      </nav>
 
       <Page error={error} route={route} status={status} />
       <footer className="credit">

@@ -1,5 +1,5 @@
 /* The optional Evangelion skin, on only while <html data-skin="eva">.
-   The ⬢ glyph in the masthead turns it on (lib/skin.ts).
+   The ⬢ glyph among the page buttons turns it on (lib/skin.ts).
 
    This is the one file in the panel with literal colours, and it is meant to
    be. The default palette stays the shared @kuhyx/web-ui tokens, and nothing
@@ -68,10 +68,6 @@
 }
 
 /* --- Masthead: a double amber rule, and a hazard band on alarm ------------ */
-
-:root[data-skin="eva"] .masthead {
-  border-bottom: 2px solid var(--accent);
-}
 
 :root[data-skin="eva"] .masthead-nav a:hover,
 :root[data-skin="eva"] .masthead-nav a:focus-visible {

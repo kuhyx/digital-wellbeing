@@ -61,7 +61,7 @@ describe("App", () => {
     expect(container.querySelector("main")).not.toHaveAttribute("data-alarm");
   });
 
-  it("offers the optional Evangelion skin in the masthead", async () => {
+  it("offers the optional Evangelion skin among the page buttons", async () => {
     render(<App />);
     expect(screen.getByRole("button", { name: "Evangelion theme" })).toHaveAttribute(
       "aria-pressed",

@@ -19,12 +19,12 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Icon(Icons.settings, semanticLabel: 'Settings'),
-      ),
+    return AppPage(
+      name: 'Settings',
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        // room: the floating back button on web and desktop.
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md)
+            .add(AppPage.room),
         children: [
           Tooltip(
             message: 'Sync',
