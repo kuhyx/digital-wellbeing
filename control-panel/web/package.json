@@ -19,7 +19,7 @@
     "verify": "tsc --noEmit && eslint . && vitest run --coverage && tsc -b && vite build"
   },
   "dependencies": {
-    "@fontsource/barlow-condensed": "6.0.1",
+    "@fontsource/barlow-condensed": "6.0.2",
     "@fontsource/share-tech-mono": "6.0.0",
     "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.4.13&path:kuhy_credit/web",
     "@kuhyx/ts-core": "github:kuhyx/utils#ts_core-v0.2.0&path:/ts_core",
