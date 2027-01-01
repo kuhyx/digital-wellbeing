@@ -8,6 +8,7 @@ inject_default_config() {
 	# Write default blocking rules directly into Chrome's LevelDB extension
 	# storage via Node.js (classic-level).  This is content-verification-proof:
 	# we never touch any extension JS file, so Chrome cannot detect tampering.
+	# Private: git ignores this file, so a fresh clone has none and skips the seed.
 	DEFAULTS_SRC="$SCRIPT_DIR/leechblock_defaults.json"
 
 	if [[ -f $DEFAULTS_SRC ]]; then

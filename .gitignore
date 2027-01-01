@@ -4,3 +4,5 @@ __pycache__/
 *.log
 *.tmp
 .DS_Store
+# Private LeechBlock settings: this repo is public, so they stay on the PC
+leechblock_defaults.json
