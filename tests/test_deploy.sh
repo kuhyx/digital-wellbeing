@@ -4,6 +4,8 @@
 # not come up makes the deploy exit non-zero.
 
 set -euo pipefail
+# The deployed script's status asks xdotool, which hangs with the real X server.
+unset DISPLAY
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 REPO_DIR=$(cd -- "$SCRIPT_DIR/.." && pwd)

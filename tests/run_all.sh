@@ -9,6 +9,9 @@
 
 set -euo pipefail
 
+# No suite reaches the real desktop: xdotool waits for ever when its X server hangs.
+unset DISPLAY WAYLAND_DISPLAY XAUTHORITY
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(dirname "$SCRIPT_DIR")"
 
@@ -30,9 +33,10 @@ trap 'rm -rf "$LOGS"' EXIT
 for i in "${!suites[@]}"; do
 	while (($(jobs -rp | wc -l) >= 4)); do wait -n || true; done
 	{
-		rc=0
+		rc=0 began=$SECONDS
 		bash "${suites[i]}" >"$LOGS/$i" 2>&1 </dev/null || rc=$?
 		echo "$rc" >"$LOGS/$i.rc"
+		echo "$((SECONDS - began))" >"$LOGS/$i.s"
 	} &
 done
 wait
@@ -43,7 +47,7 @@ for i in "${!suites[@]}"; do
 	printf '\n=== %s ===\n' "$label"
 	cat "$LOGS/$i"
 	if [[ $(cat "$LOGS/$i.rc" 2>/dev/null) == 0 ]]; then
-		printf 'PASS %s\n' "$label"
+		printf 'PASS %s (%s s)\n' "$label" "$(cat "$LOGS/$i.s")"
 	else
 		printf 'FAIL %s\n' "$label"
 		failed=$((failed + 1))
