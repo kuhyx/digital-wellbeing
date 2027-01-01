@@ -71,7 +71,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(ColorFiltered), findsOneWidget);
-    expect(find.byType(Opacity), findsWidgets);
   });
 
   testWidgets('resolved equal to applied hides the registry line', (

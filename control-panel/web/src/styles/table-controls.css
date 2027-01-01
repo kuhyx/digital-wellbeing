@@ -35,7 +35,7 @@
 }
 
 .column-filter summary:focus-visible {
-  outline: var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
 }
 
 .filter-menu {
@@ -62,4 +62,28 @@
   font-size: var(--text-caption);
   gap: var(--space-3);
   margin: 0 0 var(--space-2);
+}
+
+/* WCAG 2.5.5: every control in a table is 44 px or more both ways. */
+.btn-small,
+.column-filter summary {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.table th a,
+.dashboards a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+/* A data table keeps its two dimensions (1.4.10 allows that), so on a narrow
+   window it scrolls in its own box and the page does not. */
+@media (max-width: 40rem) {
+  .table {
+    display: block;
+    overflow-x: auto;
+  }
 }

@@ -14,28 +14,28 @@ const LISTENER_COLUMNS: readonly ColumnSpec<Listener>[] = [
   {
     glyph: "🌐",
     id: "listener",
-    spoken: "Listener",
     search: true,
     sortKey: (l) => l.port,
+    spoken: "Listener",
     text: (l) => `${l.address}:${String(l.port)}`,
   },
   {
     glyph: "⚙",
     id: "process",
-    spoken: "Process",
     search: true,
+    spoken: "Process",
     text: (l) => (l.process === "" ? NO_PROCESS : l.process),
   },
 ];
 
 const UNIT_COLUMNS: readonly ColumnSpec<UndeclaredUnit>[] = [
-  { glyph: GLYPH.units, id: "unit", spoken: "Unit", search: true, text: (u) => u.name },
+  { glyph: GLYPH.units, id: "unit", search: true, spoken: "Unit", text: (u) => u.name },
   {
     filter: true,
     glyph: "👤",
     id: "scope",
-    spoken: "Scope",
     optionGlyph: scopeGlyph,
+    spoken: "Scope",
     text: (u) => u.scope,
   },
 ];

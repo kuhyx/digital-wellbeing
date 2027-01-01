@@ -85,12 +85,10 @@ class GreyedOut extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: 0.5,
-    child: ColorFiltered(
-      colorFilter: const ColorFilter.matrix(_greyscale),
-      child: child,
-    ),
+  Widget build(BuildContext context) => ColorFiltered(
+    // Grey, never faded: faded text falls under 7:1 (WCAG 1.4.6).
+    colorFilter: const ColorFilter.matrix(_greyscale),
+    child: child,
   );
 }
 

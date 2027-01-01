@@ -61,3 +61,15 @@
 details.card > summary h2 {
   display: inline;
 }
+
+/* 1.4.10: a long URL breaks and does not push the page wider. */
+@media (max-width: 40rem) {
+  .dashboards li {
+    flex-wrap: wrap;
+  }
+
+  .dashboards li > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

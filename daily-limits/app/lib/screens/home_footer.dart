@@ -53,7 +53,7 @@ class HomeFooter extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
-        const KuhyCredit(size: 24),
+        const KuhyCredit(),
       ],
     );
   }

@@ -42,7 +42,6 @@ export interface ColumnSpec<T> {
   Stable, URL-safe id (no dots or colons).
   */
   id: string;
-  spoken: string;
   /**
   Paints a filter option (an enum word) as a glyph; the value is spoken.
   */
@@ -55,6 +54,7 @@ export interface ColumnSpec<T> {
   Defaults to `text`. Null always sorts last, whichever the direction.
   */
   sortKey?: (row: T) => SortKey;
+  spoken: string;
   text: (row: T) => string;
   /**
   One-word hover tooltip for the glyph (max 20 chars, no punctuation).

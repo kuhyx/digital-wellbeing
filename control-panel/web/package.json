@@ -21,9 +21,9 @@
   "dependencies": {
     "@fontsource/barlow-condensed": "6.0.2",
     "@fontsource/share-tech-mono": "6.0.0",
-    "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.4.13&path:kuhy_credit/web",
-    "@kuhyx/ts-core": "github:kuhyx/utils#ts_core-v0.2.0&path:/ts_core",
-    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.13.0&path:/web_ui",
+    "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.4.24&path:kuhy_credit/web",
+    "@kuhyx/ts-core": "github:kuhyx/utils#ts_core-v0.2.1&path:/ts_core",
+    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.15.0&path:/web_ui",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -38,7 +38,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
-    "eslint-plugin-perfectionist": "5.14.0",
+    "eslint-plugin-perfectionist": "5.15.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-unicorn": "81.0.2",

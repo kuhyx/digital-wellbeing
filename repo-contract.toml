@@ -18,3 +18,15 @@ content = [
   "control-panel/control_panel/_rationale.py",
 ]
 reason = "config.js writes the scripts and hosts lines the visitor downloads; the two Python files name findings that the web page gives only to the screen reader (aria-label) and paints as a glyph"
+
+# The control panel needs its server: the check starts it with made-up data. The
+# [site_app] above is a Flutter build, which its widget tests measure.
+[wcag]
+build = "cd control-panel/web && pnpm install --frozen-lockfile && pnpm run build"
+serve = "python3 control-panel/scripts/wcag_demo.py"
+url = "http://127.0.0.1:8797"
+pages = ["/", "/go/s/shutdown", "/go/s/hosts", "/go/s/missing", "/go/logs/hosts-log"]
+scenes = [
+  "document.querySelector('[aria-label=\"Tighten curfew\"]')?.click()",
+  "document.querySelectorAll('button[aria-expanded=\"false\"]').forEach((b) => b.click())",
+]

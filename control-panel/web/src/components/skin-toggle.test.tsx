@@ -46,7 +46,7 @@ describe("skin storage", () => {
     }).not.toThrow();
   });
 
-  it("puts the skin on <html> and removes it for default", () => {
+  it("puts the skin on the root element and removes it for default", () => {
     applySkin("eva");
     expect(document.documentElement.dataset.skin).toBe("eva");
     applySkin("default");

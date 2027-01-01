@@ -36,7 +36,9 @@ class GlyphValue extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: color, semanticLabel: spoken),
           const SizedBox(width: AppSpacing.sm),
-          ExcludeSemantics(child: Text(value, style: style)),
+          Flexible(
+            child: ExcludeSemantics(child: Text(value, style: style)),
+          ),
         ],
       ),
     );

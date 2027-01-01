@@ -19,7 +19,7 @@ const ROWS: Row[] = [
 ];
 
 const COLUMNS: ColumnSpec<Row>[] = [
-  { glyph: "#", id: "name", spoken: "Name", search: true, text: (r) => r.name },
+  { glyph: "#", id: "name", search: true, spoken: "Name", text: (r) => r.name },
   { filter: true, glyph: "◆", id: "kind", spoken: "Kind", text: (r) => r.kind },
 ];
 
@@ -130,8 +130,8 @@ describe("ColumnHeader", () => {
       filter: true,
       glyph: "◆",
       id: "kind",
-      spoken: "Kind",
       optionGlyph: (value) => (value === "timer" ? "⏱" : "⚙"),
+      spoken: "Kind",
       text: (r) => r.kind,
     };
     function Glyphed(): React.JSX.Element {

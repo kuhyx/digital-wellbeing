@@ -129,24 +129,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Column(
       children: [
         if (!outcome.signedIn)
-          const Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Icon(
               Icons.cloud_off,
               key: Key('home-signed-out'),
               size: 48,
-              color: Colors.grey,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               semanticLabel: 'Not signed in',
             ),
           )
         else if (status == null && outcome.parseError == null)
-          const Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Icon(
               Icons.hourglass_empty,
               key: Key('home-empty'),
               size: 48,
-              color: Colors.grey,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               semanticLabel: 'Nothing published yet',
             ),
           ),

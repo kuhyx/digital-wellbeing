@@ -80,7 +80,7 @@ function collect(node: unknown, isContent: boolean, into: Set<string>): void {
   }
 }
 
-const CONTENT: string[] = (() => {
+const CONTENT = (() => {
   const found = new Set<string>();
   for (const source of [STATUS, UNKNOWN, WHY, JOURNAL]) collect(source, false, found);
   // A finding's sentence is chrome; the subsystem id it links to is content.

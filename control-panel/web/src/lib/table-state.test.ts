@@ -26,9 +26,9 @@ const ROWS: Row[] = [
 ];
 
 const COLUMNS: ColumnSpec<Row>[] = [
-  { glyph: "#", id: "name", spoken: "Name", search: true, text: (r) => r.name },
+  { glyph: "#", id: "name", search: true, spoken: "Name", text: (r) => r.name },
   { filter: true, glyph: "◆", id: "kind", spoken: "Kind", text: (r) => r.kind },
-  { glyph: "⏱", id: "at", spoken: "At", sortKey: (r) => r.at, text: (r) => String(r.at) },
+  { glyph: "⏱", id: "at", sortKey: (r) => r.at, spoken: "At", text: (r) => String(r.at) },
 ];
 const IDS = COLUMNS.map((c) => c.id);
 
