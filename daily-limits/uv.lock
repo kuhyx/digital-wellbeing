@@ -421,8 +421,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "crdt-sync", git = "https://github.com/kuhyx/utils?subdirectory=crdt-sync&rev=crdt-sync-v0.11.1" },
-    { name = "earned-time", git = "https://github.com/kuhyx/utils?subdirectory=earned_time&rev=earned-time-v0.30.0" },
-    { name = "focus-project", git = "https://github.com/kuhyx/utils?subdirectory=focus_project&rev=focus-project-v0.10.8" },
+    { name = "earned-time", git = "https://github.com/kuhyx/utils?subdirectory=earned_time&rev=earned-time-v0.31.0" },
+    { name = "focus-project", git = "https://github.com/kuhyx/utils?subdirectory=focus_project&rev=focus-project-v0.10.9" },
     { name = "mypy", marker = "extra == 'dev'", specifier = "==2.5.0" },
     { name = "pylint", marker = "extra == 'dev'", specifier = "==4.2.1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==9.2.0" },
@@ -450,13 +450,13 @@ wheels = [
 
 [[package]]
 name = "earned-time"
-version = "0.30.0"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=earned_time&rev=earned-time-v0.30.0#002016fd37ac7eca1e1b9a488ff88e7e81465cbd" }
+version = "0.31.0"
+source = { git = "https://github.com/kuhyx/utils?subdirectory=earned_time&rev=earned-time-v0.31.0#57c9510d8c93aa07de519f7434a6cd21e92363cf" }
 
 [[package]]
 name = "focus-project"
-version = "0.10.8"
-source = { git = "https://github.com/kuhyx/utils?subdirectory=focus_project&rev=focus-project-v0.10.8#8c6923f303fa89e66d94389f3505b9f18cd75148" }
+version = "0.10.9"
+source = { git = "https://github.com/kuhyx/utils?subdirectory=focus_project&rev=focus-project-v0.10.9#adca398b86455e9a9680d5fb16b1d0d0a2d80f86" }
 dependencies = [
     { name = "earned-time" },
 ]
