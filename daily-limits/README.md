@@ -95,11 +95,8 @@ So no one may change its form.
   If it lacks them, they use the `0.3.0` fields (`_compat.py`).
 - `sick` holds `true` when the `sickdays` pool holds the real `date`.
   If the app can't read the pool, `sick` reads `false`, so it fails closed.
-  On a sick day, `shutdown.resolved` takes `max(20:00, normal result)`.
-  The ceiling caps it.
-  Each `todo` step gets the same floor.
-  `floor` keeps the base, with no lift.
-  Sick days do not change gaming or the earners.
+  A sick day does not change `shutdown`, gaming or the earners.
+  The `earned_time` code holds this rule since `2027-01-01`.
   The popup and the text sum mark it `(sick day)`.
 - The `shutdown_minutes` and `gaming_minutes` of each earner show what you **can still earn**.
   Each one takes the full value less what the day's units have earned.

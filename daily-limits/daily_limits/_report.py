@@ -123,7 +123,8 @@ def _shown(term: Term) -> bool:
 def _todo(resolution: Resolution) -> list[TodoRow]:
     """Not-done earners in registry order, each with the cumulative shutdown.
 
-    On a sick day (earned_time 0.13.0) the walk starts from the resolved
+    Since 2027-01-01 (earned_time 0.29.0) a sick day walks like any other.
+    Before it the walk starts from the resolved
     shutdown (20:00 plus what is done) and each step adds the earner's gaming
     pay still left: credits stack on 20:00 at gaming pay, or at shutdown pay
     once the gaming budget is gone (earned_time 0.22.0).
