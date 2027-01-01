@@ -196,7 +196,7 @@ The PC acts on each request once and then wipes it.
 `~/.local/share/daily-limits/handled_requests.json` keeps track of that.
 The PC gives `ok=false, "expired"` to a request more than `10` min old.
 `refresh` sends the state once more.
-`rest_day` runs `/usr/bin/python3 -m screen_locker.screen_lock --declare-rest-day <date>`.
+`rest_day` runs `~/.local/lib/screen_locker/screen_locker --declare-rest-day <date>`.
 `screen-locker` checks each rule there.
 Then it sends the state once more.
 When Firebase fails, the app logs one warn line.

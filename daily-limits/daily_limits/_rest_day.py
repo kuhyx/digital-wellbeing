@@ -38,19 +38,13 @@ def parse_day(raw: object) -> date | None:
 
 
 def declare(day: date) -> tuple[bool, str]:
-    """Run ``screen_locker.screen_lock --declare-rest-day <day>``.
+    """Run ``screen_locker --declare-rest-day <day>``.
 
     Returns:
         ``(ok, message)``: ``ok`` is exit status 0; ``message`` is its stdout,
         else its stderr, else a note of the exit status.
     """
-    argv = [
-        _paths.SCREEN_LOCKER_PYTHON,
-        "-m",
-        "screen_locker.screen_lock",
-        "--declare-rest-day",
-        day.isoformat(),
-    ]
+    argv = [_paths.SCREEN_LOCKER, "--declare-rest-day", day.isoformat()]
     try:
         done = subprocess.run(
             argv,

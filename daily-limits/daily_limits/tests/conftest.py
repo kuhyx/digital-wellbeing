@@ -81,7 +81,7 @@ def hermetic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(_paths, "DEVICE_ID_FILE", state / ".device_id")
     monkeypatch.setattr(_paths, "PUBLISH_STATE_FILE", state / "publish_state.json")
     monkeypatch.setattr(_paths, "HANDLED_FILE", state / "handled_requests.json")
-    monkeypatch.setattr(_paths, "SCREEN_LOCKER_PYTHON", str(tmp_path / "no-python"))
+    monkeypatch.setattr(_paths, "SCREEN_LOCKER", str(tmp_path / "no-program"))
     monkeypatch.setattr(_sync_client, "firebase_client_for", _no_firebase)
     password = tmp_path / "crdt-sync-password"
     password.write_text("test-passphrase\n", encoding="utf-8")

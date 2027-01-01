@@ -48,15 +48,7 @@ def _fake_run(
 def test_declare_runs_screen_lockers_cli(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = _fake_run(monkeypatch, code=0, out="declared 2026-10-10\n")
     assert _rest_day.declare(date(2026, 10, 10)) == (True, "declared 2026-10-10")
-    assert calls == [
-        [
-            _paths.SCREEN_LOCKER_PYTHON,
-            "-m",
-            "screen_locker.screen_lock",
-            "--declare-rest-day",
-            "2026-10-10",
-        ]
-    ]
+    assert calls == [[_paths.SCREEN_LOCKER, "--declare-rest-day", "2026-10-10"]]
 
 
 def test_declare_reports_a_refusal_from_stderr(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -71,7 +63,7 @@ def test_declare_without_output_names_the_exit_code(
     assert _rest_day.declare(date(2026, 10, 10)) == (False, "screen-locker exited 3")
 
 
-def test_declare_survives_a_missing_interpreter() -> None:
+def test_declare_survives_a_missing_program() -> None:
     ok, message = _rest_day.declare(date(2026, 10, 10))
     assert not ok
     assert message.startswith("could not run screen-locker:")

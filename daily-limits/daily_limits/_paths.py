@@ -66,6 +66,6 @@ HANDLED_FILE: Final = STATE_DIR / "handled_requests.json"
 # end-to-end key is derived from. Read only; tests point it at a temp file.
 PASSWORD_FILE: Final[Path] = crdt_sync.PASSWORD_FILE
 
-# The interpreter screen-locker is installed into (editable, system python).
+# The Dart program that screen-locker's install.sh builds.
 # Absolute: the systemd user unit's PATH is not the login shell's.
-SCREEN_LOCKER_PYTHON: Final = "/usr/bin/python3"
+SCREEN_LOCKER: Final = str(HOME / ".local/lib/screen_locker/screen_locker")
