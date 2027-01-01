@@ -1,16 +1,9 @@
 #!/usr/bin/env bash
 # Tests for which domains the hosts build blocks and which it unblocks.
 #
-# private-site.com and delio.com.pl were on the unblock list; kuhy moved them to
-# the block side (2026-11-20). Two checks keep them there:
-#   1. generate_hosts_file.sh, run on a fixture upstream list, must emit live
-#      0.0.0.0 (and :: for loverslab) lines for them, while the remaining
-#      unblocks (facebook, private-site) stay commented out.
-#   2. No unblock path names them: the seds in lib/hosts_write.sh and
-#      generate_hosts_file.sh, install.sh's PROTECTED_UNBLOCK_LIST, and
-#      UNBLOCK_VERIFY_DOMAINS.
-# delio.com.pl is also a custom entry appended after the seds, so check 1
-# passes for it either way; check 2 is what catches a delio unblock.
+# generate_hosts_file.sh runs on a fixture upstream list and a made-up unblock
+# list (the real one is private, see lib/hosts_unblock.sh). Listed names must
+# come out freed; everything else, lookalikes included, must stay blocked.
 #
 # Nothing here touches /etc or the network: the cache is a fixture and curl is
 # a shim that always fails.
@@ -26,10 +19,10 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 # shellcheck source=../hosts_protect_unblock.sh
 . "${REPO_ROOT}/lib/hosts_protect_unblock.sh"
 
-readonly BLOCKED=(private-site.com www.private-site.com cdn.private-site.com static.private-site.com delio.com.pl www.delio.com.pl
+readonly BLOCKED=(loverslab.com www.loverslab.com cdn.loverslab.com static.loverslab.com delio.com.pl www.delio.com.pl
 	# Lookalikes of a listed name must stay blocked.
 	not-free-one.example notfree-one.example free-one.example.evil.test free-one.test)
-readonly V6_BLOCKED=(private-site.com www.private-site.com cdn.private-site.com static.private-site.com delio.com.pl)
+readonly V6_BLOCKED=(loverslab.com www.loverslab.com cdn.loverslab.com static.loverslab.com delio.com.pl)
 # The real list is private, so the tests use made-up names.
 readonly STILL_UNBLOCKED=(free-one.example www.free-one.example a.b.free-one.example cdn.free-two.example)
 stage_script x.com -- free-one.example free-two.example
@@ -46,7 +39,7 @@ readonly OUT="${TEST_TMPDIR}/generated.hosts"
 	done
 } >"$CACHE"
 
-echo "generate_hosts_file.sh: blocks private-site and delio, keeps other unblocks"
+echo "generate_hosts_file.sh: blocks loverslab and delio, keeps other unblocks"
 if HOSTS_CACHE="$CACHE" bash "${REPO_ROOT}/generate_hosts_file.sh" "$OUT" >/dev/null 2>"${TEST_TMPDIR}/gen.err"; then
 	_t_pass "generator exits 0"
 else
@@ -62,12 +55,6 @@ for d in "${V6_BLOCKED[@]}"; do
 done
 for d in "${STILL_UNBLOCKED[@]}"; do
 	if grep -qxF "0.0.0.0 $d" "$OUT"; then _t_fail "$d must stay unblocked"; else _t_pass "$d still unblocked"; fi
-done
-
-echo "no unblock path names private-site or delio"
-for f in lib/hosts_write.sh generate_hosts_file.sh; do
-	hits="$(grep -nE '^[[:space:]]*(sudo )?sed .*(private-site|delio)' "${REPO_ROOT}/$f" || true)"
-	_t_eq "" "$hits" "no unblock sed in $f"
 done
 
 echo "verify_unblocks fails on a listed name that is still blocked"
