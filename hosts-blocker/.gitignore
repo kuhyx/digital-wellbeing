@@ -1,3 +1,5 @@
 *.log
 *.tmp
 .DS_Store
+# The private list of names that stay free (lib/hosts_unblock.sh)
+unblock_entries.local*

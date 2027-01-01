@@ -85,31 +85,12 @@ fi
 TMP="$(mktemp)"
 trap 'rm -f "$TMP" "$TMP.v6"' EXIT
 
-cp "$CACHE" "$TMP"
+# shellcheck source=lib/hosts_write.sh
+. "$SCRIPT_DIR/lib/hosts_write.sh"
 
-# Apply the same unblocks install.sh does so generated file matches PC /etc/hosts.
-sed -i 's/^0\.0\.0\.0 private-site\.com/#0.0.0.0 private-site.com/' "$TMP"
-sed -i 's/^0\.0\.0\.0 www\.private-site\.com/#0.0.0.0 www.private-site.com/' "$TMP"
-sed -i 's/^0\.0\.0\.0 private-site\.org/#0.0.0.0 private-site.org/' "$TMP"
-sed -i 's/^0\.0\.0\.0 boards\.private-site\.org/#0.0.0.0 boards.private-site.org/' "$TMP"
-sed -i 's/^0\.0\.0\.0 sys\.private-site\.org/#0.0.0.0 sys.private-site.org/' "$TMP"
-sed -i 's/^0\.0\.0\.0 www\.private-site\.org/#0.0.0.0 www.private-site.org/' "$TMP"
-sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?facebook\.com)/#\1/' "$TMP"
-sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?messenger\.com)/#\1/' "$TMP"
-sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?fbcdn\.net)/#\1/' "$TMP"
-sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?facebook\.net)/#\1/' "$TMP"
-sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?fbsbx\.com)/#\1/' "$TMP"
-sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?private-site\.com)/#\1/' "$TMP"
-sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?private-site\.com)/#\1/' "$TMP"
-# private-site (private-site.com + private-site.net and their subdomains): unblocked
-# like Messenger, to reach people (kuhy, 2026-11-23). Anchored on both ends so
-# lookalike scam domains (downloads-private-site.com) stay blocked.
-sed -i -E 's/^(0\.0\.0\.0[[:space:]]+([a-zA-Z0-9_-]+\.)*private-site\.(com|net))$/#\1/' "$TMP"
-# private-site.org and its image host private-site.org: unblocked so kartka on the phone,
-# which resolves through this PC, can load its 9 library entries from there
-# (kuhy, 2026-12-23). private-site.org stays blocked.
-sed -i -E 's/^(0\.0\.0\.0[[:space:]]+([a-zA-Z0-9_-]+\.)*(private-site|private-site)\.org)$/#\1/' "$TMP"
-
+# Free the same sites install.sh does, so the feed matches the PC's /etc/hosts.
+require_unblock_list
+unblock_listed "$CACHE" >"$TMP"
 
 # Append the custom entries from their data file, the same file install.sh
 # appends to /etc/hosts, so the LAN feed and /etc/hosts stay in sync.
@@ -132,8 +113,6 @@ fi
 
 # Same IPv6 pairing as /etc/hosts (lib/hosts_write.sh), so an AAAA lookup for
 # an upstream-only block cannot fall through to DNS on the LAN feed either.
-# shellcheck source=lib/hosts_write.sh
-. "$SCRIPT_DIR/lib/hosts_write.sh"
 pair_ipv6_blocks "$TMP" >"$TMP.v6"
 mv -f "$TMP.v6" "$TMP"
 

@@ -31,10 +31,12 @@ cat >"$CACHE" <<'FIXTURE'
 0.0.0.0 0.0.0.0
 0.0.0.0 reddit.com
 0.0.0.0 trailing.example # ads with redirects
-0.0.0.0 facebook.com
-0.0.0.0 www.private-site.com
+0.0.0.0 free-one.example
+0.0.0.0 www.free-two.example
 0.0.0.0 delio.com.pl
 FIXTURE
+
+stage_script x.com -- free-one.example free-two.example
 
 # v6 domain list of a hosts file, one per line, duplicates kept.
 v6_domains() { awk '$1 == "::" {print $2}' "$1"; }
@@ -47,7 +49,7 @@ check_pairs() {
 	done
 	_t_eq "0.0.0.0 reddit.com|:: reddit.com" \
 		"$(grep -A1 -xF '0.0.0.0 reddit.com' "$file" | paste -sd'|')" "$who: pair sits next to its v4 line"
-	for d in 0.0.0.0 facebook.com www.private-site.com localhost; do
+	for d in 0.0.0.0 free-one.example www.free-two.example localhost; do
 		if grep -qxF ":: $d" "$file"; then _t_fail "$who: :: $d must not be added"; else _t_pass "$who: no :: $d"; fi
 	done
 	_t_eq "" "$(v6_domains "$file" | sort | uniq -d | head -3)" "$who: no duplicate :: lines"
@@ -66,7 +68,7 @@ check_pairs "$OUT" generator
 echo "pair_ipv6_blocks (the /etc/hosts path) pairs every block with ::"
 readonly STAGED="${TEST_TMPDIR}/staged.hosts"
 {
-	sed -E 's/^(0\.0\.0\.0 (facebook\.com|www\.private-site\.com))/#\1/' "$CACHE"
+	sed -E 's/^(0\.0\.0\.0 (free-one\.example|www\.free-two\.example))/#\1/' "$CACHE"
 	cat "${REPO_ROOT}/custom_entries.hosts"
 } >"$STAGED"
 if pair_ipv6_blocks "$STAGED" >"${TEST_TMPDIR}/paired.hosts" 2>/dev/null; then
@@ -90,11 +92,11 @@ else
 fi
 
 echo "verify_unblocks also rejects a live :: block on an unblocked domain"
-printf ':: facebook.com\n' >"${TEST_TMPDIR}/v6_unblock.hosts"
+printf ':: free-one.example\n' >"${TEST_TMPDIR}/v6_unblock.hosts"
 if verify_unblocks "${TEST_TMPDIR}/v6_unblock.hosts" >/dev/null 2>&1; then
-	_t_fail ":: facebook.com must fail verify_unblocks"
+	_t_fail ":: free-one.example must fail verify_unblocks"
 else
-	_t_pass ":: facebook.com fails verify_unblocks"
+	_t_pass ":: free-one.example fails verify_unblocks"
 fi
 
 _t_summary

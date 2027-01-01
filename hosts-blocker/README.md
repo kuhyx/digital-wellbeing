@@ -48,6 +48,7 @@ git clone https://github.com/kuhyx/digital-wellbeing ~/src/digital-wellbeing
 - It also sets the steps of the install in their row.
 - `generate_hosts_file.sh` builds a hosts file from a feed for the DNS block.
 - `custom_entries.hosts` holds more names to block, and we keep that list by hand.
+- `unblock_entries.local` holds the names that stay free, and it is not in `Git`.
 - `lib/` holds one file per step of the install.
 - Those steps take care of the cache, the write, the guard, and `DoH`.
 - They also take care of the `URL` block and the guard of the lists.
@@ -58,7 +59,7 @@ git clone https://github.com/kuhyx/digital-wellbeing ~/src/digital-wellbeing
 
 We built `lib/hosts_browser_urlfilter.sh` on 2026-09-18.
 `/etc/hosts` can't say "block the feed, but keep the chat".
-The list of names that must stay free holds both `facebook.com` and `messenger.com`.
+So the hosts file can't block `facebook.com` or `messenger.com`.
 `Messenger` needs three things that live on `facebook.com`.
 It needs the sign-in page, the `2FA` check, and the `l.facebook.com` link check.
 A hosts file knows names, but it does not know paths.
@@ -136,10 +137,21 @@ A quick edit that no one sees can't do it.
 
 - **Our own names:** each install must keep at least the last run's count.
 - If it drops a name, it must add a brand new name.
-- **The list that stays free:** `install.sh` keeps a list of names it lets through.
-- `PROTECTED_UNBLOCK_LIST_START` and `END` mark that list in `install.sh`.
+- **The list that stays free:** `unblock_entries.local` holds the names it lets through.
 - The script won't let you add a name to that list.
 - It keeps that stop until you clear the state file by hand.
+
+## `Git` does not track the list that stays free
+
+The whole world can read this repo, so `Git` skips `unblock_entries.local`.
+The code, the tests, and the commit notes must not hold its names.
+Each line of that file holds one name.
+A `#` starts a note.
+Each name also frees the names below it.
+It does not free a name that just looks like it.
+If you lose the file, the script stops the install.
+Then it shows you how to get the file back.
+It reads the names from `/etc/hosts.unblock-entries.state`.
 
 ## The guard does not lock the files in this repo
 

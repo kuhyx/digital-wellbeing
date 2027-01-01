@@ -17,8 +17,10 @@
 # takes this BEFORE it reads any list: an edit made during the run then
 # differs from the stamp and the next run rebuilds.
 hosts_source_hashes() {
-	local root="$1"
-	sha256sum -- "$root/install.sh" "$root/custom_entries.hosts" \
+	local root="$1" private=()
+	# Private and untracked, so a fresh machine has none: absent is a state too.
+	[[ -e $root/unblock_entries.local ]] && private=("$root/unblock_entries.local")
+	sha256sum -- "$root/install.sh" "$root/custom_entries.hosts" "${private[@]}" \
 		"$root"/lib/*.sh "$root"/lib/*.awk "$root"/guard/plugins/*.sh 2>/dev/null
 }
 

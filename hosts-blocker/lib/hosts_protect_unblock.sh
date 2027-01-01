@@ -5,21 +5,8 @@
 # whitelist has GROWN, so domains cannot be quietly un-blocked. Sourced by
 # install.sh.
 
-# Extract whitelisted domains from the protected list embedded in this script
-extract_unblock_entries_from_script() {
-	local script_path="$1"
-	# The two marker lines match the domain pattern themselves -- they are
-	# word characters and underscores -- so a plain grep pulled
-	# PROTECTED_UNBLOCK_LIST_START and _END into the whitelist as if they were
-	# domains. They then went into the saved state, and renaming either marker
-	# would have read as the whitelist growing and blocked the install. Drop
-	# them explicitly rather than relying on the pattern to exclude them.
-	sed -n '/^# PROTECTED_UNBLOCK_LIST_START$/,/^# PROTECTED_UNBLOCK_LIST_END$/p' "$script_path" |
-		grep -E '^# [a-zA-Z0-9._-]+$' |
-		sed 's/^# //' |
-		grep -vxE 'PROTECTED_UNBLOCK_LIST_(START|END)' |
-		sort -u
-}
+# shellcheck source=hosts_unblock.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hosts_unblock.sh"
 
 # Save current unblock entries to immutable state file
 save_unblock_entries_state() {
@@ -32,15 +19,10 @@ save_unblock_entries_state() {
 
 # Block installation if the unblock list has grown (more sites being whitelisted)
 check_unblock_entries_protection() {
-	local script_path
-	# The install script whose entry lists are being checked. Defaults to the
-	# running script, which is what production always wants; a test points it
-	# at a fixture instead, since these guards are the part of this file where
-	# a silent regression matters most.
-	script_path="$(readlink -f "${HOSTS_INSTALL_SCRIPT_PATH:-$0}")"
+	require_unblock_list || return 1
 
 	local new_entries
-	new_entries=$(extract_unblock_entries_from_script "$script_path")
+	new_entries=$(read_unblock_entries) || return 1
 	local new_count
 	new_count=$(count_lines "$new_entries")
 
@@ -63,7 +45,7 @@ check_unblock_entries_protection() {
 	echo ""
 	echo "📊 Unblock Entries Protection Check:"
 	echo "   Previously whitelisted: $saved_count domains"
-	echo "   Currently in script:    $new_count domains"
+	echo "   Currently on the list:  $new_count domains"
 	echo "   Newly added: $added_count"
 
 	if [[ $added_count -eq 0 ]]; then

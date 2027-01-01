@@ -24,25 +24,9 @@ pair_ipv6_blocks() {
 	awk -f "$IPV6_PAIRS_AWK" "$1" "$1"
 }
 
-# The domains the seds above must have commented out. A live entry for any
-# of them means the unblock silently failed (2026-09-18: every sed lost to a
-# still-mounted /etc/hosts) -- fail the run rather than snapshot that file.
-UNBLOCK_VERIFY_DOMAINS=(facebook.com messenger.com fbcdn.net facebook.net fbsbx.com private-site.com private-site.com private-site.com private-site.net private-site.org private-site.org)
-
-verify_unblocks() {
-	local file="${1:-/etc/hosts}" domain live=0
-	for domain in "${UNBLOCK_VERIFY_DOMAINS[@]}"; do
-		if grep -qE "^(0\.0\.0\.0|::)[[:space:]]+([a-zA-Z0-9._-]+\.)?${domain//./\\.}$" "$file"; then
-			echo "ERROR: $domain is still blocked in $file after the unblock pass" >&2
-			live=1
-		fi
-	done
-	if ((live)); then
-		echo "ERROR: unblock pass did not take (is /etc/hosts still a mountpoint?)" >&2
-		return 1
-	fi
-	echo "Unblock pass verified: ${#UNBLOCK_VERIFY_DOMAINS[@]} domains resolvable."
-}
+# The private list of names that stay free, and the pass that frees them.
+# shellcheck source=hosts_unblock.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hosts_unblock.sh"
 
 # Built here, then renamed over /etc/hosts in one step. Editing /etc/hosts in
 # place meant a ~1 s window on every run where the raw upstream list -- with
@@ -56,39 +40,13 @@ write_hosts_file() {
 	# Build the new file beside its destination (same filesystem, so the
 	# final mv is a rename).
 	echo "Building the new hosts file at $HOSTS_STAGING..."
-	sudo cp "$LOCAL_CACHE" "$HOSTS_STAGING"
-
-	# Comment out any private-site blocking entries from the downloaded file
-	echo "Allowing private-site by commenting out any blocking entries..."
-	sudo sed -i 's/^0\.0\.0\.0 private-site\.com/#0.0.0.0 private-site.com/' "$HOSTS_STAGING"
-	sudo sed -i 's/^0\.0\.0\.0 www\.private-site\.com/#0.0.0.0 www.private-site.com/' "$HOSTS_STAGING"
-	sudo sed -i 's/^0\.0\.0\.0 private-site\.org/#0.0.0.0 private-site.org/' "$HOSTS_STAGING"
-	sudo sed -i 's/^0\.0\.0\.0 boards\.private-site\.org/#0.0.0.0 boards.private-site.org/' "$HOSTS_STAGING"
-	sudo sed -i 's/^0\.0\.0\.0 sys\.private-site\.org/#0.0.0.0 sys.private-site.org/' "$HOSTS_STAGING"
-	sudo sed -i 's/^0\.0\.0\.0 www\.private-site\.org/#0.0.0.0 www.private-site.org/' "$HOSTS_STAGING"
-	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?facebook\.com)/#\1/' "$HOSTS_STAGING"
-	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?messenger\.com)/#\1/' "$HOSTS_STAGING"
-	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?fbcdn\.net)/#\1/' "$HOSTS_STAGING"
-	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?facebook\.net)/#\1/' "$HOSTS_STAGING"
-	# fbsbx.com: Facebook's sandbox domain. www.fbsbx.com carries the login
-	# captcha / 2FA iframes, lookaside.fbsbx.com the avatars, attachment. and
-	# cdn.fbsbx.com Messenger's files. Blocked, Messenger login dies inside
-	# the 2FA frame with a plain network error (measured 2026-09-18).
-	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?fbsbx\.com)/#\1/' "$HOSTS_STAGING"
-
-	# Allow private-site and all subdomains (private-site.com + private-site.com CDN)
-	echo "Allowing private-site by commenting out any blocking entries..."
-	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?private-site\.com)/#\1/' "$HOSTS_STAGING"
-	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+[a-zA-Z0-9._-]*\.?private-site\.com)/#\1/' "$HOSTS_STAGING"
-
-	# private-site (private-site.com + private-site.net and their subdomains): unblocked
-	# like Messenger, to reach people (kuhy, 2026-11-23). Anchored on both ends so
-	# lookalike scam domains (downloads-private-site.com) stay blocked.
-	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+([a-zA-Z0-9_-]+\.)*private-site\.(com|net))$/#\1/' "$HOSTS_STAGING"
-	# private-site.org and its image host private-site.org: unblocked so kartka on the phone,
-	# which resolves through this PC, can load its 9 library entries from there
-	# (kuhy, 2026-12-23). private-site.org stays blocked.
-	sudo sed -i -E 's/^(0\.0\.0\.0[[:space:]]+([a-zA-Z0-9_-]+\.)*(private-site|private-site)\.org)$/#\1/' "$HOSTS_STAGING"
+	echo "Freeing the sites on the private unblock list..."
+	unblock_listed "$LOCAL_CACHE" | sudo tee "$HOSTS_STAGING" >/dev/null
+	if [[ "${PIPESTATUS[*]}" != "0 0" ]]; then
+		echo "ERROR: could not apply the unblock list" >&2
+		sudo rm -f "$HOSTS_STAGING"
+		return 1
+	fi
 
 	# Add custom entries for YouTube and Discord
 	echo "Adding custom entries for YouTube and Discord..."

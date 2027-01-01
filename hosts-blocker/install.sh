@@ -91,32 +91,11 @@ fi
 # ============================================================================
 # UNBLOCK ENTRIES PROTECTION MECHANISM
 # ============================================================================
-# This prevents silently expanding the whitelist (i.e. adding MORE domains to
-# the sed unblock list) by tracking which domains are whitelisted.  Adding a
-# new domain here requires manually clearing the state file first.
+# This prevents silently expanding the whitelist by tracking which domains are
+# on it. The list itself is private: it lives in unblock_entries.local, which
+# git ignores (see lib/hosts_unblock.sh). Adding a domain there requires
+# manually clearing the state file first.
 # ============================================================================
-#
-# PROTECTED_UNBLOCK_LIST_START
-# private-site.com
-# www.private-site.com
-# private-site.org
-# boards.private-site.org
-# sys.private-site.org
-# www.private-site.org
-# facebook.com
-# www.facebook.com
-# m.facebook.com
-# messenger.com
-# fbcdn.net
-# facebook.net
-# fbsbx.com
-# private-site.com
-# private-site.com
-# private-site.com
-# private-site.net
-# private-site.org
-# private-site.org
-# PROTECTED_UNBLOCK_LIST_END
 
 # Run the unblock protection check
 if ! check_unblock_entries_protection; then

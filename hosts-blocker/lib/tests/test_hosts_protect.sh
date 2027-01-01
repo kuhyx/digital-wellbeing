@@ -123,12 +123,24 @@ stage_script a.com NEW.com -- x.com
 stage_custom_state a.com b.com
 _t_blocks check_custom_entries_protection "swapping one domain for another is refused"
 
-echo "== extract_unblock_entries_from_script =="
+echo "== read_unblock_entries =="
 reset_state
-stage_script a.com -- one.com two.com
+stage_script a.com -- two.com one.com
+printf '\n  three.com  # why it is free\none.com\n' >>"${HOSTS_UNBLOCK_FILE}"
 _t_eq "one.com
-two.com" "$(extract_unblock_entries_from_script "${FAKE_SCRIPT}")" \
-	"the whitelist is read from between the markers"
+three.com
+two.com" "$(read_unblock_entries)" "the list is read without comments, blanks or repeats"
+printf 'com\n' >>"${HOSTS_UNBLOCK_FILE}"
+_t_blocks read_unblock_entries "a bare top-level name is refused"
+
+echo "== check_unblock_entries_protection: the list is missing =="
+reset_state
+stage_unblock_state one.com
+_t_blocks check_unblock_entries_protection "a list that vanished stops the install"
+out="$(check_unblock_entries_protection 2>&1 || true)"
+_t_has "$out" "cp ${UNBLOCK_STATE_FILE} ${HOSTS_UNBLOCK_FILE}" "the error says how to restore it"
+rm -f "${UNBLOCK_STATE_FILE}"
+_t_allows check_unblock_entries_protection "a fresh machine with no list may install"
 
 echo "== check_unblock_entries_protection: first run =="
 reset_state

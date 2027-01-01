@@ -27,16 +27,12 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 . "${REPO_ROOT}/lib/hosts_protect_unblock.sh"
 
 readonly BLOCKED=(private-site.com www.private-site.com cdn.private-site.com static.private-site.com delio.com.pl www.delio.com.pl
-	# Lookalikes of the private-site unblock: scam domains that must stay blocked.
-	www.downloads-private-site.com private-sitesupport.net private-site.com.evil.example
-	# The private-site unblock is for that site only.
-	private-site.org private-site.org)
+	# Lookalikes of a listed name must stay blocked.
+	not-free-one.example notfree-one.example free-one.example.evil.test free-one.test)
 readonly V6_BLOCKED=(private-site.com www.private-site.com cdn.private-site.com static.private-site.com delio.com.pl)
-readonly STILL_UNBLOCKED=(facebook.com www.facebook.com private-site.com
-	# kuhy unblocked private-site permanently (2026-11-23), like Messenger, to reach people.
-	private-site.com web.private-site.com dyn.web.private-site.com private-site.net mmg.private-site.net
-	# kuhy unblocked private-site (2026-12-23) for the covers in kartka.
-	private-site.org www.private-site.org private-site.org www.private-site.org)
+# The real list is private, so the tests use made-up names.
+readonly STILL_UNBLOCKED=(free-one.example www.free-one.example a.b.free-one.example cdn.free-two.example)
+stage_script x.com -- free-one.example free-two.example
 
 printf '#!/usr/bin/env bash\nexit 22\n' >"${FAKE_BIN}/curl"
 chmod +x "${FAKE_BIN}/curl"
@@ -73,17 +69,23 @@ for f in lib/hosts_write.sh generate_hosts_file.sh; do
 	hits="$(grep -nE '^[[:space:]]*(sudo )?sed .*(private-site|delio)' "${REPO_ROOT}/$f" || true)"
 	_t_eq "" "$hits" "no unblock sed in $f"
 done
-hits="$(extract_unblock_entries_from_script "${REPO_ROOT}/install.sh" | grep -E 'private-site|delio' || true)"
-_t_eq "" "$hits" "install.sh PROTECTED_UNBLOCK_LIST"
-hits="$(printf '%s\n' "${UNBLOCK_VERIFY_DOMAINS[@]}" | grep -E 'private-site|delio' || true)"
-_t_eq "" "$hits" "UNBLOCK_VERIFY_DOMAINS"
-# The facebook unblock is still expected, so the list itself must survive.
-_t_has "${UNBLOCK_VERIFY_DOMAINS[*]}" "facebook.com" "UNBLOCK_VERIFY_DOMAINS keeps facebook.com"
 
-echo "private-site and private-site are on every unblock path"
-for d in private-site.com private-site.net private-site.org private-site.org; do
-	_t_has "${UNBLOCK_VERIFY_DOMAINS[*]}" "$d" "UNBLOCK_VERIFY_DOMAINS has $d"
-	_t_has "$(extract_unblock_entries_from_script "${REPO_ROOT}/install.sh")" "$d" "install.sh PROTECTED_UNBLOCK_LIST has $d"
-done
+echo "verify_unblocks fails on a listed name that is still blocked"
+printf '0.0.0.0 www.free-two.example\n' >"${TEST_TMPDIR}/live.hosts"
+_still_blocked() { verify_unblocks "${TEST_TMPDIR}/live.hosts" >/dev/null 2>&1; }
+_t_blocks _still_blocked "a live block of a listed name fails"
+printf '0.0.0.0 not-free-two.example\n' >"${TEST_TMPDIR}/live.hosts"
+_t_allows _still_blocked "a live block of a lookalike passes"
+
+echo "the generator stops when a list this machine had is gone"
+rm -f "${HOSTS_UNBLOCK_FILE}"
+stage_unblock_state free-one.example
+_generate() { HOSTS_CACHE="$CACHE" bash "${REPO_ROOT}/generate_hosts_file.sh" "$OUT" >/dev/null 2>&1; }
+_t_blocks _generate "a vanished list fails the feed"
+
+echo "the real list stays out of git"
+_ignored() { git -C "${REPO_ROOT}" check-ignore -q unblock_entries.local; }
+_t_allows _ignored "git ignores unblock_entries.local"
+_t_eq "" "$(git -C "${REPO_ROOT}" ls-files 'unblock_entries.local*')" "git does not track it"
 
 _t_summary

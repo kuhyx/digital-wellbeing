@@ -21,6 +21,9 @@ readonly HOSTS_MIN_ENTRIES="${HOSTS_MIN_ENTRIES:-100000}"
 # -n: fail instead of hanging on a password prompt in a board session.
 readonly INSTALL_CMD="${HOSTS_BLOCKER_INSTALL_CMD:-sudo -n bash ${LIVE_DIR}/install.sh}"
 
+# The private list exists only in the live checkout; git ignores it.
+export HOSTS_UNBLOCK_FILE="${HOSTS_UNBLOCK_FILE:-${LIVE_DIR}/unblock_entries.local}"
+
 # shellcheck source=../lib/hosts_write.sh
 . "${SCRIPT_DIR}/../lib/hosts_write.sh"
 
@@ -69,6 +72,7 @@ health_check() {
 	[[ -z "$v6_missing" ]] ||
 		fail "$(wc -l <<<"$v6_missing") blocks lack a :: IPv6 twin in $HOSTS_FILE: $(head -3 <<<"$v6_missing" | tr '\n' ' ')"
 
+	require_unblock_list || fail "no private unblock list in $LIVE_DIR"
 	verify_unblocks "$HOSTS_FILE" >/dev/null || fail "unblocked domains are blocked in $HOSTS_FILE"
 	log "healthy: ${entries} blocked entries, each with a :: twin, all custom entries live"
 }

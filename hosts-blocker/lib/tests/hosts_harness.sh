@@ -102,9 +102,11 @@ export UNBLOCK_STATE_FILE="${TEST_TMPDIR}/unblock.state"
 # the data file from the script path, so this reproduces the real layout.
 readonly FAKE_ROOT="${TEST_TMPDIR}/root"
 readonly FAKE_SCRIPT="${FAKE_ROOT}/install.sh"
+# Never the real private list: a test must not depend on it or print it.
+export HOSTS_UNBLOCK_FILE="${FAKE_ROOT}/unblock_entries.local"
 
 # Stage the "new" entry lists the guards will read: the custom blocklist as a
-# data file, and the unblock list as marked-up comments inside the script.
+# data file, and the unblock list as the private file beside it.
 stage_script() { # <custom-domain>... -- <unblock-domain>...
 	mkdir -p "${FAKE_ROOT}"
 	local mode="custom"
@@ -131,15 +133,11 @@ stage_script() { # <custom-domain>... -- <unblock-domain>...
 		done
 	} >"${FAKE_ROOT}/custom_entries.hosts"
 
+	printf '#!/bin/bash\n' >"${FAKE_SCRIPT}"
 	{
-		printf '#!/bin/bash\n'
-		printf '# PROTECTED_UNBLOCK_LIST_START\n'
-		local d
-		for d in "${unblock[@]}"; do
-			printf '# %s\n' "$d"
-		done
-		printf '# PROTECTED_UNBLOCK_LIST_END\n'
-	} >"${FAKE_SCRIPT}"
+		printf '# Private unblock list\n'
+		[[ ${#unblock[@]} -eq 0 ]] || printf '%s\n' "${unblock[@]}"
+	} >"${HOSTS_UNBLOCK_FILE}"
 }
 
 # Seed the saved state the guards compare against.

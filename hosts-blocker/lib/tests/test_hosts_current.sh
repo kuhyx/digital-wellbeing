@@ -43,7 +43,7 @@ installed() {
 	rm -rf "$ROOT" "$GUARD_SETUP_TARGETS_DIR"
 	mkdir -p "$ROOT/lib" "$ROOT/guard/plugins" "$GUARD_SETUP_TARGETS_DIR"
 	local f
-	for f in install.sh custom_entries.hosts lib/a.sh lib/b.awk guard/plugins/p.sh; do
+	for f in install.sh custom_entries.hosts unblock_entries.local lib/a.sh lib/b.awk guard/plugins/p.sh; do
 		echo "$f" >"$ROOT/$f"
 	done
 	for f in "${GUARD_SETUP_INSTANCES[@]}"; do : >"$GUARD_SETUP_TARGETS_DIR/$f.conf"; done
@@ -64,7 +64,7 @@ skips "an unchanged, guarded install is current"
 
 echo "== any changed file =="
 for f in "$HOSTS_FILE" "$LOCAL_CACHE" "$CUSTOM_ENTRIES_STATE_FILE" "$UNBLOCK_STATE_FILE" \
-	"$ROOT/install.sh" "$ROOT/custom_entries.hosts" "$ROOT/lib/a.sh" "$ROOT/lib/b.awk" \
+	"$ROOT/install.sh" "$ROOT/custom_entries.hosts" "$ROOT/unblock_entries.local" "$ROOT/lib/a.sh" "$ROOT/lib/b.awk" \
 	"$ROOT/guard/plugins/p.sh"; do
 	installed
 	echo edited >>"$f"

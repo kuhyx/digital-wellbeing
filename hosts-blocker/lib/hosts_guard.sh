@@ -134,7 +134,7 @@ save_protection_state() {
 	echo "✅ Custom entries state saved to $CUSTOM_ENTRIES_STATE_FILE"
 
 	# Save unblock entries state for future protection checks
-	current_unblock_entries=$(extract_unblock_entries_from_script "$script_path")
+	current_unblock_entries=$(read_unblock_entries)
 	save_unblock_entries_state "$current_unblock_entries"
 	echo "✅ Unblock entries state saved to $UNBLOCK_STATE_FILE"
 
