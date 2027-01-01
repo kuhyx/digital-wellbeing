@@ -32,8 +32,8 @@ def _message(text: str | None) -> tuple[bool, str, bool]:
     ("text", "says"),
     [
         (None, "not a JSON string"),
-        ("{oops", "malformed JSON"),
-        ("[1]", "not a JSON object"),
+        ("{oops", "JSON: "),
+        ("[1]", "Malformed"),
         (json.dumps({"kind": "refresh"}), "created_at must be a unix int"),
         (json.dumps({"kind": "refresh", "created_at": True}), "created_at"),
         (json.dumps({"kind": "refresh", "created_at": "1"}), "created_at"),

@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@fontsource/barlow-condensed':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@fontsource/share-tech-mono':
         specifier: 6.0.0
         version: 6.0.0
@@ -588,8 +588,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/barlow-condensed@6.0.1':
-    resolution: {integrity: sha512-2eKw+wCV5bSfDEVaI2PRiNUD9Lyw3JaJgaINs9/wZ6QsEBUMx8If1WvwVH8SbFKqjVYEuuGNRnJiTsNQDeLAoA==}
+  '@fontsource/barlow-condensed@6.0.2':
+    resolution: {integrity: sha512-aUEP1DM6ot/sG3wNwPseY0nNSoxZgDehH8K1sCXFWqEGJ1J+7gk0hLI5QIbjhGOAiVHTlweMaEtqg1ZpJamwKQ==}
 
   '@fontsource/share-tech-mono@6.0.0':
     resolution: {integrity: sha512-CCthASJn85NjQuRboTyDwtv6k8b4Ls6IvhVQuCGMAXJ6xJKC6yB8PUlJ63DoOScmkJa/cMoUZsNUGpyX7mHJJg==}
@@ -3119,7 +3119,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource/barlow-condensed@6.0.1': {}
+  '@fontsource/barlow-condensed@6.0.2': {}
 
   '@fontsource/share-tech-mono@6.0.0': {}
 
