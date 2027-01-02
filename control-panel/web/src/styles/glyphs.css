@@ -11,6 +11,12 @@
   text-decoration: none;
 }
 
+/* The colour is one channel, the glyph's shape the other. */
+.state-mark {
+  color: var(--tone, var(--text-muted));
+  font-weight: 700;
+}
+
 .glyph {
   display: inline-block;
   line-height: 1;

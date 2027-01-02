@@ -9,6 +9,6 @@ describe("StateBadge", () => {
     const badge = screen.getByRole("img", { name: "NOT_INSTALLED" });
     expect(badge).toHaveTextContent(/^∅$/u);
     expect(badge).not.toHaveAttribute("title");
-    expect(badge).toHaveClass("pill", "is-danger");
+    expect(badge).toHaveClass("state-mark", "is-danger");
   });
 });

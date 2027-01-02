@@ -1,9 +1,9 @@
 import type { Arming } from "../lib/types.ts";
 
-import { pillFor } from "../lib/arming.ts";
+import { toneClass } from "../lib/arming.ts";
 import { ARMING_GLYPH } from "../lib/glyphs.ts";
 
-// A shared status pill: the wash is one channel, the glyph's shape the other;
+// A state glyph: its colour is one channel, its shape the other;
 // the state word is spoken only.
 export function StateBadge({
   state,
@@ -11,7 +11,7 @@ export function StateBadge({
   return (
     <span
       aria-label={state}
-      className={`pill state-mark ${pillFor(state)}`}
+      className={`state-mark ${toneClass(state)}`}
       role="img"
     >
       {ARMING_GLYPH[state]}
