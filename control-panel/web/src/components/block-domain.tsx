@@ -82,7 +82,7 @@ export function BlockDomain(): React.JSX.Element {
           {BLOCK} <code>{domain}</code>
           <button
             aria-label="Yes, block it"
-            className="btn-danger"
+            className="btn-primary"
             disabled={busy}
             onClick={() => void submit()}
             title="confirm"

@@ -92,7 +92,7 @@ export function TightenCurfew(): React.JSX.Element {
           {MON_WED} {monWed}:00 · {THU_SUN} {thuSun}:00 · {MORNING} {morningEnd}:00
           <button
             aria-label="Yes, tighten it"
-            className="btn-danger"
+            className="btn-primary"
             disabled={busy}
             onClick={() => void submit()}
             title="confirm"

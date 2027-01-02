@@ -40,7 +40,7 @@ export function RestartButton({
           {/* Armed: the same glyph on the danger fill, plus a way out. */}
           <button
             aria-label={`Confirm restart ${name}`}
-            className="btn-danger btn-small"
+            className="btn-primary btn-small"
             onClick={() => void submit()}
             title="confirm"
             type="button"
